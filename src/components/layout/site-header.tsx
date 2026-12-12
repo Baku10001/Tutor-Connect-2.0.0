@@ -1,0 +1,151 @@
+import { ArrowUpRight, Menu } from 'lucide-react'
+import { useEffect } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+
+import { Logo } from '@/components/brand/logo'
+import { Container } from '@/components/common/container'
+import { Button } from '@/components/ui/button'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
+import { siteConfig } from '@/config/site'
+import { cn } from '@/lib/utils'
+import { useUiStore } from '@/stores/ui-store'
+
+function DesktopNavLink({ item }: { item: (typeof siteConfig.nav)[number] }) {
+  return (
+    <NavLink
+      to={item.href}
+      end={item.href === '/'}
+      className={({ isActive }) =>
+        cn(
+          'relative rounded-full px-3.5 py-2 text-[0.82rem] font-semibold transition-colors',
+          isActive
+            ? 'text-brand-navy'
+            : 'text-muted-foreground hover:bg-secondary/70 hover:text-brand-navy',
+        )
+      }
+    >
+      {({ isActive }) => (
+        <span className="relative">
+          {item.label}
+          {isActive ? (
+            <span
+              className="absolute -bottom-2 left-1/2 size-1 -translate-x-1/2 rounded-full bg-brand-violet"
+              aria-hidden="true"
+            />
+          ) : null}
+        </span>
+      )}
+    </NavLink>
+  )
+}
+
+export function SiteHeader() {
+  const location = useLocation()
+  const mobileNavOpen = useUiStore((state) => state.mobileNavOpen)
+  const setMobileNavOpen = useUiStore((state) => state.setMobileNavOpen)
+
+  useEffect(() => {
+    setMobileNavOpen(false)
+  }, [location.pathname, setMobileNavOpen])
+
+  return (
+    <header className="sticky top-0 z-50 bg-gradient-to-b from-brand-paper via-brand-paper/85 to-transparent pt-3 pb-3 sm:pt-4">
+      <Container>
+        <div className="flex h-16 items-center justify-between gap-3 rounded-full border border-white/80 bg-white/80 px-3 shadow-soft backdrop-blur-xl backdrop-saturate-150 sm:px-4 lg:px-5">
+          <Link
+            to="/"
+            aria-label="TutorConnect home"
+            className="rounded-full focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45"
+          >
+            <Logo />
+          </Link>
+
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary navigation">
+            {siteConfig.nav.map((item) => (
+              <DesktopNavLink key={item.href} item={item} />
+            ))}
+          </nav>
+
+          <div className="hidden items-center gap-2 lg:flex">
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/login">Log in</Link>
+            </Button>
+            <Button asChild variant="gradient" size="sm">
+              <Link to="/register">
+                Sign up
+                <ArrowUpRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+
+          <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="lg:hidden"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="size-5" aria-hidden="true" />
+              </Button>
+            </SheetTrigger>
+
+            <SheetContent className="w-[min(88vw,24rem)]">
+              <SheetHeader className="pr-14">
+                <SheetTitle>
+                  <Logo />
+                </SheetTitle>
+                <SheetDescription>Explore TutorConnect</SheetDescription>
+              </SheetHeader>
+
+              <nav className="flex flex-col px-4" aria-label="Mobile navigation">
+                {siteConfig.nav.map((item) => (
+                  <NavLink
+                    key={item.href}
+                    to={item.href}
+                    end={item.href === '/'}
+                    onClick={() => setMobileNavOpen(false)}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center justify-between border-b border-border/60 py-4 font-display text-lg font-bold tracking-tight transition-colors',
+                        isActive ? 'text-brand-violet' : 'text-brand-ink hover:text-brand-violet',
+                      )
+                    }
+                  >
+                    {item.label}
+                    <ArrowUpRight className="size-4 text-muted-foreground" aria-hidden="true" />
+                  </NavLink>
+                ))}
+              </nav>
+
+              <SheetFooter>
+                <Button asChild variant="gradient" size="lg" className="w-full">
+                  <Link to="/register" onClick={() => setMobileNavOpen(false)}>
+                    Create an account
+                    <ArrowUpRight aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="lg" className="w-full">
+                  <Link to="/login" onClick={() => setMobileNavOpen(false)}>
+                    Log in
+                  </Link>
+                </Button>
+                <p className="pt-2 text-center text-xs leading-relaxed text-muted-foreground">
+                  Phase 1 foundation. Account creation opens with Supabase Auth in Phase 2.
+                </p>
+              </SheetFooter>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </Container>
+    </header>
+  )
+}

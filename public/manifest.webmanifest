@@ -1,0 +1,17 @@
+{
+  "name": "TutorConnect",
+  "short_name": "TutorConnect",
+  "description": "Find qualified tutors for online and in-person learning.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf9ff",
+  "theme_color": "#120b2e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

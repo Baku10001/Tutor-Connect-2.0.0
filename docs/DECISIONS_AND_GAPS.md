@@ -1,0 +1,277 @@
+# TutorConnect — Decisions, Conflicts, and Missing Requirements
+
+**Status:** Working decision log for the master specification in `Plan.md`.  
+**Purpose:** Preserve every requirement while making ambiguous or conflicting areas explicit. A decision marked **Proposed** is implemented only after the relevant phase begins; nothing here silently removes a feature.
+
+---
+
+## 1. How to use this document
+
+- **Resolved for Phase 1** means the decision affects the foundation and has been applied.
+- **Proposed** means a sensible default is documented, but the product owner should confirm before the affected phase.
+- **Blocked** means implementation cannot continue safely without a decision, credential, or asset.
+- No item is deleted from the master specification. Conditional or future items remain in the roadmap.
+
+---
+
+## 2. High-impact conflicts and gaps
+
+### D-01 — Integrated online classroom vs. "not a prerequisite"
+
+| | |
+|---|---|
+| **Spec references** | Section 15 (online classroom must not be a prerequisite for the initial release); Phase 8 (investigate and implement an online classroom). |
+| **Conflict** | Phase 8 appears mandatory in the phase list, while Section 15 says the marketplace must not depend on it. |
+| **Impact** | Video provider choice, meeting lifecycle, recording, permissions, and cost. |
+| **Proposed resolution** | Ship the marketplace with external meeting links stored in `bookings.meeting_url` / `classrooms` (`provider = 'external'`). Keep the `classrooms` table and provider abstraction ready. Treat embedded video as a conditional Phase 8 deliverable after a free provider is approved. Do not claim an integrated classroom until it is implemented and tested. |
+| **Status** | Proposed — Phase 8 decision required after Phase 7. |
+
+### D-02 — Admin role storage and first-admin bootstrap
+
+| | |
+|---|---|
+| **Spec references** | Section 5.3 and Section 21: admin privileges must be enforced server-side; must not use a user-editable role field. |
+| **Gap** | The spec does not define where roles live or how the first admin is created. |
+| **Proposed resolution** | `public.user_roles` is the only source of truth, with no user write grants. `private.is_admin()` is a `security definer` helper used by RLS/RPCs. The first admin is created by a local secret-key script or a manual SQL action, then audited. Admin UI cannot grant the admin role. |
+| **Status** | Proposed — needs the first admin email/identity at Phase 2. |
+
+### D-03 — One account, multiple roles
+
+| | |
+|---|---|
+| **Spec references** | Three primary roles; separate student and tutor registration flows. |
+| **Ambiguity** | The spec does not say whether one account can be both a student and a tutor. |
+| **Proposed resolution** | One primary role per account for the MVP (`user_roles.role`). A user who wants both experiences creates a separate account or requests an admin-controlled role change. Revisit only if the product owner explicitly requires dual roles; a join table would then replace the single role column. |
+| **Status** | Proposed — confirm before Phase 2 schema is frozen. |
+
+### D-04 — Group classes are conditional
+
+| | |
+|---|---|
+| **Spec references** | Section 9.1: "Maximum students per session, if group classes are supported." |
+| **Gap** | Group pricing, capacity, per-student booking, and attendance rules are undefined. |
+| **Proposed resolution** | MVP is one student per booking. `teaching_modes.max_students_per_session` defaults to 1 and is stored for future use. Do not enable group booking until pricing and capacity semantics are specified. |
+| **Status** | Proposed — group classes remain future scope. |
+
+### D-05 — Rescheduling semantics
+
+| | |
+|---|---|
+| **Spec references** | Phase 4 requires rescheduling; `rescheduled` appears as a booking status. |
+| **Gap** | The spec does not define request/approval, whether the original slot is released, or whether a new booking row is created. |
+| **Proposed resolution** | `booking_reschedule_requests` stores a proposed time and status. The other participant accepts or rejects. Acceptance updates the existing booking's `starts_at`/`ends_at`, sets status `rescheduled`, writes a `booking_events` row containing the old and new times, and releases the old slot. Only one pending request per booking. Cancellation policy remains simple (no fees). |
+| **Status** | Proposed — confirm before Phase 4. |
+
+### D-06 — Timezones and availability matching
+
+| | |
+|---|---|
+| **Spec references** | Availability by day/time; online and in-person booking. |
+| **Gap** | The spec does not state whose timezone governs recurring availability, DST handling, or how students see slots. |
+| **Proposed resolution** | Recurring availability is stored in the tutor's IANA timezone. Bookings are stored as UTC instants. The booking RPC validates the requested instant against the tutor's local weekday/time and blocked periods. The UI shows the student's local time with the tutor's timezone visible. DST is handled by `date-fns-tz` / PostgreSQL timezone conversion, not fixed offsets. |
+| **Status** | Proposed — required before Phase 4. |
+
+### D-07 — Price filtering across two teaching modes
+
+| | |
+|---|---|
+| **Spec references** | Independent online/in-person pricing; students compare prices and filter by price. |
+| **Ambiguity** | A tutor has two rates; one price filter cannot compare both without a rule. |
+| **Proposed resolution** | When a mode filter is active, price filter/sort uses that mode's hourly rate. With no mode filter, use the lowest enabled rate and label it "from". Tutor cards show both rates when both modes are enabled. The UI must state which price is being compared. |
+| **Status** | Proposed — confirm before Phase 3. |
+
+### D-08 — Location, distance, and maps
+
+| | |
+|---|---|
+| **Spec references** | Service areas, maximum travel distance, face-to-face discovery, approximate location. |
+| **Gap** | No geocoding/mapping provider is specified; paid maps conflict with the free-tier rule. |
+| **Proposed resolution** | MVP uses city/area text and tutor service areas. `max_travel_km` and `travel_fee` are stored and displayed, but distance is not calculated until optional coordinates exist. No paid maps. If coordinates are added, use OpenStreetMap/Leaflet and Haversine locally. Never expose a tutor's residential address. |
+| **Status** | Proposed — city/area filters in Phase 3; distance optional later. |
+
+### D-09 — Tutor visibility and verification
+
+| | |
+|---|---|
+| **Spec references** | Tutors must complete profiles before appearing in search; admin verifies qualifications; certificates are sensitive. |
+| **Gap** | "Complete", "verified", "published", and "active" are separate states but the spec does not define their precedence. |
+| **Proposed resolution** | A tutor appears in search only when: profile completeness is 100%, verification is `verified`, `is_published = true`, and the account is `active`. Certificates are private and readable only by the owner/admin. Rejection reasons are visible to the tutor; admin notes are private. |
+| **Status** | Proposed — Phase 3/9. |
+
+### D-10 — Payments are not specified
+
+| | |
+|---|---|
+| **Spec references** | Prices and hourly rates are required; no payment gateway, checkout, refund, or payout flow is described. |
+| **Gap** | It is unclear whether the platform must collect money. |
+| **Proposed resolution** | No payment processing in scope. Prices are agreed and displayed; settlement happens offline between student and tutor. No "paid" flag, no card data, no payout tables. If payments become required, treat it as a separate phase with a server-side provider integration and webhook verification. |
+| **Status** | Proposed — requires explicit confirmation before launch. |
+
+### D-11 — Email and push notifications
+
+| | |
+|---|---|
+| **Spec references** | Notifications required; in-app notifications are implied; email/push are not explicitly scoped. |
+| **Gap** | Delivery channels, templates, and quotas are undefined. |
+| **Proposed resolution** | In-app notifications are the MVP. Supabase Auth handles verification/recovery email. Optional transactional email uses a free SMTP provider (Resend/Brevo free tier). Push notifications are deferred until a free web-push implementation is approved. In-app rows are deduped and paginated. |
+| **Status** | Proposed — SMTP provider/domain needed before production auth. |
+
+### D-12 — Featured tutors and testimonials
+
+| | |
+|---|---|
+| **Spec references** | Landing page requires featured tutor cards and genuine testimonials; do not fabricate. |
+| **Gap** | No selection rule for "featured", and no testimonial source beyond reviews. |
+| **Proposed resolution** | Featured tutors are admin-curated or top-rated verified tutors once real data exists. Until then, the landing page shows an honest verification-first empty state. Testimonials are genuine reviews from completed bookings, shown only with consent and moderation. The section is hidden or shows an honest empty state until such reviews exist. |
+| **Status** | Resolved for Phase 1 (empty states); data rule for Phase 7. |
+
+### D-13 — Reports, platform settings, and audit tables are referenced but not specified
+
+| | |
+|---|---|
+| **Spec references** | Admin must manage reported users, platform settings, and monitor activity. |
+| **Gap** | The spec does not define tables or workflows. |
+| **Proposed resolution** | Add `reports`, `admin_actions`, and `platform_settings` (see `DATABASE.md`). Reports have a status lifecycle and admin resolution notes. Admin actions are append-only audit rows. Settings are key/value JSON with an `is_public` flag. |
+| **Status** | Resolved in the proposed schema. |
+
+### D-14 — "Compare qualifications" has no dedicated surface
+
+| | |
+|---|---|
+| **Spec references** | Students should view and compare tutor qualifications/prices. |
+| **Gap** | No comparison UI or limit is specified. |
+| **Proposed resolution** | Tutor profiles show qualifications and both rates. A lightweight compare tray (up to 3 verified tutors) is optional in Phase 3. Do not build a separate comparison product before the directory works. |
+| **Status** | Proposed — optional Phase 3 enhancement. |
+
+### D-15 — Cancellation, no-show, and refund policy
+
+| | |
+|---|---|
+| **Spec references** | Cancellation and rescheduling are required; no policy is defined. |
+| **Gap** | Who can cancel, when, and with what consequence is unspecified. |
+| **Proposed resolution** | Either participant can cancel pending/accepted/rescheduled bookings with a reason. No fees or refunds because no payments are collected. A no-show can be reported to admin. A future policy can add cut-off windows without changing the status machine. |
+| **Status** | Proposed — confirm before Phase 4. |
+
+### D-16 — Tutor verification requirements
+
+| | |
+|---|---|
+| **Spec references** | Admin verifies qualifications and certificates. |
+| **Gap** | Required documents and identity checks are not specified. |
+| **Proposed resolution** | Minimum: profile photo, full name, bio, at least one qualification, at least one certificate upload, subjects/levels, and teaching modes. Admin reviews manually. No automated background check. Certificates are private. Rejection requires a reason. |
+| **Status** | Proposed — confirm at Phase 9. |
+
+### D-17 — Admin access to private messages and certificates
+
+| | |
+|---|---|
+| **Spec references** | Admin moderates reported users/reviews; privacy of messages is implied. |
+| **Conflict** | Moderation may require reading reported content, but blanket admin access violates privacy. |
+| **Proposed resolution** | Admins do not get default SELECT on private messages. Reported message content is attached to the report by the reporter (or reviewed through an explicit, audited moderation path). Certificate access is read-only and audited. |
+| **Status** | Proposed — confirm before Phase 9. |
+
+### D-18 — SPA SEO and social previews
+
+| | |
+|---|---|
+| **Spec references** | Public marketing pages, tutor profiles, Cloudflare Pages hosting. |
+| **Gap** | A client-rendered SPA cannot guarantee social crawler metadata for dynamic tutor pages. |
+| **Proposed resolution** | Set title/description client-side for users. Add static `robots.txt` and a marketing sitemap. If public tutor SEO becomes a requirement, prerender public routes or add a Cloudflare Pages Function for metadata. Do not promise rich social previews for dynamic profiles in Phase 1. |
+| **Status** | Resolved for Phase 1; revisit before launch. |
+
+### D-19 — Storage/egress limits and large learning materials
+
+| | |
+|---|---|
+| **Spec references** | Materials, certificates, avatars, message attachments; free-tier constraint. |
+| **Gap** | No upload limits are specified. |
+| **Proposed resolution** | Avatar 2 MB; certificate 10 MB; material 25 MB; message attachment 10 MB; assignment submission 20 MB. No video hosting; intro videos are external URLs. Client-side image compression. Monitor the 1 GB storage / 5 GB egress free limits. Scheduled `pg_dump` exports because Free has no backups. |
+| **Status** | Resolved in `SERVICE_LIMITS.md` and `SECURITY.md`. |
+
+### D-20 — Design reference assets are absent
+
+| | |
+|---|---|
+| **Spec references** | Visual direction inspired by a supplied sneaker landing-page video. |
+| **Gap** | No video/screenshots are present in the workspace. |
+| **Proposed resolution** | Interpret the written direction (bold typography, gradient backgrounds, floating elements, pill buttons, premium tech-startup feel) as a premium educational identity. If exact fidelity is required, supply the reference video/screenshots for a later visual pass. |
+| **Status** | Resolved for Phase 1 — interpretation documented in `DESIGN_SYSTEM.md`. |
+
+### D-21 — Account deletion and data retention
+
+| | |
+|---|---|
+| **Spec references** | Not specified. |
+| **Gap** | Privacy law and user expectations require a deletion path. |
+| **Proposed resolution** | Soft-delete (`account_status = 'deleted'`) disables access and hides public presence; hard deletion/anonymization is an admin action with a documented retention rule. Export personal data on request through an admin script. |
+| **Status** | Proposed — confirm before launch. |
+
+### D-22 — Browser support and accessibility target
+
+| | |
+|---|---|
+| **Spec references** | Responsive design, reduced motion, accessible forms. |
+| **Gap** | No formal target is stated. |
+| **Proposed resolution** | Support current Chrome, Edge, Firefox, and Safari; responsive from 320 px to large desktop. Target WCAG 2.2 AA for contrast, keyboard access, focus, labels, and reduced motion. |
+| **Status** | Resolved for Phase 1. |
+
+### D-23 — No custom domain, support inbox, or social accounts yet
+
+| | |
+|---|---|
+| **Spec references** | Footer social links; contact; free-tier rule. |
+| **Gap** | Creating dead social links or a fake support email would violate the no-fabrication rule. |
+| **Proposed resolution** | Use the `*.pages.dev` URL until a domain is approved. The footer shows a clearly labelled "social channels coming soon" row rather than dead links. The contact page explains that support channels are being prepared and does not provide a fake address. Replace both when real accounts exist. |
+| **Status** | Resolved for Phase 1. |
+
+### D-24 — Booking price rounding and travel fees
+
+| | |
+|---|---|
+| **Spec references** | Hourly rates, session duration, optional travel charges. |
+| **Gap** | Rounding and travel-fee stacking are unspecified. |
+| **Proposed resolution** | Base total = hourly rate × duration / 60, rounded half-up to 2 decimals. Travel fee is added once per in-person booking when applicable. The booking stores the agreed base rate, travel fee, currency, and total. No client-supplied price is accepted. |
+| **Status** | Proposed — confirm before Phase 4. |
+
+### D-25 — Request expiry
+
+| | |
+|---|---|
+| **Spec references** | Booking requests need a response, but no expiry is specified. |
+| **Gap** | Pending requests can block tutor slots indefinitely. |
+| **Proposed resolution** | Pending requests expire after 48 hours (stored in `platform_settings`), then move to `cancelled` with an `expired` event and release the slot. Tutors can still respond before expiry. |
+| **Status** | Proposed — configurable in Phase 4. |
+
+---
+
+## 3. Phase 1 decisions applied
+
+| Decision | Applied value |
+|---|---|
+| Display typeface | Plus Jakarta Sans Variable (self-hosted via Fontsource) |
+| Body typeface | Inter Variable (self-hosted via Fontsource) |
+| Primary | Deep purple `#4C1D95` / violet `#6D28D9` |
+| Accent | Electric cyan `#06B6D4` and electric blue `#2563EB` |
+| Background | White and very light lavender `#FBF9FF` / `#F4EFFF` |
+| Dark surface | Deep navy `#120B2E` |
+| Text | Dark neutral `#211B33` |
+| Shape language | Pill buttons, 20–32 px cards, 12–16 px inputs |
+| Motion | Motion (`motion/react`) with `LazyMotion`, reduced-motion respected |
+| Component base | shadcn/ui conventions with Radix primitives owned in-repo |
+| Data foundation | TanStack Query provider, Zustand UI store, Supabase client factory, Zod primitives |
+| Content honesty | No fabricated tutors, reviews, statistics, contact details, or social links |
+
+---
+
+## 4. Open questions requiring product-owner confirmation
+
+1. **Payments:** Is the platform expected to collect money, or is payment settled directly between student and tutor? (D-10)
+2. **Dual roles:** Can one person be both a student and a tutor on one account? (D-03)
+3. **Classroom:** Is Phase 8 mandatory for the final submission, or is an external meeting link acceptable? (D-01)
+4. **First admin:** Which email/identity should own the admin role? (D-02)
+5. **Domain/contact:** Will a custom domain and support email be available, or should the launch use `pages.dev` and a documented contact placeholder? (D-23)
+6. **Group classes:** Are group classes required in the final product? (D-04)
+7. **Booking policy:** Should pending requests expire, and after how long? (D-25)
+8. **Design reference:** Can the sneaker reference video/screenshots be supplied for a fidelity pass? (D-20)
+
+Until these are answered, the implementation follows the proposed resolutions above. None of them blocks the Phase 1 visual foundation.
