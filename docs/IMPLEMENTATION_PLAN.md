@@ -198,7 +198,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 - [x] Auth screenshots reviewed at 320–1440 px; no clipped controls or overflow found.
 - [ ] Live Playwright auth journey passes with real test accounts.
 - [x] Typecheck, lint, unit tests, and production build pass locally.
-- [x] Built bundle scanned for secret-key patterns in this build; none found.
+- [x] Built bundle contains no Supabase secret value. The client guard's literal `sb_secret_` and `service_role` rejection checks are expected and are not credentials.
 - [x] No secrets committed; `.env.local`, `.env.admin`, and `.env.admin.*` are git-ignored.
 
 ### 2.4 Known gaps at this checkpoint

@@ -772,7 +772,7 @@ Additional:
 - [ ] Error messages do not leak database details.
 - [ ] Rate limits enabled for auth and sensitive RPCs.
 - [ ] No secret key in the built bundle.
-- [ ] `npm run build` output scanned for `sb_secret_` and `service_role`.
+- [ ] `npm run build` output scanned for `sb_secret_` and `service_role`; the only matches are the client guard's rejection checks, never a credential.
 
 ---
 
