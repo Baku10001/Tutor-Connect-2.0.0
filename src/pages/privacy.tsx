@@ -10,13 +10,14 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          This policy explains how TutorConnect intends to handle personal information across the
-          public site and the account, tutoring, and verification features that are being built.
+          This policy explains how TutorConnect handles personal information across the public site,
+          the account features that are implemented, and the tutoring and verification features
+          that are still being built.
         </p>
         <p>
-          The public foundation does not yet collect account data. When registration opens, this
-          policy will be replaced with a reviewed version that names the operating entity, data
-          locations, retention periods, and a working privacy contact.
+          This is a project-stage summary. It does not yet name the operating entity, data regions,
+          retention periods, or a monitored privacy contact. A reviewed policy will replace it before
+          public launch. Until then, treat the account system as a development preview.
         </p>
       </>
     ),
@@ -26,31 +27,35 @@ const sections: LegalSection[] = [
     title: 'Information we collect',
     body: (
       <>
+        <p>
+          <strong>Collected now, when you create an account:</strong>
+        </p>
         <ul>
           <li>
-            <strong>Account data:</strong> name, email address, password hash, role, and optional
-            phone number.
+            <strong>Account data:</strong> full name, email address, role, and optional phone number.
+            Passwords are handled and hashed by Supabase Auth; TutorConnect does not store them in its
+            application database.
           </li>
           <li>
-            <strong>Student profile:</strong> education level, learning preferences, and saved
-            tutors.
+            <strong>Student or tutor signup data:</strong> education level for students, or a short
+            teaching summary and selected subjects for tutors.
           </li>
           <li>
-            <strong>Tutor profile:</strong> biography, photo, qualifications, teaching experience,
-            subjects, levels, modes, rates, availability, and service areas.
+            <strong>Technical data:</strong> authentication session data and limited security logs
+            needed to protect the service.
           </li>
+        </ul>
+        <p>
+          <strong>Planned for later phases:</strong>
+        </p>
+        <ul>
+          <li>Learning preferences, school name, and saved tutors.</li>
           <li>
-            <strong>Verification data:</strong> certificate files, review notes, and verification
-            status.
+            Tutor biography, photo, qualifications, experience, teaching modes, rates, availability,
+            and service areas.
           </li>
-          <li>
-            <strong>Activity data:</strong> booking requests, status history, messages, reviews, and
-            materials you upload.
-          </li>
-          <li>
-            <strong>Technical data:</strong> authentication session data, security logs, and
-            limited device information needed to protect the service.
-          </li>
+          <li>Certificate files, verification review notes, and verification status.</li>
+          <li>Booking requests, messages, reviews, and uploaded learning materials.</li>
         </ul>
         <p>
           We do not intentionally collect payment card details because TutorConnect does not process
@@ -67,11 +72,11 @@ const sections: LegalSection[] = [
       <>
         <ul>
           <li>To create and secure accounts and keep sessions persistent.</li>
-          <li>To publish tutor profiles and let students search, compare, and book.</li>
-          <li>To review qualifications and protect the verification process.</li>
-          <li>To deliver messages, manage schedules, and keep accurate booking records.</li>
-          <li>To moderate reviews and respond to abuse or safety reports.</li>
-          <li>To diagnose failures, prevent fraud, and enforce platform rules.</li>
+          <li>As later phases launch, to publish tutor profiles and let students search, compare, and book.</li>
+          <li>As later phases launch, to review qualifications and protect the verification process.</li>
+          <li>As later phases launch, to deliver messages, manage schedules, and keep accurate booking records.</li>
+          <li>To moderate reviews, respond to abuse or safety reports, and enforce platform rules.</li>
+          <li>To diagnose failures, prevent fraud, and protect the service.</li>
         </ul>
         <p>
           We do not sell personal data. We do not use verification documents for advertising. Any
@@ -87,11 +92,12 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Tutor profiles are designed to be publicly readable so students can compare before
-          registering. Public fields include name, photo, biography, subjects, levels, teaching
-          modes, rates, availability, service areas, and verification status.
+          Tutor profiles are not public yet. When they launch, they are designed to be publicly
+          readable so students can compare before registering. Public fields will include name,
+          photo, biography, subjects, levels, teaching modes, rates, availability, service areas, and
+          verification status.
         </p>
-        <p>Private fields include:</p>
+        <p>Account data and these fields stay private today:</p>
         <ul>
           <li>Email addresses and phone numbers.</li>
           <li>Certificates, identity documents, and verification review notes.</li>
@@ -113,8 +119,9 @@ const sections: LegalSection[] = [
       <>
         <p>
           The application is designed around Supabase for authentication, PostgreSQL, file storage,
-          and realtime features, and Cloudflare for web hosting. These providers process data to
-          deliver the service.
+          and realtime features, and Cloudflare for web hosting. The current development build uses
+          Supabase Auth and PostgreSQL when the project is configured; file storage, realtime
+          features, and production hosting arrive as later phases ship.
         </p>
         <ul>
           <li>Database access is protected by row-level security and least-privilege policies.</li>
@@ -136,8 +143,8 @@ const sections: LegalSection[] = [
       <>
         <p>
           TutorConnect uses essential browser storage for authentication sessions and interface
-          preferences. The current public foundation sets no advertising cookies and runs no
-          third-party analytics.
+          preferences. The current build sets no advertising cookies and runs no third-party
+          analytics.
         </p>
         <p>
           If non-essential analytics or embedded media are added, they will be documented and, where
@@ -157,9 +164,9 @@ const sections: LegalSection[] = [
           still being defined.
         </p>
         <p>
-          Account deletion is a planned feature. Before launch, the process will explain what is
-          deleted, what must be retained (for example, records tied to abuse investigations or legal
-          requirements), and how long the process takes.
+          Account deletion is not available in the product yet. Before public launch, a deletion
+          process will explain what is removed, what must be retained (for example, records tied to
+          abuse investigations or legal requirements), and how long the process takes.
         </p>
       </>
     ),
@@ -171,12 +178,12 @@ const sections: LegalSection[] = [
       <>
         <p>
           Depending on your jurisdiction, you may have rights to access, correct, export, or delete
-          your personal information, or to object to certain processing. A working privacy contact
-          will be published before registration opens.
+          your personal information, or to object to certain processing. A monitored privacy contact
+          is not published yet and will be added before public launch.
         </p>
         <p>
-          You can update most profile information directly once account settings exist. Verification
-          documents may require a support process to replace or remove safely.
+          Account settings are still being built. Verification documents, when they exist, will
+          require a support process to replace or remove safely.
         </p>
       </>
     ),
@@ -188,12 +195,13 @@ const sections: LegalSection[] = [
       <>
         <p>
           TutorConnect is intended to support learners of different ages, but the minimum account
-          age and guardian-consent model are not finalized. Those rules will be published before any
-          account can be created.
+          age and guardian-consent model are not finalized. The current build is a development
+          preview; do not create an account for a minor until those rules are published.
         </p>
         <p>
-          We do not knowingly collect account data from anyone below the published minimum. If such
-          data is discovered, it will be removed through the support process.
+          We do not knowingly collect account data from anyone below the eventual minimum. If such
+          data is discovered, it will be removed through the support process once a monitored
+          channel exists.
         </p>
       </>
     ),
@@ -208,9 +216,9 @@ const sections: LegalSection[] = [
           product before they take effect.
         </p>
         <p>
-          A formal privacy contact and operating-entity details will replace this notice before
-          registration opens. Until then, see the <Link to="/contact">contact page</Link> for what
-          can be answered today.
+          A formal privacy contact and operating-entity details must replace this notice before
+          public launch. Until then, see the <Link to="/contact">contact page</Link> for what can be
+          answered today; no email address is monitored.
         </p>
       </>
     ),
@@ -234,7 +242,7 @@ export function PrivacyPage() {
         </>
       }
       description="What TutorConnect collects, what becomes public, what stays private, and when a reviewed policy with a working privacy contact will replace this summary."
-      status="Current status: project-stage summary. Reviewed policy required before registration."
+      status="Current status: development preview. A reviewed policy and monitored privacy contact are still required before public launch."
       sections={sections}
       footer={
         <>
@@ -243,7 +251,8 @@ export function PrivacyPage() {
             <Link to="/contact">contact page</Link> for the current support status.
           </p>
           <p className="mt-3 text-xs">
-            Last updated: Phase 1 foundation · No account data is collected by the public site today.
+            Last updated: Phase 2 development preview · The account system is implemented; the
+            reviewed policy is still pending.
           </p>
         </>
       }

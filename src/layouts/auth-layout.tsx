@@ -7,6 +7,7 @@ import { AnimatedOutlet } from '@/components/common/animated-outlet'
 import { Container } from '@/components/common/container'
 import { PageLoader } from '@/components/common/page-loader'
 import { Button } from '@/components/ui/button'
+import { isSupabaseConfigured } from '@/lib/supabase/client'
 
 const skipLinkClass =
   'sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-brand-navy focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lift'
@@ -53,7 +54,11 @@ export function AuthLayout() {
       <footer className="border-t border-border/60 bg-white/40 py-5">
         <Container className="flex flex-col gap-1 text-center text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:text-left">
           <p>© {currentYear} TutorConnect</p>
-          <p>Phase 1 foundation · Authentication arrives in Phase 2</p>
+          <p>
+            {isSupabaseConfigured
+              ? 'Secure accounts powered by Supabase Auth'
+              : 'Authentication backend not configured in this build'}
+          </p>
         </Container>
       </footer>
     </div>

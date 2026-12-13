@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Logo } from '@/components/brand/logo'
 import { Container } from '@/components/common/container'
 import { footerNav } from '@/config/site'
+import { isSupabaseConfigured } from '@/lib/supabase/client'
 
 const socialChannels = [
   { label: 'Instagram', short: 'IG' },
@@ -80,7 +81,9 @@ export function SiteFooter() {
           <p>© {currentYear} TutorConnect. Built for learning without limits.</p>
           <p className="flex items-center gap-2">
             <span className="size-1.5 rounded-full bg-brand-cyan" aria-hidden="true" />
-            Phase 1 foundation preview
+            {isSupabaseConfigured
+              ? 'Phase 2 · Secure accounts connected'
+              : 'Phase 2 · Account backend not configured'}
           </p>
         </div>
       </Container>

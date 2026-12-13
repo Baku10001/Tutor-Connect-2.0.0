@@ -2,8 +2,8 @@
 
 A verification-first tutoring marketplace for **online and in-person learning**, built with React, TypeScript, Tailwind CSS, and Supabase.
 
-> **Current status: Phase 1 — foundation and design system.**
-> The public site, design system, routing, and quality gates are implemented. Authentication, tutor onboarding, search, booking, messaging, and dashboards are specified but **not built yet**. Pages that depend on them say so explicitly instead of showing fake accounts, tutors, reviews, or metrics.
+> **Current status: Phase 2 — secure accounts implemented, live backend verification pending.**
+> The public site, design system, routing, and Phase 2 authentication code are implemented. Student and tutor registration, login, email verification, password recovery, protected routes, and the account shell are wired to Supabase Auth and Postgres RLS. This workspace has **no Supabase credentials**, so live auth, email delivery, and RLS have not been verified here. Tutor onboarding, search, booking, messaging, and dashboards are specified but **not built yet**. Pages that depend on them say so explicitly instead of showing fake accounts, tutors, reviews, or metrics.
 
 ---
 
@@ -18,7 +18,7 @@ npm run dev
 
 Open `http://localhost:5173`.
 
-Supabase is **not required** to run the public site. Copy `.env.example` to `.env.local` when a Supabase project exists:
+Supabase is **not required** to run the public site. Without it, auth forms stay disabled and show an explicit "backend not configured" notice. Copy `.env.example` to `.env.local` when a Supabase project exists:
 
 ```bash
 cp .env.example .env.local
@@ -30,7 +30,9 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 VITE_APP_URL=http://localhost:5173
 ```
 
-Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belong in Edge Function secrets or a local, git-ignored admin file.
+Then follow [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) to apply the Phase 2 migration, configure email confirmation/SMTP, and create the first administrator.
+
+Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belong in Edge Function secrets or the local, git-ignored `.env.admin` file used by `npm run admin:create`.
 
 ---
 
@@ -43,22 +45,26 @@ Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belon
 - Honest empty states for featured tutors and testimonials until real Supabase data exists.
 - Announced lazy-route loading state, branded route error recovery, 404 page, scroll restoration, and cross-route hash navigation.
 - Public pages: Find Tutors preview (including teaching-mode intent from the landing page), How It Works, Become a Tutor, About, Contact, Terms, Privacy, 404.
-- Auth-stage previews with disabled forms: login, student/tutor registration, password recovery, reset, email verification.
+- Phase 2 auth UI: login, student registration, tutor registration with live subject choices, password recovery, reset, email verification, and a signed-in account page.
+- Session handling with `getSession` + `onAuthStateChange`, PKCE, protected and guest-only route guards, safe redirect-after-login, role-aware header/mobile navigation, and honest unconfigured/error states.
+- Phase 2 Postgres migration with enums, profiles, roles, private contacts, student/tutor drafts, catalog seeds, platform settings, protected-field triggers, RLS, and least-privilege grants.
+- Server-side first-admin bootstrap script (`npm run admin:create`) using a local, git-ignored secret; admin is never obtainable from signup metadata.
 - Internal design system page at `/design-system` (`noindex`).
 - Tailwind v4 brand tokens, semantic colours, gradients, shadows, display/body fonts, reduced-motion support.
 - UI primitives in the shadcn convention: Button, Badge, Card, Input/Textarea, Sheet, Tabs, Accordion, Separator, Skeleton.
-- Typed Zod validation primitives and a Supabase client factory that fails honestly when unconfigured.
+- Typed Zod validation primitives and a guarded Supabase client factory.
 - Vitest + Testing Library unit tests, Playwright desktop/mobile smoke tests, and a screenshot capture script.
 
 ### Intentionally not implemented yet
 
-- Supabase schema, migrations, RLS policies, Auth, and Edge Functions.
-- Student or tutor accounts, onboarding, verification, and dashboards.
-- Tutor search results, profiles, availability, booking, messaging, reviews, materials, progress, or reports.
+- Tutor onboarding, verification, qualifications, certificates, rates, and availability.
+- Tutor search results, public tutor profiles, booking, messaging, reviews, materials, progress, or reports.
+- Dashboards and account settings beyond the Phase 2 account shell.
 - Payments (not specified; proposed as outside MVP scope, with settlement between student and tutor).
 - Live chat/video infrastructure.
+- A live Supabase project in this workspace. The migration, RLS checks, email delivery, and full auth journey are written but **not verified** until credentials and SMTP are provided.
 
-The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). Phase 2 is blocked until a Supabase project URL, publishable key, and the first admin identity are available.
+The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). Phase 2 remains gated on a Supabase project URL, publishable/secret keys, SMTP, and the first admin identity.
 
 ---
 
@@ -76,6 +82,7 @@ The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_
 | `npm run e2e` | Build, then run Playwright smoke tests on desktop and mobile. |
 | `npm run screenshots` | Capture full-page QA screenshots. Requires a preview server at `http://127.0.0.1:4173`. |
 | `npm run check` | Typecheck, lint, unit tests, and production build. |
+| `npm run admin:create` | Promote or create the first administrator using `.env.admin` (local only). |
 | `npm run format` | Format with Prettier. |
 
 First Playwright run on a machine:
@@ -104,29 +111,34 @@ src/
   app/
     router.tsx              Lazy route tree
   components/
-    auth/                   Auth-stage preview shell and card
+    auth/                   Auth cards, forms, notices, and route guards
     brand/                  Logo
     common/                 Container, headings, empty states, motion, meta helpers
     layout/                 Marketing header and footer
     legal/                  Shared policy document layout
     marketing/              Landing-page sections
-    providers/              Query, Motion, and toast providers
+    providers/              Query, Auth, Motion, and toast providers
     ui/                     shadcn-style primitives
-  config/                   Site navigation and metadata
+  config/                   Site navigation, metadata, education levels
   content/                  Journeys and FAQ copy
   hooks/                    Document metadata
   layouts/                  Root, marketing, and auth layouts
   lib/
-    supabase/               Guarded browser client factory
+    auth/                   Safe redirect and auth-callback error helpers
+    supabase/               Guarded client, auth service, error mapping
     validation/             Shared Zod schemas
     utils.ts                Class merge helper
-  pages/                    Route components
+  pages/                    Route components, including account and auth pages
+  providers/                Session, profile, and role provider
   stores/                   Zustand UI state
   test/                     Vitest setup
+  types/                    Auth and identity types
 e2e/                        Playwright smoke tests
 public/                     Favicon, manifest, robots, Cloudflare headers/redirects
-docs/                       Architecture, schema, security, design, plan
-scripts/                    Screenshot capture
+supabase/migrations/        Phase 2 identity, catalog, triggers, RLS, seeds
+supabase/templates/         Verification and recovery email HTML references
+docs/                       Architecture, schema, security, design, plan, Supabase setup
+scripts/                    Screenshot capture and first-admin bootstrap
 ```
 
 ---
@@ -142,17 +154,19 @@ Reference: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
 ## Architecture and security
 
 - Frontend: React 19, Vite 8, TypeScript 7, React Router 7, TanStack Query, Zustand, React Hook Form + Zod, Motion.
-- Backend target: Supabase Auth, PostgreSQL, RLS, Storage, Realtime, Edge Functions.
+- Backend: Supabase Auth and PostgreSQL for Phase 2; Storage, Realtime, and Edge Functions arrive with later phases.
 - Transactional workflows use Postgres RPC/`SECURITY DEFINER` functions; client-side validation is not treated as security.
 - Public tutor profile data is separated from private contact details, certificates, and verification records.
-- Admin access is controlled by server-side roles, never editable user metadata.
-- No secrets in the client bundle. RLS allow/deny tests are required in every backend phase.
+- Admin access is controlled by the server-side `user_roles` table and `private.is_admin()`, never editable user metadata.
+- Phase 2 RLS keeps profiles private to the owner (plus admin); public tutor discovery is deliberately deferred to Phase 3.
+- No secrets in the client bundle. RLS allow/deny tests are required in every backend phase; Phase 2 checks are documented in `docs/SUPABASE_SETUP.md` and still need a live project.
 
 Read:
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - [`docs/DATABASE.md`](docs/DATABASE.md)
 - [`docs/SECURITY.md`](docs/SECURITY.md)
+- [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md)
 - [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 - [`docs/SERVICE_LIMITS.md`](docs/SERVICE_LIMITS.md)
 - [`docs/DECISIONS_AND_GAPS.md`](docs/DECISIONS_AND_GAPS.md)
@@ -173,6 +187,8 @@ Cloudflare Pages settings:
 | Environment variables | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_APP_URL` |
 
 `public/_redirects` provides the SPA fallback. `public/_headers` sets security headers and long-lived asset caching. Because this is a client-rendered SPA, SEO metadata is applied at runtime; prerendering or static generation is a documented follow-up in the architecture plan.
+
+The admin bootstrap runs locally only. Do not add `SUPABASE_SECRET_KEY` or `.env.admin` to Cloudflare Pages, CI logs, or any `VITE_` variable. Production admin creation is a deliberate operator action, not a deploy step.
 
 ---
 

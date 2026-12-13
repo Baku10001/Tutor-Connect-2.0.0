@@ -170,9 +170,9 @@ export function BecomeTutorPage() {
               </ul>
 
               <div className="mt-8">
-                <PhaseNotice phase="Phase 3" title="Applications open with tutor onboarding">
-                  This page explains the real process that is being built. Account creation and the
-                  tutor application form arrive with Supabase Auth in Phase 2–3.
+                <PhaseNotice phase="Phase 3" title="Tutor applications open with onboarding">
+                  Tutor registration is implemented. The professional application, certificate
+                  upload, and verification workflow arrive in Phase 3.
                 </PhaseNotice>
               </div>
             </Reveal>

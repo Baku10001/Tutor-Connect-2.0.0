@@ -1,6 +1,6 @@
 # TutorConnect — Design System
 
-**Version:** Phase 1 foundation  
+**Version:** Phase 1 foundation + Phase 2 authentication surfaces  
 **Source direction:** `Plan.md`, Section 4 (Design Direction and Visual Identity)  
 **Implementation:** Tailwind CSS v4 CSS variables, shadcn/ui conventions, Radix primitives, Motion, Lucide React  
 **Status:** Implemented in `src/index.css` and `src/components/ui/*`
@@ -410,3 +410,13 @@ The master specification forbids fabricated tutors, reviews, statistics, and tes
 - All routes resolve; no dead links or placeholder buttons.
 - Build, typecheck, lint, and tests pass.
 - Screenshots verified at desktop and mobile widths.
+
+### 12.5 Phase 2 account surfaces
+
+- Auth pages reuse `AuthShell` for the editorial intro and `AuthCard` for the working form; at narrow widths they stack into a single reading order.
+- Fields, labels, hints, and errors use `AuthField`; server errors use `FormAlert`; submit actions use `SubmitButton` with a pending label.
+- An unconfigured backend is always named in a visible notice, and credential controls stay disabled. There is no simulated success state.
+- Account data is limited to real Supabase profile/role values: name, email, role, status, timezone, and member-since date.
+- Verification, suspension, missing-profile, and callback-error states use deliberate holding cards rather than dead ends.
+- Destructive or session-ending actions remain text actions with clear labels; the normal sign-out affects the current browser only.
+- Auth pages were reviewed at 320, 390, 768, 1024, and 1440 px; no horizontal overflow or clipped controls.

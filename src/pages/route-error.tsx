@@ -39,7 +39,7 @@ export function RouteErrorPage() {
             <Logo />
           </Link>
           <p className="text-[11px] font-bold tracking-[0.18em] text-muted-foreground uppercase">
-            Phase 1 foundation
+            Secure account platform
           </p>
         </Container>
       </header>
@@ -93,7 +93,7 @@ export function RouteErrorPage() {
 
       <footer className="border-t border-border/60 bg-white/40 py-5">
         <Container className="text-center text-xs text-muted-foreground">
-          <p>TutorConnect · Phase 1 foundation</p>
+          <p>TutorConnect · Secure accounts</p>
         </Container>
       </footer>
     </div>

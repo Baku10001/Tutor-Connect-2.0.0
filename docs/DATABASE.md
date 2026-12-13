@@ -1,8 +1,10 @@
 # TutorConnect — Database Schema and Relationships
 
-**Status:** Proposed logical schema for Phase 1 review. The executable migration is created and tested in Phase 2, after the Supabase project exists.  
+**Status:** Phase 2 migration implemented; **not yet applied or tested against a live Supabase project** in this workspace. Tables and workflows for Phases 3–9 remain proposed.  
 **Database:** Supabase PostgreSQL 15+  
 **Conventions:** UUID primary keys, `timestamptz` in UTC, `numeric(10,2)` money, `text` for flexible content, enums for closed sets, RLS on every table.
+
+**Executable Phase 2 schema:** [`supabase/migrations/20261213000100_phase2_auth.sql`](../supabase/migrations/20261213000100_phase2_auth.sql)
 
 ---
 
@@ -18,6 +20,31 @@
 8. **Every sensitive transition is auditable.** Bookings have `booking_events`; admin work has `admin_actions`; reports have a status history via timestamps and audit rows.
 
 ---
+
+## 1.1 What the Phase 2 migration actually creates
+
+The executable migration implements the identity and catalog foundation only:
+
+| Area | Implemented now | Deliberately deferred |
+|---|---|---|
+| Identity | `profiles`, `user_roles`, `profile_contacts` | Profile editing UI, account settings |
+| Role-specific | `student_profiles`, `tutor_profiles` (draft), `tutor_subjects` | Verification workflow, qualifications, certificates, stats |
+| Catalog | `education_levels`, `subject_categories`, `subjects` | Admin CRUD UI |
+| Platform | `platform_settings` seed rows | Admin editing |
+| Security | Enums, grants, RLS, protected-field triggers, `auth.users` signup trigger | Live RLS verification |
+| Search | Trigram indexes on names/headlines/bios | `search_tutors` RPC and public reads |
+
+Important Phase 2 boundaries:
+
+- No anonymous read on `profiles`; public tutor discovery is a Phase 3 design decision.
+- `tutor_profiles` rows are created as drafts with `verification_status = 'draft'` and `is_published = false`.
+- `tutor_subjects` is populated from validated signup metadata, but the browser has no write grant until Phase 3.
+- Roles are inserted only by the security-definer signup trigger (student/tutor) or the local admin bootstrap. No user-writable role path exists.
+- `profile_contacts` contains phone/alternate email and is never public.
+- `platform_settings.support_email` is seeded as `null`; the product must not display an unmonitored address.
+- No `database.types.ts` exists yet because the project is not linked.
+
+The rest of this document is the target schema for later phases; treat those tables as design proposals until their migrations exist.
 
 ## 2. Enumerated Types
 
@@ -51,7 +78,7 @@
 
 #### `profiles`
 
-Core public identity for every account.
+Core identity for every account. In Phase 2 only the owner and administrators can read a profile; public, verified tutor discovery is a Phase 3 design.
 
 | Column | Type | Constraints / notes |
 |---|---|---|
@@ -111,7 +138,7 @@ Student-only data.
 
 #### `tutor_profiles`
 
-Public professional profile.
+Professional profile. Phase 2 creates a private draft at tutor signup (`verification_status = 'draft'`, `is_published = false`). Public reads are introduced with Phase 3 verification and publishing.
 
 | Column | Type | Constraints / notes |
 |---|---|---|
@@ -915,6 +942,8 @@ Database size is 500 MB on Free. Trigram indexes on long bios can grow; monitor 
 
 ### 7.1 Helper functions (`private` schema)
 
+Implemented in the Phase 2 migration: `set_updated_at`, `is_admin`, `is_active`, `is_student`, `is_tutor`, `is_email_verified`, `protect_profile_fields`, `protect_tutor_fields`, and `handle_new_user`. The remaining functions are Phase 3+ proposals.
+
 | Function | Purpose |
 |---|---|
 | `private.is_admin()` | Checks `user_roles` for the current user; `security definer`, fixed `search_path` |
@@ -964,7 +993,7 @@ All public RPCs are granted only to the appropriate role. `SECURITY DEFINER` fun
 
 ## 8. RLS Summary
 
-Detailed policies are in `docs/SECURITY.md`. At a high level:
+The table below is the **target** matrix for all phases. Only the identity and catalog portions exist today, and Phase 2 deliberately does **not** expose active profiles or tutor profiles publicly and has no write path for roles. Detailed current grants are in `docs/SECURITY.md`; the executable policy source is the Phase 2 migration.
 
 | Table group | Read | Write |
 |---|---|---|
@@ -1019,6 +1048,8 @@ No fake testimonials. Featured reviews are genuine rows from completed bookings;
 ---
 
 ## 10. Migration Order
+
+**Phase 2 status:** the first migration implements steps 1–5 (identity/catalog subset), the private helpers and triggers, the Phase 2 portion of step 12–15 (indexes, RLS, grants, signup trigger), and step 17 for catalog/settings. `btree_gist`, booking tables, RPCs, storage, and realtime remain later phases.
 
 1. Extensions: `pgcrypto`, `btree_gist`, `pg_trgm`.
 2. Enums.

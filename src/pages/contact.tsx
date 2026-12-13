@@ -184,10 +184,10 @@ export function ContactPage() {
           </div>
 
           <div className="mt-12">
-            <PhaseNotice phase="Phase 2" title="Support channel before registration">
-              Account creation will not open before a monitored contact channel exists. Until then,
-              use the published FAQ for product questions and keep any sensitive documents out of
-              email.
+            <PhaseNotice phase="Phase 2" title="Support channel still being connected">
+              Account registration is implemented, but this form remains a layout preview and no
+              monitored support email is published. Use the FAQ for product questions and keep
+              sensitive documents out of email until a monitored channel exists.
             </PhaseNotice>
           </div>
 

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Container } from '@/components/common/container'
 import { Button } from '@/components/ui/button'
 import { useDocumentMeta } from '@/hooks/use-document-meta'
+import { isSupabaseConfigured } from '@/lib/supabase/client'
 
 const roles = [
   {
@@ -17,7 +18,7 @@ const roles = [
       'Full name and email address',
       'Optional phone number',
       'Education level',
-      'Learning preferences',
+      'Email verification',
     ],
   },
   {
@@ -29,9 +30,9 @@ const roles = [
     href: '/register/tutor',
     points: [
       'Full name, email, and phone',
-      'Professional profile and subjects',
-      'Qualifications and certificates',
-      'Teaching modes, rates, and availability',
+      'Teaching summary and subjects',
+      'Email verification',
+      'Professional onboarding in Phase 3',
     ],
   },
 ]
@@ -40,7 +41,7 @@ export function RegisterPage() {
   useDocumentMeta({
     title: 'Create an Account',
     description:
-      'Choose a student or tutor account on TutorConnect. Registration opens with Supabase Auth in Phase 2; tutor profiles require verification before publishing.',
+      'Choose a student or tutor account on TutorConnect. Registration is secured by Supabase Auth; tutor profiles require manual verification before publishing.',
   })
 
   return (
@@ -108,9 +109,19 @@ export function RegisterPage() {
       <div className="mx-auto mt-8 flex max-w-3xl items-start gap-3 rounded-2xl border border-brand-blue/20 bg-blue-50/75 p-4 sm:p-5">
         <Sparkles className="mt-0.5 size-4 shrink-0 text-brand-blue" aria-hidden="true" />
         <p className="text-xs leading-relaxed text-blue-950/75">
-          <strong className="font-semibold">Registration is not live yet.</strong> These flows are
-          Phase 1 previews of the planned onboarding. When Phase 2 launches, accounts will be created
-          through Supabase Auth — not a simulated local login.
+          {isSupabaseConfigured ? (
+            <>
+              <strong className="font-semibold">Secure registration is live.</strong> Student and
+              tutor accounts are created through Supabase Auth. Tutor profiles still require manual
+              verification before they can appear in public search.
+            </>
+          ) : (
+            <>
+              <strong className="font-semibold">Registration is implemented but not connected.</strong>{' '}
+              This build has no Supabase project configured, so account forms stay disabled until
+              the backend values are added. No credentials are accepted or stored here.
+            </>
+          )}
         </p>
       </div>
 

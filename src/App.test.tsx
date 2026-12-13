@@ -18,7 +18,7 @@ describe('application shell', () => {
       ).toBeInTheDocument()
       expect(screen.getAllByRole('link', { name: 'TutorConnect home' }).length).toBeGreaterThan(0)
       expect(screen.getAllByRole('link', { name: /find tutors/i }).length).toBeGreaterThan(0)
-      expect(screen.getByText(/phase 1 foundation preview/i)).toBeInTheDocument()
+      expect(screen.getByText(/phase 2 · account backend not configured/i)).toBeInTheDocument()
     },
     20_000,
   )

@@ -14,6 +14,10 @@ const sections: LegalSection[] = [
           sessions. Tutors are independent providers, not employees or agents of TutorConnect.
         </p>
         <p>
+          The marketplace is being built in phases. Account registration is implemented; tutor
+          profiles, search, booking, messaging, and dashboards are still in development.
+        </p>
+        <p>
           We do not currently deliver tutoring ourselves, supervise sessions, or guarantee a
           particular learning outcome. Verification confirms that a tutor submitted information for
           review; it is not a warranty of teaching quality or suitability for a specific student.
@@ -27,16 +31,18 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Browsing public pages does not require an account. Booking, messaging, reviews, and tutor
-          tools will require registration when those features launch.
+          Browsing public pages does not require an account. Registration is implemented for
+          students and tutors. Booking, messaging, reviews, and tutor tools will require the relevant
+          features to launch.
         </p>
         <ul>
           <li>You must provide accurate account and profile information.</li>
           <li>You are responsible for keeping your login credentials secure.</li>
           <li>You must not impersonate another person or create accounts to evade enforcement.</li>
           <li>
-            The minimum age for an account and any guardian-consent rules will be published before
-            registration opens. Do not register if you are below the published minimum.
+            The minimum age and guardian-consent rules are not finalized. This build is a development
+            preview; do not register if you are below the age required to enter a binding agreement
+            where you live, or without a parent or guardian’s permission.
           </li>
         </ul>
         <p>
@@ -52,8 +58,10 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Tutors must submit a complete profile and supporting qualifications. Profiles are reviewed
-          manually before they can appear in public search.
+          Tutor accounts can be created now. Public tutor profiles and the verification review are
+          not live yet. When they launch, tutors must submit a complete profile and supporting
+          qualifications, and profiles will be reviewed manually before they can appear in public
+          search.
         </p>
         <ul>
           <li>Verification documents are stored privately and are not shown on public profiles.</li>
@@ -73,8 +81,9 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Tutors set their own online and in-person rates. The price shown at request time is
-          calculated from the tutor’s current configured rate and preserved on the booking.
+          Bookings and payments are not live yet. When bookings launch, tutors will set their own
+          online and in-person rates. The price shown at request time will be calculated from the
+          tutor’s current configured rate and preserved on the booking.
         </p>
         <ul>
           <li>
@@ -209,7 +218,8 @@ export function TermsPage() {
             <Link to="/contact">contact status</Link>. Do not send identity documents by email.
           </p>
           <p className="mt-3 text-xs">
-            Last updated: Phase 1 foundation · This is not a substitute for legal advice.
+            Last updated: Phase 2 development preview · The account system is implemented; formal
+            legal review is still pending. This is not a substitute for legal advice.
           </p>
         </>
       }

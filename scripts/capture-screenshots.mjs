@@ -25,16 +25,39 @@ const shots = [
     path: '/design-system',
     viewport: { width: 1440, height: 1000 },
   },
-  { name: 'login-desktop', path: '/login', viewport: { width: 1440, height: 1000 } },
+  { name: 'login-320', path: '/login', viewport: { width: 320, height: 844 } },
   { name: 'login-mobile', path: '/login', viewport: { width: 390, height: 844 } },
+  { name: 'login-tablet', path: '/login', viewport: { width: 768, height: 1000 } },
+  { name: 'login-laptop', path: '/login', viewport: { width: 1024, height: 1000 } },
+  { name: 'login-desktop', path: '/login', viewport: { width: 1440, height: 1000 } },
   {
     name: 'register-student-desktop',
     path: '/register/student',
     viewport: { width: 1440, height: 1000 },
   },
   {
+    name: 'register-student-320',
+    path: '/register/student',
+    viewport: { width: 320, height: 844 },
+  },
+  {
+    name: 'register-tutor-mobile',
+    path: '/register/tutor',
+    viewport: { width: 390, height: 844 },
+  },
+  {
     name: 'forgot-password-mobile',
     path: '/forgot-password',
+    viewport: { width: 390, height: 844 },
+  },
+  {
+    name: 'reset-password-mobile',
+    path: '/reset-password',
+    viewport: { width: 390, height: 844 },
+  },
+  {
+    name: 'verify-email-mobile',
+    path: '/verify-email',
     viewport: { width: 390, height: 844 },
   },
 ]

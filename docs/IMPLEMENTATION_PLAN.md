@@ -85,7 +85,7 @@
 
 - [x] Configure React Router.
 - [x] Add marketing layout with skip link, sticky header, footer, and page transitions.
-- [x] Add auth-stage layout for Phase 2 placeholders.
+- [x] Add the shared auth layout used by the Phase 2 account flows.
 - [x] Add 404 page.
 - [x] Add a branded route error boundary with reload and home recovery actions.
 - [x] Lazy-load secondary routes with an announced page fallback.
@@ -137,55 +137,78 @@
 - [x] No secrets in the bundle.
 - [x] README updated.
 
-**Phase 2 is intentionally not started.** Authentication requires a Supabase project and credentials.
+The Phase 1 gate passed before Phase 2 began. Authentication still requires a live Supabase project, SMTP, and credentials.
 
 ---
 
 ## Phase 2 — Authentication
 
 **Depends on:** Phase 1; Supabase project; auth env keys; first-admin identity.  
-**Deliverable:** a functional multi-role authentication system.
+**Deliverable:** a functional multi-role authentication system.  
+**Status:** Application code, migration, and local tests are implemented. **Live verification is blocked** because this workspace has no Supabase project URL, publishable/secret key, SMTP configuration, or first-admin identity. Phase 2 is not claimed complete.
+
+Local verification at this checkpoint: `npm run check` passes (40 unit tests plus typecheck, lint, and build), and `npm run e2e` passes 57 tests with 3 intentional skips. Auth pages were captured and reviewed at mobile, tablet, laptop, and desktop widths. These checks do not exercise Supabase.
+
+The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 ### 2.1 Supabase and schema
 
-- [ ] Create `tutorconnect-dev` Supabase project.
-- [ ] Store URL and publishable key in `.env.local`; never commit.
-- [ ] Add `SUPABASE_SECRET_KEY` to a local, git-ignored admin env.
-- [ ] Install Supabase CLI via `npx supabase`.
-- [ ] Link the project and create the first migration.
-- [ ] Create enums, `profiles`, `user_roles`, `profile_contacts`.
-- [ ] Add `handle_new_user` trigger for profile/role/contact rows.
-- [ ] Add `private.is_admin`, `is_active`, `is_student`, `is_tutor`.
-- [ ] Add `protect_profile_fields` and `set_updated_at` triggers.
-- [ ] Enable RLS and apply grants/policies.
-- [ ] Generate `src/types/database.types.ts`.
-- [ ] Seed catalog data and platform settings.
+- [ ] Create the `tutorconnect-dev` Supabase project.
+- [ ] Store the URL and publishable key in `.env.local`; never commit.
+- [ ] Add `SUPABASE_SECRET_KEY` to a local, git-ignored `.env.admin`.
+- [x] Make the Supabase CLI available via `npx supabase` (3.6.0 verified).
+- [x] Write the first migration: `supabase/migrations/20261213000100_phase2_auth.sql`.
+- [ ] Link the project and apply the migration.
+- [x] Define enums, `profiles`, `user_roles`, `profile_contacts`.
+- [x] Add the `handle_new_user` trigger for profile/role/contact/student/tutor draft rows.
+- [x] Add `private.is_admin`, `is_active`, `is_student`, `is_tutor`, `is_email_verified`.
+- [x] Add `protect_profile_fields`, `protect_tutor_fields`, and `set_updated_at` triggers.
+- [x] Enable RLS and define least-privilege grants/policies in the migration.
+- [ ] Generate `src/types/database.types.ts` (blocked until the project is linked).
+- [x] Seed education levels, subject categories, subjects, and platform settings safely.
 
 ### 2.2 Auth flows
 
 - [ ] Configure email provider, confirmation, Site URL, redirect allowlist, JWT expiry, password policy, rate limits.
 - [ ] Configure free SMTP (Resend/Brevo) and branded templates.
-- [ ] Student registration form (RHF + Zod) with full name, email, password, optional phone, education level.
-- [ ] Tutor registration form with full name, email, password, phone, profile summary, subjects.
-- [ ] Login, logout, session persistence, refresh.
-- [ ] Email verification screen and resend action.
-- [ ] Forgot password and reset password.
-- [ ] Auth provider with `getSession` + `onAuthStateChange`.
-- [ ] Role from `user_roles`, never user metadata.
-- [ ] Protected route guards and redirect-after-login.
-- [ ] Onboarding completion checks.
-- [ ] Suspended/deleted account handling.
+- [x] Student registration form (RHF + Zod) with full name, email, password, optional phone, education level.
+- [x] Tutor registration form with full name, email, password, phone, profile summary, live seeded subjects.
+- [x] Login, logout, session persistence, and token refresh code.
+- [x] Email verification screen and resend action with a cooldown.
+- [x] Forgot-password and recovery-session password reset.
+- [x] Auth provider using `getSession` + `onAuthStateChange`, with PKCE.
+- [x] Role read from `user_roles`, never from user metadata.
+- [x] Protected and guest-only route guards, with safe redirect-after-login.
+- [x] Honest unconfigured, loading, error, unverified, suspended, and missing-profile states.
+- [x] Account shell at `/account` showing only real profile/role data.
+- [x] First-admin bootstrap script (`scripts/create-admin.mjs`) using the secret key locally.
+- [ ] Apply the migration and run the admin bootstrap against a live project.
+- [ ] Onboarding completion checks (deferred to Phase 3, when onboarding exists).
 
 ### 2.3 Quality gate
 
-- [ ] Registration → verification → login → logout works.
-- [ ] A user cannot self-assign admin.
-- [ ] Unverified users cannot access protected actions.
-- [ ] Password reset works and expires.
+- [ ] Registration → verification → login → logout works against a live project.
+- [ ] A user cannot self-assign admin in a live RLS test.
+- [ ] Unverified users cannot access protected actions in a live check.
+- [ ] Password reset works, expires, and revokes sessions.
 - [ ] RLS tests: anon, student, tutor, admin, owner, non-owner.
-- [ ] Component tests for forms and guards.
-- [ ] Playwright auth journey passes.
-- [ ] No secrets in the client bundle.
+- [x] Unit tests cover auth validation, safe redirects, error mapping, and the unconfigured form state.
+- [x] Playwright covers the signed-out account guard and the honest auth configuration state.
+- [x] Every Phase 2 auth route is checked for horizontal overflow at 320, 768, and 1024 px.
+- [x] Auth screenshots reviewed at 320–1440 px; no clipped controls or overflow found.
+- [ ] Live Playwright auth journey passes with real test accounts.
+- [x] Typecheck, lint, unit tests, and production build pass locally.
+- [x] Built bundle scanned for secret-key patterns in this build; none found.
+- [x] No secrets committed; `.env.local`, `.env.admin`, and `.env.admin.*` are git-ignored.
+
+### 2.4 Known gaps at this checkpoint
+
+- No live Supabase project or credentials; auth and RLS are unverified.
+- No SMTP provider configured; verification and recovery email delivery is unverified.
+- No public tutor profile reads yet; RLS intentionally keeps profiles private to the owner and admin until Phase 3.
+- No generated database types; hand-written auth types mirror the migration.
+- No account settings/profile editing yet; that belongs to Phase 5.
+- Onboarding, verification, search, booking, messaging, and dashboards remain later phases.
 
 ---
 
@@ -501,5 +524,5 @@ Known gates: Supabase 500 MB DB / 1 GB storage / 5 GB egress / 200 realtime conn
 |---|---|
 | 0 — Architecture | Complete |
 | 1 — Foundation and design | Complete (verified in this build) |
-| 2 — Authentication | Blocked on Supabase credentials and first-admin identity |
+| 2 — Authentication | In progress — code and migration implemented; live verification blocked on Supabase credentials, SMTP, and first-admin identity |
 | 3–9 | Not started; docs and schema proposed |

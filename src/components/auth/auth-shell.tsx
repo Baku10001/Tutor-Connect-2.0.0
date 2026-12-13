@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Container } from '@/components/common/container'
 import { cn } from '@/lib/utils'
 
-type AuthPreviewShellProps = {
+type AuthShellProps = {
   eyebrow: string
   title: ReactNode
   description: string
@@ -11,13 +11,7 @@ type AuthPreviewShellProps = {
   children: ReactNode
 }
 
-export function AuthPreviewShell({
-  eyebrow,
-  title,
-  description,
-  bullets,
-  children,
-}: AuthPreviewShellProps) {
+export function AuthShell({ eyebrow, title, description, bullets, children }: AuthShellProps) {
   return (
     <Container>
       <div className="grid items-start gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">

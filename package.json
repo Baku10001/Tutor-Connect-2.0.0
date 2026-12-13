@@ -16,6 +16,7 @@
     "e2e": "npm run build && playwright test",
     "preview": "vite preview",
     "screenshots": "node scripts/capture-screenshots.mjs",
+    "admin:create": "node scripts/create-admin.mjs",
     "format": "prettier --write .",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },

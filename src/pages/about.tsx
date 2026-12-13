@@ -205,7 +205,7 @@ export function AboutPage() {
                 <SectionHeading
                   eyebrow="Project status"
                   title="A foundation, not a finished marketplace."
-                  description="TutorConnect is being built in reviewed phases. Phase 1 establishes the design system and public shell so later features have a consistent, accessible home."
+                  description="TutorConnect is being built in reviewed phases. Phase 1 established the design system and public shell; Phase 2 adds the student and tutor account system."
                 />
                 <ul className="mt-8 space-y-3">
                   {builtToday.map((item) => (
@@ -223,10 +223,11 @@ export function AboutPage() {
 
             <Reveal delay={0.08}>
               <div className="space-y-4">
-                <PhaseNotice phase="Phase 1" title="Public foundation in progress">
-                  Authentication, tutor profiles, search, booking, messaging, and dashboards are
-                  specified but not yet implemented. Pages that depend on them show explicit
-                  previews instead of simulated data.
+                <PhaseNotice phase="Phase 2" title="The account system is implemented">
+                  Student and tutor account flows are in place, pending a connected Supabase
+                  project. Tutor profiles, search, booking, messaging, and dashboards are specified
+                  but not yet implemented. Pages that depend on them show explicit previews instead
+                  of simulated data.
                 </PhaseNotice>
 
                 <div className="rounded-2xl border border-border/80 bg-white p-6 shadow-soft">

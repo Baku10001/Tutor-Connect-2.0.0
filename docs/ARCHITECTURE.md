@@ -1,6 +1,6 @@
 # TutorConnect — Technical Architecture
 
-**Status:** Proposed architecture for Phase 1 review  
+**Status:** Phase 2 identity flows implemented; live Supabase verification pending. Later-phase sections remain proposed.  
 **Source of truth:** `Plan.md` (Project Master Prompt)  
 **Product:** Online and in-person tutoring marketplace  
 **Frontend:** React + Vite + TypeScript + Tailwind CSS + Motion + shadcn/ui  
@@ -200,11 +200,11 @@ Rules:
 - `AuthProvider` owns the Supabase session, the current profile, and the role.
 - On mount, it calls `supabase.auth.getSession()` and subscribes to `onAuthStateChange`.
 - The role comes from `public.user_roles`, never from `user_metadata`.
-- `RequireAuth` redirects unauthenticated users to `/login?redirect=<path>`.
-- `RequireRole` renders `/unauthorized` when the role is wrong.
-- `RequireOnboarding` redirects incomplete student/tutor profiles to onboarding.
+- `RequireAuth` redirects unauthenticated users to `/login?redirectTo=<encoded-path>` and sends unverified or inactive accounts to honest holding states.
+- `GuestOnly` keeps signed-in users out of the login and registration pages.
+- `RequireRole` and `RequireOnboarding` are planned for Phase 3, when role-specific dashboards and onboarding exist.
 - Admin routes are protected in the UI **and** by RLS/RPC. UI guards are UX, not security.
-- After email verification or password recovery, the user is routed by role and onboarding state.
+- After email verification, the account shell shows real profile data. Onboarding routing arrives with Phase 3.
 
 ### 4.5 Server state
 
@@ -428,7 +428,7 @@ Availability semantics (proposed): filter by weekday and optional local time win
 
 | Module | Frontend feature | Core tables | Key RPCs | Phase |
 |---|---|---|---|---|
-| Auth | `features/auth` | `profiles`, `user_roles`, `profile_contacts` | trigger on `auth.users`; `complete_onboarding` | 2 |
+| Auth | `src/components/auth`, `src/providers/auth-provider.tsx`, `src/lib/supabase` | `profiles`, `user_roles`, `profile_contacts` | trigger on `auth.users`; onboarding RPC in Phase 3 | 2 |
 | Student profile | `features/profiles` | `student_profiles`, `education_levels` | — | 2 / 5 |
 | Tutor profile | `features/tutors` | `tutor_profiles`, `tutor_qualifications`, `tutor_certificates` | `submit_tutor_verification`, `publish_tutor_profile` | 3 |
 | Catalog | `features/catalog` | `subject_categories`, `subjects`, `education_levels` | admin CRUD | 3 / 9 |
@@ -451,7 +451,7 @@ Availability semantics (proposed): filter by weekday and optional local time win
 ### 7.1 Registration and onboarding
 
 1. User chooses Student or Tutor registration.
-2. `supabase.auth.signUp` with email/password and `options.data.role` limited to `student` or `tutor`.
+2. `supabase.auth.signUp` with email/password and `options.data.requested_role` limited to `student` or `tutor`. The value is only a request; the database trigger clamps anything else to `student`, and admin is never accepted from metadata.
 3. A database trigger creates `profiles`, `user_roles`, `profile_contacts`, and the matching `student_profiles` or `tutor_profiles` row.
 4. Email confirmation is required before protected actions.
 5. Student onboarding collects education level and learning goals.

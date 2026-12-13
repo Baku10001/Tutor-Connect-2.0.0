@@ -33,7 +33,7 @@
 | **Spec references** | Section 5.3 and Section 21: admin privileges must be enforced server-side; must not use a user-editable role field. |
 | **Gap** | The spec does not define where roles live or how the first admin is created. |
 | **Proposed resolution** | `public.user_roles` is the only source of truth, with no user write grants. `private.is_admin()` is a `security definer` helper used by RLS/RPCs. The first admin is created by a local secret-key script or a manual SQL action, then audited. Admin UI cannot grant the admin role. |
-| **Status** | Proposed — needs the first admin email/identity at Phase 2. |
+| **Status** | Applied in Phase 2: `public.user_roles` + `private.is_admin()` + local `npm run admin:create`. The first-admin email/identity is still required, and live execution is pending a Supabase project. A durable admin-action audit trail is part of the Phase 9 administration work, not this bootstrap. |
 
 ### D-03 — One account, multiple roles
 
@@ -42,7 +42,7 @@
 | **Spec references** | Three primary roles; separate student and tutor registration flows. |
 | **Ambiguity** | The spec does not say whether one account can be both a student and a tutor. |
 | **Proposed resolution** | One primary role per account for the MVP (`user_roles.role`). A user who wants both experiences creates a separate account or requests an admin-controlled role change. Revisit only if the product owner explicitly requires dual roles; a join table would then replace the single role column. |
-| **Status** | Proposed — confirm before Phase 2 schema is frozen. |
+| **Status** | Applied in Phase 2 as a single `user_roles` row per account. Revisit only if the product owner explicitly requires dual roles. |
 
 ### D-04 — Group classes are conditional
 
@@ -263,6 +263,22 @@
 
 ---
 
+## 3.1 Phase 2 decisions applied
+
+| Decision | Applied value |
+|---|---|
+| Auth provider | Supabase Auth email/password with PKCE and persisted sessions |
+| Roles | Server-side `public.user_roles`; self-service signup can request only `student` or `tutor` |
+| Admin bootstrap | Local `npm run admin:create` using `.env.admin` and the secret key; never browser metadata |
+| Signup side effects | `auth.users` trigger creates profile, role, private contact, and student/tutor draft rows |
+| Student fields | Full name, email, password, optional phone, education level |
+| Tutor fields | Full name, email, password, phone, teaching summary, seeded subjects |
+| Profile visibility | Owner/admin only until Phase 3 designs verified public discovery |
+| Logout | Local browser session by default; password reset explicitly revokes global sessions |
+| Unconfigured backend | Forms disabled with an explicit notice; no simulated auth or fabricated account data |
+
+---
+
 ## 4. Open questions requiring product-owner confirmation
 
 1. **Payments:** Is the platform expected to collect money, or is payment settled directly between student and tutor? (D-10)
@@ -274,4 +290,4 @@
 7. **Booking policy:** Should pending requests expire, and after how long? (D-25)
 8. **Design reference:** Can the sneaker reference video/screenshots be supplied for a fidelity pass? (D-20)
 
-Until these are answered, the implementation follows the proposed resolutions above. None of them blocks the Phase 1 visual foundation.
+Until these are answered, the implementation follows the proposed resolutions above. None of them blocks the Phase 1 visual foundation. Phase 2 code is implemented but still needs a Supabase project, SMTP, and the first-admin identity before it can be verified.

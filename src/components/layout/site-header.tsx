@@ -1,6 +1,7 @@
-import { ArrowUpRight, Menu } from 'lucide-react'
+import { ArrowUpRight, LogOut, Menu } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { toast } from 'sonner'
 
 import { Logo } from '@/components/brand/logo'
 import { Container } from '@/components/common/container'
@@ -15,7 +16,9 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { siteConfig } from '@/config/site'
+import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
+import { useAuth } from '@/providers/auth-provider'
 import { useUiStore } from '@/stores/ui-store'
 
 function DesktopNavLink({ item }: { item: (typeof siteConfig.nav)[number] }) {
@@ -51,10 +54,22 @@ export function SiteHeader() {
   const location = useLocation()
   const mobileNavOpen = useUiStore((state) => state.mobileNavOpen)
   const setMobileNavOpen = useUiStore((state) => state.setMobileNavOpen)
+  const { status, isEmailVerified, signOut } = useAuth()
+  const signedIn = status === 'authenticated'
+  const accountHref = isEmailVerified ? '/account' : '/verify-email'
 
   useEffect(() => {
     setMobileNavOpen(false)
   }, [location.pathname, setMobileNavOpen])
+
+  async function handleSignOut() {
+    setMobileNavOpen(false)
+    try {
+      await signOut()
+    } catch {
+      toast.error('Could not sign out. Refresh the page and try again.')
+    }
+  }
 
   return (
     <header className="sticky top-0 z-50 bg-gradient-to-b from-brand-paper via-brand-paper/85 to-transparent pt-3 pb-3 sm:pt-4">
@@ -75,15 +90,33 @@ export function SiteHeader() {
           </nav>
 
           <div className="hidden items-center gap-2 lg:flex">
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/login">Log in</Link>
-            </Button>
-            <Button asChild variant="gradient" size="sm">
-              <Link to="/register">
-                Sign up
-                <ArrowUpRight aria-hidden="true" />
-              </Link>
-            </Button>
+            {signedIn ? (
+              <>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to={accountHref}>My account</Link>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void handleSignOut()}
+                >
+                  Log out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/login">Log in</Link>
+                </Button>
+                <Button asChild variant="gradient" size="sm">
+                  <Link to="/register">
+                    Sign up
+                    <ArrowUpRight aria-hidden="true" />
+                  </Link>
+                </Button>
+              </>
+            )}
           </div>
 
           <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
@@ -127,19 +160,44 @@ export function SiteHeader() {
               </nav>
 
               <SheetFooter>
-                <Button asChild variant="gradient" size="lg" className="w-full">
-                  <Link to="/register" onClick={() => setMobileNavOpen(false)}>
-                    Create an account
-                    <ArrowUpRight aria-hidden="true" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="lg" className="w-full">
-                  <Link to="/login" onClick={() => setMobileNavOpen(false)}>
-                    Log in
-                  </Link>
-                </Button>
+                {signedIn ? (
+                  <>
+                    <Button asChild variant="gradient" size="lg" className="w-full">
+                      <Link to={accountHref} onClick={() => setMobileNavOpen(false)}>
+                        My account
+                        <ArrowUpRight aria-hidden="true" />
+                      </Link>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      className="w-full"
+                      onClick={() => void handleSignOut()}
+                    >
+                      <LogOut aria-hidden="true" />
+                      Log out
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button asChild variant="gradient" size="lg" className="w-full">
+                      <Link to="/register" onClick={() => setMobileNavOpen(false)}>
+                        Create an account
+                        <ArrowUpRight aria-hidden="true" />
+                      </Link>
+                    </Button>
+                    <Button asChild variant="outline" size="lg" className="w-full">
+                      <Link to="/login" onClick={() => setMobileNavOpen(false)}>
+                        Log in
+                      </Link>
+                    </Button>
+                  </>
+                )}
                 <p className="pt-2 text-center text-xs leading-relaxed text-muted-foreground">
-                  Phase 1 foundation. Account creation opens with Supabase Auth in Phase 2.
+                  {isSupabaseConfigured
+                    ? 'Secure accounts powered by Supabase Auth.'
+                    : 'Authentication backend not configured in this build.'}
                 </p>
               </SheetFooter>
             </SheetContent>

@@ -3,6 +3,8 @@
 **Scope:** Authentication configuration, API keys, database grants, Row Level Security, storage policies, RPC security, Edge Functions, admin protection, validation, and deployment checklist.  
 **Rule:** Security is enforced in PostgreSQL and Storage, not by hiding UI controls.
 
+**Phase 2 implementation status:** [`supabase/migrations/20261213000100_phase2_auth.sql`](../supabase/migrations/20261213000100_phase2_auth.sql) defines the current Phase 2 tables, column grants, policies, protected-field triggers, and signup trigger. The broader matrix in this document is target state for later phases. Phase 2 deliberately grants **no anonymous profile access** and no direct role writes; public tutor reads arrive with Phase 3. The migration has not been applied to a live project in this workspace, so the checks below remain unverified.
+
 ---
 
 ## 1. Supabase Project Setup
@@ -31,6 +33,8 @@ Supabase Free permits two active projects. Free projects pause after one week of
 - Configure custom SMTP (Resend/Brevo free tier) for reliable verification and recovery emails. Supabase’s default email service is rate-limited and not intended for production volume.
 - Customize email templates with TutorConnect branding and clear expiry/security language.
 - Disable anonymous sign-ins unless a future requirement adds guest browsing. Public tutor browsing uses `anon` read policies, not anonymous auth.
+- Normal sign-out uses Supabase's `local` scope so other devices stay signed in. A completed password reset explicitly uses `global` scope to revoke other sessions; the reset UI only claims revocation when that call succeeds.
+- After changing the password, sign in again and verify that a previously issued session no longer works.
 
 ### 1.3 API keys
 
@@ -47,6 +51,7 @@ Rules:
 
 - `.env` is git-ignored; `.env.example` contains placeholders only.
 - Secret keys are never prefixed with `VITE_`.
+- `src/lib/supabase/client.ts` treats missing values, insecure remote URLs, `sb_secret_` keys, and legacy `service_role` JWTs as **unconfigured**, so the app disables account forms instead of shipping a privileged key.
 - Separate secret keys per backend component so one leak can be rotated independently.
 - Rotate any leaked key immediately and review logs.
 - The publishable key is not a security control; RLS and grants are.
@@ -65,7 +70,24 @@ Supabase exposes `anon`, `authenticated`, and `service_role` Postgres roles. RLS
 4. Use column-level grants for tables with protected columns.
 5. `service_role` bypasses RLS; it is used only in trusted scripts/Edge Functions.
 
-### 2.2 Recommended grant matrix
+### 2.2 Phase 2 grants actually applied
+
+`anon`:
+
+- `SELECT` on active `education_levels`, active `subject_categories`, active `subjects`, and public `platform_settings`.
+- No table grant on `profiles`, `user_roles`, `profile_contacts`, `student_profiles`, `tutor_profiles`, or `tutor_subjects`.
+
+`authenticated`:
+
+- `SELECT` on owned-safe profile columns plus `account_status` (needed by the account shell); RLS still limits rows to self/admin.
+- `UPDATE` only `full_name`, `avatar_url`, `preferred_language`, `timezone`, `city`, and `area` on `profiles`.
+- `SELECT` own role; `SELECT` own contact, student profile, tutor profile, and tutor subjects.
+- `UPDATE` only safe contact, student, and tutor columns; no writes to roles, verification, publication, completion, timestamps, or account status.
+- No `INSERT`/`DELETE` grants in Phase 2 except through the security-definer signup trigger.
+
+`service_role` bypasses RLS and is used only by the local admin bootstrap/trusted operators. It is never shipped to the browser.
+
+### 2.3 Target grant matrix (all phases)
 
 | Table | `anon` | `authenticated` | Notes |
 |---|---|---|---|
@@ -245,6 +267,8 @@ Repeat for every helper used by policies. The `anon` role only needs helpers use
 Use `TO authenticated` or `TO anon` explicitly, and always add `USING` plus `WITH CHECK` for writes. Avoid policies that call a table recursively; use security-definer helpers.
 
 #### Profiles
+
+The Phase 2 migration is intentionally stricter than this long-term example: only the owner and admins can select a profile until public tutor discovery is designed in Phase 3. The public-read policy below is the target for that later phase, not current behaviour.
 
 ```sql
 alter table public.profiles enable row level security;
@@ -589,34 +613,23 @@ create policy "avatars owner delete"
 
 ### 7.1 Admin bootstrap script
 
-`scripts/create-admin.ts` (local only, never deployed):
+`scripts/create-admin.mjs` (local only, never deployed):
 
-```ts
-import { createClient } from "@supabase/supabase-js";
+- Reads `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional `ADMIN_FULL_NAME` from `.env.admin` or the process environment.
+- Rejects missing values, non-HTTPS project URLs, invalid emails, passwords shorter than 12 characters, and publishable keys.
+- Creates a confirmed auth user or finds the existing one.
+- Repairs a missing profile for users that predate the migration.
+- Upserts the single `user_roles` row to `admin` and re-reads it to verify.
+- Prints only the email, user ID, and role. It never prints the password or secret key.
 
-const url = process.env.SUPABASE_URL!;
-const secret = process.env.SUPABASE_SECRET_KEY!;
-const email = process.env.ADMIN_EMAIL!;
-const password = process.env.ADMIN_PASSWORD!;
+Run it with a local `.env.admin` that is git-ignored:
 
-const admin = createClient(url, secret, { auth: { persistSession: false } });
-
-const { data, error } = await admin.auth.admin.createUser({
-  email,
-  password,
-  email_confirm: true,
-});
-
-if (error) throw error;
-
-const { error: roleError } = await admin
-  .from("user_roles")
-  .upsert({ user_id: data.user.id, role: "admin" });
-
-if (roleError) throw roleError;
+```bash
+cp .env.admin.example .env.admin
+npm run admin:create
 ```
 
-Run it with a local `.env.admin` that is git-ignored. Do not run it from the browser.
+Do not run it from the browser, in CI, or as part of a deploy. Admin is never granted from signup metadata. `.env.admin`, `.env.admin.*`, `.env.local`, and every `VITE_*` variable must stay free of secret keys.
 
 ---
 

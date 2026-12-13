@@ -78,12 +78,29 @@ test('renders an honest 404 page for unknown routes', async ({ page }) => {
   await expect(page.getByText('404', { exact: true })).toBeVisible()
 })
 
-test('does not present disabled auth previews as working forms', async ({ page }) => {
+test('keeps the login form honest about backend state', async ({ page }) => {
   await page.goto('/login')
 
-  await expect(page.getByRole('button', { name: /^log in$/i })).toBeDisabled()
-  await expect(page.getByLabel(/email address/i)).toBeDisabled()
-  await expect(page.getByText(/authentication is not connected/i)).toBeVisible()
+  const submit = page.getByRole('button', { name: /^log in$/i })
+  await expect(submit).toBeVisible()
+  await expect(page.getByLabel(/email address/i)).toBeVisible()
+
+  await expect(
+    page.getByText(/authentication is not connected in this foundation preview/i),
+  ).toHaveCount(0)
+
+  if (await submit.isDisabled()) {
+    // A disabled working form is only acceptable when the missing backend is named.
+    await expect(page.getByText(/authentication backend is not configured/i)).toBeVisible()
+    await expect(page.getByLabel(/email address/i)).toBeDisabled()
+  }
+})
+
+test('guards the account route for signed-out visitors', async ({ page }) => {
+  await page.goto('/account')
+
+  await expect(page).toHaveURL(/\/login\?redirectTo=/)
+  await expect(page.getByRole('heading', { level: 1, name: /pick up where/i })).toBeVisible()
 })
 
 test('does not present the contact form as connected', async ({ page }) => {
@@ -190,7 +207,18 @@ test('does not overflow horizontally at 320, 768, or 1024 px', async ({ page }, 
   test.skip(testInfo.project.name !== 'chromium', 'Breakpoint check runs once')
 
   const check = async () => {
-    for (const path of ['/', '/find-tutors', '/how-it-works', '/login']) {
+    for (const path of [
+      '/',
+      '/find-tutors',
+      '/how-it-works',
+      '/login',
+      '/register',
+      '/register/student',
+      '/register/tutor',
+      '/forgot-password',
+      '/reset-password',
+      '/verify-email',
+    ]) {
       await page.goto(path)
       await page.getByRole('heading', { level: 1 }).waitFor()
 

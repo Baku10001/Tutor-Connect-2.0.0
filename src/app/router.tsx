@@ -2,6 +2,8 @@
 import { lazy } from 'react'
 import { createBrowserRouter } from 'react-router-dom'
 
+import { GuestOnly } from '@/components/auth/guest-only'
+import { RequireAuth } from '@/components/auth/require-auth'
 import { RootLayout } from '@/layouts/root-layout'
 import { AuthLayout } from '@/layouts/auth-layout'
 import { MarketingLayout } from '@/layouts/marketing-layout'
@@ -16,6 +18,7 @@ const ContactPage = lazy(() => import('@/pages/contact'))
 const TermsPage = lazy(() => import('@/pages/terms'))
 const PrivacyPage = lazy(() => import('@/pages/privacy'))
 const DesignSystemPage = lazy(() => import('@/pages/design-system'))
+const AccountPage = lazy(() => import('@/pages/account'))
 const NotFoundPage = lazy(() => import('@/pages/not-found'))
 
 const LoginPage = lazy(() => import('@/pages/login'))
@@ -43,16 +46,25 @@ export const router = createBrowserRouter([
           { path: 'terms', element: <TermsPage /> },
           { path: 'privacy', element: <PrivacyPage /> },
           { path: 'design-system', element: <DesignSystemPage /> },
+          {
+            element: <RequireAuth />,
+            children: [{ path: 'account', element: <AccountPage /> }],
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },
       {
         element: <AuthLayout />,
         children: [
-          { path: 'login', element: <LoginPage /> },
-          { path: 'register', element: <RegisterPage /> },
-          { path: 'register/student', element: <StudentRegisterPage /> },
-          { path: 'register/tutor', element: <TutorRegisterPage /> },
+          {
+            element: <GuestOnly />,
+            children: [
+              { path: 'login', element: <LoginPage /> },
+              { path: 'register', element: <RegisterPage /> },
+              { path: 'register/student', element: <StudentRegisterPage /> },
+              { path: 'register/tutor', element: <TutorRegisterPage /> },
+            ],
+          },
           { path: 'forgot-password', element: <ForgotPasswordPage /> },
           { path: 'reset-password', element: <ResetPasswordPage /> },
           { path: 'verify-email', element: <VerifyEmailPage /> },

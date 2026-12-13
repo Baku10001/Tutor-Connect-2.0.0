@@ -84,8 +84,8 @@ export function FeaturedTutors() {
               </div>
 
               <p className="mt-auto pt-8 text-xs leading-relaxed text-muted-foreground">
-                Featured profiles arrive with the marketplace in Phase 3, after authentication and
-                tutor onboarding are live.
+                Featured profiles arrive with the marketplace in Phase 3, after tutor onboarding
+                and verification ship.
               </p>
             </div>
 

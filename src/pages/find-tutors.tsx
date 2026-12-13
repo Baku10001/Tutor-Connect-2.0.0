@@ -99,9 +99,9 @@ export function FindTutorsPage() {
       <section className="py-16 sm:py-20 lg:py-24">
         <Container>
           <PhaseNotice phase="Phase 3" title="The tutor directory is not live yet">
-            TutorConnect is in its Phase 1 foundation. There are no tutor profiles to search until
-            authentication, tutor onboarding, and the verification review exist. This page is a
-            preview of the discovery experience — not a listing.
+            Accounts exist, but there are no tutor profiles to search until tutor onboarding and the
+            verification review ship. This page is a preview of the discovery experience — not a
+            listing.
           </PhaseNotice>
 
           {modeLabel ? (
