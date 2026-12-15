@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Wrangler
+.wrangler
+.dev.vars*
+
 # Environment files
 .env
 .env.*
