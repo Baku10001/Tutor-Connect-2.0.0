@@ -3,7 +3,7 @@
 **Scope:** Authentication configuration, API keys, database grants, Row Level Security, storage policies, RPC security, Edge Functions, admin protection, validation, and deployment checklist.  
 **Rule:** Security is enforced in PostgreSQL and Storage, not by hiding UI controls.
 
-**Phase 2 implementation status:** [`supabase/migrations/20261213000100_phase2_auth.sql`](../supabase/migrations/20261213000100_phase2_auth.sql) defines the current Phase 2 tables, column grants, policies, protected-field triggers, and signup trigger. The broader matrix in this document is target state for later phases. Phase 2 deliberately grants **no anonymous profile access** and no direct role writes; public tutor reads arrive with Phase 3. The migration has not been applied to a live project in this workspace, so the checks below remain unverified.
+**Implementation status (2026-12-14):** The Phase 2–9 migrations are applied to the linked development project `tutorconnect-dev`. Anonymous catalogue/search reads and private-table grant denials have been verified through REST, and the public schema linter is clean. The full authenticated RLS, storage, realtime, and admin matrix remains unverified until real accounts are exercised. The executable source is the migration set in [`supabase/migrations`](../supabase/migrations); this document records both applied grants and target policy intent, and [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) records the live checks.
 
 ---
 
@@ -13,26 +13,26 @@
 
 | Environment | Supabase project | Purpose |
 |---|---|---|
-| Development / demo | `tutorconnect-dev` | Local development, seed data, RLS tests, preview builds |
-| Production | `tutorconnect-prod` | Real users, real data, restricted access |
+| Development / demo | `tutorconnect-dev` (linked; migrations applied) | Local development, seed data, RLS tests, preview builds |
+| Production | Not created (hosting deferred) | Real users, real data, restricted access |
 
-Supabase Free permits two active projects. Free projects pause after one week of inactivity. Keep the demo project active during evaluation and document the restore step.
+Supabase Free permits two active projects. Free projects pause after one week of inactivity. Keep the demo project active during evaluation and document the restore step. This workspace has no production project, and no production data or deployment is claimed.
 
 ### 1.2 Authentication settings
 
-- Enable **Email** provider with email/password.
-- Enable **Confirm email** so unverified users cannot perform protected actions.
-- Set **Site URL** to the production Cloudflare Pages URL.
+- Enable **Email** provider with email/password. *(Live: enabled.)*
+- Enable **Confirm email** so unverified users cannot perform protected actions. *(Live: required; `mailer_autoconfirm = false`.)*
+- Set **Site URL** to the production Cloudflare Pages URL. *(Not verified. Development still needs `http://localhost:5173` and `http://localhost:5173/**` in the allowlist.)*
 - Add redirect URLs:
   - `http://localhost:5173/**`
   - `https://*.pages.dev/**` (preview deployments)
   - `https://<production-domain>/**`
-- Set JWT expiry to a short, reasonable value (e.g. 1 hour) and enable refresh-token rotation.
-- Configure password policy: minimum 8 characters, reject common/leaked passwords where available.
-- Enable Auth rate limits.
-- Configure custom SMTP (Resend/Brevo free tier) for reliable verification and recovery emails. Supabase’s default email service is rate-limited and not intended for production volume.
-- Customize email templates with TutorConnect branding and clear expiry/security language.
-- Disable anonymous sign-ins unless a future requirement adds guest browsing. Public tutor browsing uses `anon` read policies, not anonymous auth.
+- Set JWT expiry to a short, reasonable value (e.g. 1 hour) and enable refresh-token rotation. *(Not verified in the live project.)*
+- Configure password policy: minimum 8 characters, reject common/leaked passwords where available. *(Not verified.)*
+- Enable Auth rate limits. *(Not audited.)*
+- Configure custom SMTP (Resend/Brevo free tier) for reliable verification and recovery emails. Supabase’s default email service is rate-limited and not intended for production volume. *(Live: custom SMTP is not configured.)*
+- Customize email templates with TutorConnect branding and clear expiry/security language. *(Templates are committed as references; dashboard delivery is unverified.)*
+- Disable anonymous sign-ins unless a future requirement adds guest browsing. Public tutor browsing uses `anon` read policies, not anonymous auth. *(Live: disabled.)*
 - Normal sign-out uses Supabase's `local` scope so other devices stay signed in. A completed password reset explicitly uses `global` scope to revoke other sessions; the reset UI only claims revocation when that call succeeds.
 - After changing the password, sign in again and verify that a previously issued session no longer works.
 
@@ -70,28 +70,38 @@ Supabase exposes `anon`, `authenticated`, and `service_role` Postgres roles. RLS
 4. Use column-level grants for tables with protected columns.
 5. `service_role` bypasses RLS; it is used only in trusted scripts/Edge Functions.
 
-### 2.2 Phase 2 grants actually applied
+### 2.2 Grants applied through Phase 9
 
 `anon`:
 
 - `SELECT` on active `education_levels`, active `subject_categories`, active `subjects`, and public `platform_settings`.
-- No table grant on `profiles`, `user_roles`, `profile_contacts`, `student_profiles`, `tutor_profiles`, or `tutor_subjects`.
+- Column-filtered `SELECT` on `profiles` (`id`, `full_name`, `avatar_url`, `preferred_language`, `timezone`, `city`, `area`, `account_status`, `onboarding_completed_at`, `created_at`, `updated_at`). RLS further limits rows to verified tutors, so private contact data is never exposed.
+- `SELECT` on `tutor_profiles`, `tutor_stats`, `tutor_qualifications`, `tutor_certificates` metadata, `tutor_subjects`, `tutor_subject_levels`, `teaching_modes`, `tutor_service_areas`, and availability tables only through the verified/public policies. Certificate **files** remain private.
+- No table grant on `user_roles`, `profile_contacts`, `student_profiles`, `bookings`, `conversations`, `messages`, `notifications`, reports, audit, or other admin tables.
+- `EXECUTE` on `search_tutors` and `get_tutor_profile`; both return only verified, published, complete, active tutors.
 
 `authenticated`:
 
-- `SELECT` on owned-safe profile columns plus `account_status` (needed by the account shell); RLS still limits rows to self/admin.
-- `UPDATE` only `full_name`, `avatar_url`, `preferred_language`, `timezone`, `city`, and `area` on `profiles`.
-- `SELECT` own role; `SELECT` own contact, student profile, tutor profile, and tutor subjects.
-- `UPDATE` only safe contact, student, and tutor columns; no writes to roles, verification, publication, completion, timestamps, or account status.
-- No `INSERT`/`DELETE` grants in Phase 2 except through the security-definer signup trigger.
+- The Phase 2 identity subset: safe profile columns, own role, own contact/student/tutor rows, and safe self-updates. RLS still limits rows.
+- Later migrations add scoped grants for the tutor workspace, participant booking reads, messaging, learning materials/assignments/submissions, progress, classroom, reviews, favourites, notifications, and reports. Writes that change lifecycle state go through `SECURITY DEFINER` RPCs.
+- No direct writes to roles, verification/publication columns, completion/account-status fields, or admin-only tables.
 
 `service_role` bypasses RLS and is used only by the local admin bootstrap/trusted operators. It is never shipped to the browser.
+
+Live anonymous checks on 2026-12-14:
+
+| Request | Result |
+|---|---|
+| `GET /subjects`, `/education_levels` | `200`, seeded rows |
+| `POST /rpc/search_tutors` | `200 []` (no published tutors yet) |
+| `GET /profiles` | `200 []` (column grant + verified-tutor policy) |
+| `GET /bookings`, `/messages` | `401`, SQLSTATE `42501`, permission denied |
 
 ### 2.3 Target grant matrix (all phases)
 
 | Table | `anon` | `authenticated` | Notes |
 |---|---|---|---|
-| `profiles` | SELECT safe columns for active profiles | SELECT + UPDATE safe columns for own row | Column grants exclude `account_status`, `onboarding_completed_at`, timestamps |
+| `profiles` | SELECT safe columns for verified, published tutors | SELECT own row + verified tutors; UPDATE safe columns for own row | Column grants exclude `account_status`, `onboarding_completed_at`, timestamps |
 | `user_roles` | — | SELECT own role | No write grants |
 | `profile_contacts` | — | SELECT/UPDATE own | Private |
 | `student_profiles` | — | SELECT/UPDATE own | Private |
@@ -120,7 +130,7 @@ Supabase exposes `anon`, `authenticated`, and `service_role` Postgres roles. RLS
 | `admin_actions` | — | SELECT admin | INSERT via RPC/trigger |
 | `platform_settings` | SELECT `is_public` | SELECT `is_public`; admin all | Admin write via RPC |
 
-### 2.3 Protected columns
+### 2.4 Protected columns
 
 Column-level grants and/or triggers protect:
 

@@ -1,11 +1,11 @@
 # TutorConnect — Technical Architecture
 
-**Status:** Phase 2 identity flows implemented; live Supabase verification pending. Later-phase sections remain proposed.  
+**Status (2026-12-14):** Phases 1–9 are implemented and the development backend is linked and migrated. Public and anonymous checks pass; authenticated RLS, storage, realtime, booking, classroom, and admin workflows remain pending live QA. Details and the verification log are in [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).  
 **Source of truth:** `Plan.md` (Project Master Prompt)  
 **Product:** Online and in-person tutoring marketplace  
 **Frontend:** React + Vite + TypeScript + Tailwind CSS + Motion + shadcn/ui  
-**Backend:** Supabase (Auth, PostgreSQL, Realtime, Storage, Edge Functions)  
-**Hosting:** Cloudflare Pages  
+**Backend:** Supabase (Auth, PostgreSQL, Realtime, Storage)  
+**Hosting:** Deferred by the product owner; Cloudflare Pages remains a reference target  
 **Constraint:** Free-tier first; no mandatory paid services during initial development
 
 ---

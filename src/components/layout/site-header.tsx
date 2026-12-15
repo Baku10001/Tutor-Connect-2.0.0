@@ -54,9 +54,11 @@ export function SiteHeader() {
   const location = useLocation()
   const mobileNavOpen = useUiStore((state) => state.mobileNavOpen)
   const setMobileNavOpen = useUiStore((state) => state.setMobileNavOpen)
-  const { status, isEmailVerified, signOut } = useAuth()
+  const { status, isEmailVerified, signOut, role } = useAuth()
   const signedIn = status === 'authenticated'
-  const accountHref = isEmailVerified ? '/account' : '/verify-email'
+  const dashboardHref =
+    role === 'student' ? '/student' : role === 'tutor' ? '/tutor' : role === 'admin' ? '/admin' : '/account'
+  const accountHref = isEmailVerified ? dashboardHref : '/verify-email'
 
   useEffect(() => {
     setMobileNavOpen(false)
@@ -93,7 +95,7 @@ export function SiteHeader() {
             {signedIn ? (
               <>
                 <Button asChild variant="ghost" size="sm">
-                  <Link to={accountHref}>My account</Link>
+                  <Link to={accountHref}>Dashboard</Link>
                 </Button>
                 <Button
                   type="button"
@@ -164,7 +166,7 @@ export function SiteHeader() {
                   <>
                     <Button asChild variant="gradient" size="lg" className="w-full">
                       <Link to={accountHref} onClick={() => setMobileNavOpen(false)}>
-                        My account
+                        Dashboard
                         <ArrowUpRight aria-hidden="true" />
                       </Link>
                     </Button>

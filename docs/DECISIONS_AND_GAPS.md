@@ -24,7 +24,7 @@
 | **Conflict** | Phase 8 appears mandatory in the phase list, while Section 15 says the marketplace must not depend on it. |
 | **Impact** | Video provider choice, meeting lifecycle, recording, permissions, and cost. |
 | **Proposed resolution** | Ship the marketplace with external meeting links stored in `bookings.meeting_url` / `classrooms` (`provider = 'external'`). Keep the `classrooms` table and provider abstraction ready. Treat embedded video as a conditional Phase 8 deliverable after a free provider is approved. Do not claim an integrated classroom until it is implemented and tested. |
-| **Status** | Proposed — Phase 8 decision required after Phase 7. |
+| **Status** | Applied in Phases 4 and 8: external `https://` meeting links are the default, Jitsi is a labelled free fallback, and the participant-only classroom/session lifecycle is migrated. Embedded audio/video, recording, and device testing remain conditional and unimplemented; live provider checks are pending. |
 
 ### D-02 — Admin role storage and first-admin bootstrap
 
@@ -33,7 +33,7 @@
 | **Spec references** | Section 5.3 and Section 21: admin privileges must be enforced server-side; must not use a user-editable role field. |
 | **Gap** | The spec does not define where roles live or how the first admin is created. |
 | **Proposed resolution** | `public.user_roles` is the only source of truth, with no user write grants. `private.is_admin()` is a `security definer` helper used by RLS/RPCs. The first admin is created by a local secret-key script or a manual SQL action, then audited. Admin UI cannot grant the admin role. |
-| **Status** | Applied in Phase 2: `public.user_roles` + `private.is_admin()` + local `npm run admin:create`. The first-admin email/identity is still required, and live execution is pending a Supabase project. A durable admin-action audit trail is part of the Phase 9 administration work, not this bootstrap. |
+| **Status** | Applied in Phase 2: `public.user_roles` + `private.is_admin()` + local `npm run admin:create`. The development project is linked and all migrations are applied; the bootstrap has not been run because `.env.admin` and the first-admin identity are still outstanding. The Phase 9 admin-action audit trail is migrated. |
 
 ### D-03 — One account, multiple roles
 
@@ -60,7 +60,7 @@
 | **Spec references** | Phase 4 requires rescheduling; `rescheduled` appears as a booking status. |
 | **Gap** | The spec does not define request/approval, whether the original slot is released, or whether a new booking row is created. |
 | **Proposed resolution** | `booking_reschedule_requests` stores a proposed time and status. The other participant accepts or rejects. Acceptance updates the existing booking's `starts_at`/`ends_at`, sets status `rescheduled`, writes a `booking_events` row containing the old and new times, and releases the old slot. Only one pending request per booking. Cancellation policy remains simple (no fees). |
-| **Status** | Proposed — confirm before Phase 4. |
+| **Status** | Applied in Phase 4: `booking_reschedule_requests`, the one-pending-request guard, accept/reject RPCs, event history, and the `rescheduled` status are migrated. Live multi-user reschedule checks are pending. |
 
 ### D-06 — Timezones and availability matching
 
@@ -69,7 +69,7 @@
 | **Spec references** | Availability by day/time; online and in-person booking. |
 | **Gap** | The spec does not state whose timezone governs recurring availability, DST handling, or how students see slots. |
 | **Proposed resolution** | Recurring availability is stored in the tutor's IANA timezone. Bookings are stored as UTC instants. The booking RPC validates the requested instant against the tutor's local weekday/time and blocked periods. The UI shows the student's local time with the tutor's timezone visible. DST is handled by `date-fns-tz` / PostgreSQL timezone conversion, not fixed offsets. |
-| **Status** | Proposed — required before Phase 4. |
+| **Status** | Applied in Phase 4: availability keeps the tutor's IANA timezone, bookings are UTC instants, the booking RPC validates the tutor-local weekday/time and blocked periods, and the UI shows local times with the tutor timezone. Live DST and cross-timezone checks are pending. |
 
 ### D-07 — Price filtering across two teaching modes
 
@@ -78,7 +78,7 @@
 | **Spec references** | Independent online/in-person pricing; students compare prices and filter by price. |
 | **Ambiguity** | A tutor has two rates; one price filter cannot compare both without a rule. |
 | **Proposed resolution** | When a mode filter is active, price filter/sort uses that mode's hourly rate. With no mode filter, use the lowest enabled rate and label it "from". Tutor cards show both rates when both modes are enabled. The UI must state which price is being compared. |
-| **Status** | Proposed — confirm before Phase 3. |
+| **Status** | Applied in Phase 3: `search_tutors` uses the filtered mode's rate and the lowest enabled rate otherwise, and cards show both rates. Live filter checks with real tutors are pending. |
 
 ### D-08 — Location, distance, and maps
 
@@ -87,7 +87,7 @@
 | **Spec references** | Service areas, maximum travel distance, face-to-face discovery, approximate location. |
 | **Gap** | No geocoding/mapping provider is specified; paid maps conflict with the free-tier rule. |
 | **Proposed resolution** | MVP uses city/area text and tutor service areas. `max_travel_km` and `travel_fee` are stored and displayed, but distance is not calculated until optional coordinates exist. No paid maps. If coordinates are added, use OpenStreetMap/Leaflet and Haversine locally. Never expose a tutor's residential address. |
-| **Status** | Proposed — city/area filters in Phase 3; distance optional later. |
+| **Status** | Applied in Phase 3: city/area and tutor service-area text filters, `max_travel_km`, and `travel_fee`; no geocoding or maps. Distance calculation remains optional future work. |
 
 ### D-09 — Tutor visibility and verification
 
@@ -95,8 +95,8 @@
 |---|---|
 | **Spec references** | Tutors must complete profiles before appearing in search; admin verifies qualifications; certificates are sensitive. |
 | **Gap** | "Complete", "verified", "published", and "active" are separate states but the spec does not define their precedence. |
-| **Proposed resolution** | A tutor appears in search only when: profile completeness is 100%, verification is `verified`, `is_published = true`, and the account is `active`. Certificates are private and readable only by the owner/admin. Rejection reasons are visible to the tutor; admin notes are private. |
-| **Status** | Proposed — Phase 3/9. |
+| **Proposed resolution** | A tutor appears in search only when verification is `verified`, `is_published = true`, and the account is `active`. Verification submission requires the core professional fields, publishing requires at least 80% completion, and a published profile is automatically unpublished if its completion later falls below 80%. Certificates are private and readable only by the owner/admin. Rejection reasons are visible to the tutor; admin notes are private. |
+| **Status** | Applied in Phases 3 and 9 and migrated to the development project, including the completion-to-publish guard. Live directory/verification checks with real tutor and admin accounts are pending. |
 
 ### D-10 — Payments are not specified
 
@@ -114,7 +114,7 @@
 | **Spec references** | Notifications required; in-app notifications are implied; email/push are not explicitly scoped. |
 | **Gap** | Delivery channels, templates, and quotas are undefined. |
 | **Proposed resolution** | In-app notifications are the MVP. Supabase Auth handles verification/recovery email. Optional transactional email uses a free SMTP provider (Resend/Brevo free tier). Push notifications are deferred until a free web-push implementation is approved. In-app rows are deduped and paginated. |
-| **Status** | Proposed — SMTP provider/domain needed before production auth. |
+| **Status** | Partially applied: in-app notifications, dedupe, pagination, and reminder generation are migrated; Supabase Auth email is enabled with confirmation required. A custom SMTP provider and domain remain pending before production auth. |
 
 ### D-12 — Featured tutors and testimonials
 
@@ -140,8 +140,8 @@
 |---|---|
 | **Spec references** | Students should view and compare tutor qualifications/prices. |
 | **Gap** | No comparison UI or limit is specified. |
-| **Proposed resolution** | Tutor profiles show qualifications and both rates. A lightweight compare tray (up to 3 verified tutors) is optional in Phase 3. Do not build a separate comparison product before the directory works. |
-| **Status** | Proposed — optional Phase 3 enhancement. |
+| **Proposed resolution** | Tutor profiles show qualifications and both rates. A lightweight compare tray (up to 4 verified tutors) is optional in Phase 3. Do not build a separate comparison product before the directory works. |
+| **Status** | Applied in Phase 3 with a four-tutor compare tray and localStorage persistence. |
 
 ### D-15 — Cancellation, no-show, and refund policy
 
@@ -150,7 +150,7 @@
 | **Spec references** | Cancellation and rescheduling are required; no policy is defined. |
 | **Gap** | Who can cancel, when, and with what consequence is unspecified. |
 | **Proposed resolution** | Either participant can cancel pending/accepted/rescheduled bookings with a reason. No fees or refunds because no payments are collected. A no-show can be reported to admin. A future policy can add cut-off windows without changing the status machine. |
-| **Status** | Proposed — confirm before Phase 4. |
+| **Status** | Applied in Phase 4 for cancellation: either participant can cancel pending/accepted/rescheduled bookings with a reason, with no fees or refunds. The Phase 9 report schema accepts `booking` targets, but no booking-specific no-show control is surfaced in the booking UI yet. |
 
 ### D-16 — Tutor verification requirements
 
@@ -158,8 +158,8 @@
 |---|---|
 | **Spec references** | Admin verifies qualifications and certificates. |
 | **Gap** | Required documents and identity checks are not specified. |
-| **Proposed resolution** | Minimum: profile photo, full name, bio, at least one qualification, at least one certificate upload, subjects/levels, and teaching modes. Admin reviews manually. No automated background check. Certificates are private. Rejection requires a reason. |
-| **Status** | Proposed — confirm at Phase 9. |
+| **Proposed resolution** | Minimum enforced at verification submission: full name, headline, bio, at least one year of experience, at least one qualification, at least one subject, and at least one enabled teaching mode with a rate and availability. Profile photo and certificate upload are implemented and reviewed by admin but are not hard requirements in the current submission RPC. Admin reviews manually. No automated background check. Certificates are private. Rejection requires a reason. |
+| **Status** | Applied in Phases 3 and 9 for the enforced fields, certificate storage, and audited review. Confirm whether a profile photo and certificate upload should become mandatory before launch. |
 
 ### D-17 — Admin access to private messages and certificates
 
@@ -168,7 +168,7 @@
 | **Spec references** | Admin moderates reported users/reviews; privacy of messages is implied. |
 | **Conflict** | Moderation may require reading reported content, but blanket admin access violates privacy. |
 | **Proposed resolution** | Admins do not get default SELECT on private messages. Reported message content is attached to the report by the reporter (or reviewed through an explicit, audited moderation path). Certificate access is read-only and audited. |
-| **Status** | Proposed — confirm before Phase 9. |
+| **Status** | Applied in Phases 3 and 9: admins have no default `SELECT` on messages; reported content is attached to the report by the reporter; certificate admin reads use the RLS admin policy and certificate verification changes go through the audited `admin_set_certificate_verification()` RPC. Live certificate/report audits are pending. |
 
 ### D-18 — SPA SEO and social previews
 
@@ -231,7 +231,7 @@
 | **Spec references** | Hourly rates, session duration, optional travel charges. |
 | **Gap** | Rounding and travel-fee stacking are unspecified. |
 | **Proposed resolution** | Base total = hourly rate × duration / 60, rounded half-up to 2 decimals. Travel fee is added once per in-person booking when applicable. The booking stores the agreed base rate, travel fee, currency, and total. No client-supplied price is accepted. |
-| **Status** | Proposed — confirm before Phase 4. |
+| **Status** | Applied in Phase 4: server-side price calculation with `round(..., 2)`, one travel fee for in-person bookings, and stored agreed rate/currency/total. |
 
 ### D-25 — Request expiry
 
@@ -240,7 +240,7 @@
 | **Spec references** | Booking requests need a response, but no expiry is specified. |
 | **Gap** | Pending requests can block tutor slots indefinitely. |
 | **Proposed resolution** | Pending requests expire after 48 hours (stored in `platform_settings`), then move to `cancelled` with an `expired` event and release the slot. Tutors can still respond before expiry. |
-| **Status** | Proposed — configurable in Phase 4. |
+| **Status** | Applied in Phase 4: pending bookings store `expires_at` from the `pending_booking_expiry_hours` setting (default 48), and `expire_pending_bookings()` cancels expired requests with an `expired` event. The function is granted to `service_role` only and needs an operator schedule; a cron job is not configured. |
 
 ---
 
@@ -273,21 +273,44 @@
 | Signup side effects | `auth.users` trigger creates profile, role, private contact, and student/tutor draft rows |
 | Student fields | Full name, email, password, optional phone, education level |
 | Tutor fields | Full name, email, password, phone, teaching summary, seeded subjects |
-| Profile visibility | Owner/admin only until Phase 3 designs verified public discovery |
+| Profile visibility | Owner/admin in Phase 2; Phase 3 adds verified, published public profiles with column-filtered anonymous grants |
 | Logout | Local browser session by default; password reset explicitly revokes global sessions |
 | Unconfigured backend | Forms disabled with an explicit notice; no simulated auth or fabricated account data |
 
 ---
 
+## 3.2 Phase 3–9 decisions applied
+
+| Decision | Applied value |
+|---|---|
+| Public tutor discovery | `search_tutors` returns only verified, published, active tutors; incomplete profiles are auto-unpublished below 80% completion |
+| Public profile privacy | Column-filtered `profiles` grant plus verified-tutor RLS; certificates and contact data stay private |
+| Compare tray | Up to 4 tutors, persisted in localStorage |
+| Price comparison | Mode-specific rate when a mode filter is active; lowest enabled rate otherwise, labelled "from" |
+| Location | City/area and tutor service-area text filters; no geocoding, maps, or distance calculation |
+| Booking pricing | Server-calculated base total with 2-decimal rounding plus one travel fee for in-person bookings |
+| Booking conflicts | Exclusion constraints plus RPC slot validation; reschedule requests are one-pending-per-booking |
+| Pending expiry | `expires_at` from `pending_booking_expiry_hours` (default 48); `expire_pending_bookings()` is `service_role`-only and requires an operator schedule |
+| Notifications | In-app rows with dedupe and 24-hour reminder generation; no push or transactional email provider yet |
+| Messaging | One-to-one conversations, participant-only RLS, realtime inserts, read receipts, private attachments, report path |
+| Learning | Materials, assignments, submissions, grading, progress, and moderated reviews with private storage |
+| Classroom | External `https://` meeting links by default; Jitsi as a labelled free fallback; embedded video conditional |
+| Admin | Server-side roles, audited RPCs, certificate verification, moderation, reports, settings, statistics, audit log |
+| Hosting | Deferred by the product owner; no production project or host is configured |
+
+---
+
 ## 4. Open questions requiring product-owner confirmation
 
-1. **Payments:** Is the platform expected to collect money, or is payment settled directly between student and tutor? (D-10)
-2. **Dual roles:** Can one person be both a student and a tutor on one account? (D-03)
-3. **Classroom:** Is Phase 8 mandatory for the final submission, or is an external meeting link acceptable? (D-01)
-4. **First admin:** Which email/identity should own the admin role? (D-02)
+1. **Payments:** Is the platform expected to collect money, or is payment settled directly between student and tutor? (D-10 — current implementation assumes offline settlement.)
+2. **Dual roles:** Can one person be both a student and a tutor on one account? (D-03 — current implementation is one role per account.)
+3. **Classroom:** Is Phase 8 mandatory for the final submission, or is an external meeting link acceptable? (D-01 — external links and Jitsi fallback are implemented; embedded video is not.)
+4. **First admin:** Which email/identity should own the admin role? (D-02 — required to run the bootstrap.)
 5. **Domain/contact:** Will a custom domain and support email be available, or should the launch use `pages.dev` and a documented contact placeholder? (D-23)
-6. **Group classes:** Are group classes required in the final product? (D-04)
-7. **Booking policy:** Should pending requests expire, and after how long? (D-25)
+6. **Group classes:** Are group classes required in the final product? (D-04 — current implementation is one student per booking.)
+7. **Booking policy:** Should pending requests expire, and after how long? (D-25 — 48 hours is implemented; confirm the default and the operator schedule.)
 8. **Design reference:** Can the sneaker reference video/screenshots be supplied for a fidelity pass? (D-20)
+9. **Verification evidence:** Should a profile photo and at least one certificate become mandatory before verification submission? (D-16 — implemented but not currently required.)
+10. **SMTP:** Which free provider and sender domain should be used for confirmation and recovery email? (D-11)
 
-Until these are answered, the implementation follows the proposed resolutions above. None of them blocks the Phase 1 visual foundation. Phase 2 code is implemented but still needs a Supabase project, SMTP, and the first-admin identity before it can be verified.
+Until these are answered, the implementation follows the applied defaults above. The development project is linked, all migrations are applied, and the public schema linter is clean. Authenticated RLS, storage, realtime, booking, classroom, and admin workflows remain pending live verification with real accounts.

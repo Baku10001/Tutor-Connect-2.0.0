@@ -1,9 +1,9 @@
 # TutorConnect — Design System
 
-**Version:** Phase 1 foundation + Phase 2 authentication surfaces  
+**Version:** Phase 1 foundation through Phase 9 workspaces and administration  
 **Source direction:** `Plan.md`, Section 4 (Design Direction and Visual Identity)  
 **Implementation:** Tailwind CSS v4 CSS variables, shadcn/ui conventions, Radix primitives, Motion, Lucide React  
-**Status:** Implemented in `src/index.css` and `src/components/ui/*`
+**Status:** Implemented across the public site, auth, dashboards, learning, messaging, classroom, and admin surfaces in `src/index.css` and `src/components/ui/*`
 
 ---
 
@@ -312,7 +312,7 @@ The master specification forbids fabricated tutors, reviews, statistics, and tes
 - Generous whitespace, 65ch prose, bold section intros.
 - Trust cues are factual: verification, privacy, online/in-person, real reviews only.
 
-### 8.2 Functional pages (future phases)
+### 8.2 Workspace pages (Phases 3–9)
 
 - Page header: title, one-line description, primary action.
 - Filter/search bar in a bordered panel.

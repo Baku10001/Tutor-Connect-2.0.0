@@ -1,10 +1,23 @@
 # TutorConnect — Database Schema and Relationships
 
-**Status:** Phase 2 migration implemented; **not yet applied or tested against a live Supabase project** in this workspace. Tables and workflows for Phases 3–9 remain proposed.  
-**Database:** Supabase PostgreSQL 15+  
+**Status (2026-12-14):** The Phase 2–9 migrations are applied to the linked development project `tutorconnect-dev`. Remote migration history matches the local files, the public schema linter is clean, and `src/types/database.types.ts` is generated from the live schema. Anonymous catalogue/search reads and private-table grant denials have been verified through REST; authenticated RLS, storage, realtime, booking-conflict, and classroom behaviour remain unverified until real accounts are exercised. Treat those areas as designed and locally reviewed, not live-verified.  
+**Database:** Supabase PostgreSQL 17.12 (development project)  
 **Conventions:** UUID primary keys, `timestamptz` in UTC, `numeric(10,2)` money, `text` for flexible content, enums for closed sets, RLS on every table.
 
-**Executable Phase 2 schema:** [`supabase/migrations/20261213000100_phase2_auth.sql`](../supabase/migrations/20261213000100_phase2_auth.sql)
+**Executable migrations:** [`supabase/migrations`](../supabase/migrations)
+
+| Migration | Scope |
+|---|---|
+| `20261213000100_phase2_auth.sql` | Identity, roles, profiles, catalogue, settings, signup trigger |
+| `20261214000100_phase3_marketplace.sql` | Tutor verification, qualifications, certificates, teaching modes, availability, search, favourites, storage |
+| `20261214000200_phase4_bookings.sql` | Bookings, participants, events, reschedules, notifications, booking RPCs |
+| `20261214000300_phase5_dashboards.sql` | Student/tutor dashboard aggregate RPCs |
+| `20261214000400_phase6_messaging.sql` | Conversations, messages, attachments, realtime publication |
+| `20261214000500_phase7_learning.sql` | Materials, assignments, submissions, progress, reviews, learning storage |
+| `20261214000600_phase8_classrooms.sql` | Classroom links, Jitsi rooms, session lifecycle |
+| `20261214000700_phase9_admin.sql` | Admin RPCs, reports, certificate verification, settings, audit |
+| `20261214000800_lint_fixes.sql` | Lint follow-up for reschedule and admin verification functions |
+| `20261214000900_publish_completion_guard.sql` | Auto-unpublish below 80% completion; reject publishing incomplete profiles |
 
 ---
 
@@ -36,15 +49,34 @@ The executable migration implements the identity and catalog foundation only:
 
 Important Phase 2 boundaries:
 
-- No anonymous read on `profiles`; public tutor discovery is a Phase 3 design decision.
+- Phase 2 intentionally added no anonymous profile read. Phase 3 adds a column-filtered anonymous grant plus a verified-tutor policy, so public profile reads never expose private contact data.
 - `tutor_profiles` rows are created as drafts with `verification_status = 'draft'` and `is_published = false`.
 - `tutor_subjects` is populated from validated signup metadata, but the browser has no write grant until Phase 3.
 - Roles are inserted only by the security-definer signup trigger (student/tutor) or the local admin bootstrap. No user-writable role path exists.
 - `profile_contacts` contains phone/alternate email and is never public.
 - `platform_settings.support_email` is seeded as `null`; the product must not display an unmonitored address.
-- No `database.types.ts` exists yet because the project is not linked.
+- A generated `src/types/database.types.ts` now mirrors the linked development schema; hand-written domain types remain the application contract.
 
-The rest of this document is the target schema for later phases; treat those tables as design proposals until their migrations exist.
+The rest of this document is the target schema for Phases 3–9. The executable migrations are applied to the development project; live behaviour and policy coverage are verified only where `SUPABASE_SETUP.md` records it.
+
+## 1.2 What the Phase 3–9 migrations add
+
+| Area | Implemented tables / code |
+|---|---|
+| Tutor marketplace | `tutor_verification`, `tutor_stats`, `tutor_qualifications`, `tutor_certificates`, `tutor_subject_levels`, `teaching_modes`, `tutor_service_areas`, `tutor_availability`, `tutor_unavailability`, `favourites`, `search_tutors`, `get_tutor_profile` |
+| Bookings | `bookings`, `booking_participants`, `booking_events`, `booking_reschedule_requests`, `notifications`, GiST exclusion constraints, booking lifecycle RPCs |
+| Dashboards | `get_student_dashboard`, `get_tutor_dashboard` aggregates |
+| Messaging | `conversations`, `conversation_participants`, `messages`, `get_or_create_conversation`, `get_conversation_list`, realtime publication |
+| Learning | `learning_materials`, `student_materials`, `progress_records`, `assignments`, `assignment_submissions`, `reviews`, private storage buckets, submission-protection trigger |
+| Classroom | `classrooms`, `set_classroom_link`, `create_jitsi_room`, `start_classroom`, `end_classroom` |
+| Administration | `content_reports`, `admin_actions`, admin list/mutation RPCs, certificate verification, platform settings, audit |
+
+Important boundaries:
+
+- The migrations are applied to the development project, but applied SQL alone does not prove authenticated RLS or storage behaviour.
+- `sync_upcoming_session_notifications()` generates 24-hour reminders on demand; a pg_cron schedule is optional and not configured.
+- `admin_set_certificate_verification()` is the only path for changing certificate verification; tutors cannot set `is_verified` themselves.
+- A generated `src/types/database.types.ts` mirrors the live development schema; hand-written domain types remain the application contract until they are reconciled.
 
 ## 2. Enumerated Types
 
@@ -67,8 +99,8 @@ The rest of this document is the target schema for later phases; treat those tab
 | `submission_status` | `submitted`, `graded`, `returned` | `assignment_submissions` |
 | `moderation_status` | `visible`, `hidden`, `flagged` | `reviews` |
 | `notification_type` | `booking_request`, `booking_accepted`, `booking_rejected`, `booking_cancelled`, `booking_rescheduled`, `booking_completed`, `new_message`, `upcoming_session`, `new_review`, `review_moderated`, `account_status`, `system` | `notifications` |
-| `report_status` | `open`, `reviewing`, `resolved`, `dismissed` | `reports` |
-| `report_entity_type` | `user`, `review`, `message`, `booking`, `material` | `reports` |
+| `report_status` | `open`, `reviewing`, `resolved`, `dismissed` | `content_reports` |
+| `report_target_type` | `user`, `review`, `booking`, `message`, `profile` | `content_reports` |
 
 ---
 
@@ -710,7 +742,7 @@ UNIQUE `(student_id, tutor_id)`. Index `(tutor_id)`.
 
 ### 3.8 Administration
 
-#### `reports`
+#### `content_reports`
 
 | Column | Type | Constraints / notes |
 |---|---|---|
@@ -978,14 +1010,25 @@ Implemented in the Phase 2 migration: `set_updated_at`, `is_admin`, `is_active`,
 | `get_or_create_conversation(tutor_id, booking_id)` | Student | One conversation per pair |
 | `mark_conversation_read(conversation_id)` | Participant | Update `last_read_at` |
 | `mark_notification_read(notification_id)` | Recipient | Set `read_at` |
+| `mark_all_notifications_read()` | Recipient | Clear all unread |
+| `sync_upcoming_session_notifications()` | Participant | Create deduped 24-hour reminders on demand |
 | `submit_tutor_verification()` | Tutor | Validate completeness; set pending |
 | `publish_tutor_profile(is_published)` | Tutor | Requires verified status |
-| `admin_verify_tutor(tutor_id, decision, reason)` | Admin | Verify/reject + audit + notification |
+| `get_student_dashboard()` | Student | Aggregate counts, next session, recent notifications |
+| `get_tutor_dashboard()` | Tutor | Aggregate counts, today's sessions, reviews, profile status |
+| `get_conversation_list()` | Authenticated participant | Last message, unread count, booking link |
+| `get_unread_message_count()` | Authenticated | Header badge count |
+| `set_classroom_link(booking_id, url)` | Participant | Validate `https://` and save the shared link |
+| `create_jitsi_room(booking_id)` | Participant | Create a labelled free Jitsi room |
+| `start_classroom(booking_id)` / `end_classroom(booking_id)` | Participant | Enforce session lifecycle |
+| `admin_review_tutor(tutor_id, decision, reason)` | Admin | Verify/reject/reset + audit + notification |
+| `admin_set_certificate_verification(certificate_id, verified)` | Admin | Verify/unverify a private certificate + audit + notification |
 | `admin_set_user_status(user_id, status, reason)` | Admin | Suspend/reactivate + audit |
-| `admin_moderate_review(review_id, status, reason)` | Admin | Hide/restore + recalc + audit |
+| `admin_moderate_review(review_id, status, is_featured)` | Admin | Hide/restore/flag + recalc + audit |
+| `create_report(target_type, target_id, reason, details)` | Authenticated | Create a deduplicated open report + notify admins |
 | `admin_resolve_report(report_id, status, notes)` | Admin | Resolve/dismiss + audit |
-| `admin_upsert_subject(...)` | Admin | Subject/category management |
-| `admin_get_dashboard_stats()` | Admin | Counts and queues |
+| `admin_save_subject(...)` | Admin | Subject management |
+| `admin_dashboard_stats()` | Admin | Counts and queues |
 
 All public RPCs are granted only to the appropriate role. `SECURITY DEFINER` functions revoke execute from `public`, grant to `authenticated`, and check `auth.uid()` internally.
 
@@ -993,7 +1036,7 @@ All public RPCs are granted only to the appropriate role. `SECURITY DEFINER` fun
 
 ## 8. RLS Summary
 
-The table below is the **target** matrix for all phases. Only the identity and catalog portions exist today, and Phase 2 deliberately does **not** expose active profiles or tutor profiles publicly and has no write path for roles. Detailed current grants are in `docs/SECURITY.md`; the executable policy source is the Phase 2 migration.
+The table below is the implemented policy intent across Phases 2–9. The policies exist in the migrations, but they have **not** been exercised against a live project. Detailed grants and policy patterns are in `docs/SECURITY.md`; the executable source is the migration set.
 
 | Table group | Read | Write |
 |---|---|---|
@@ -1049,7 +1092,7 @@ No fake testimonials. Featured reviews are genuine rows from completed bookings;
 
 ## 10. Migration Order
 
-**Phase 2 status:** the first migration implements steps 1–5 (identity/catalog subset), the private helpers and triggers, the Phase 2 portion of step 12–15 (indexes, RLS, grants, signup trigger), and step 17 for catalog/settings. `btree_gist`, booking tables, RPCs, storage, and realtime remain later phases.
+**Applied status:** the ten migrations implement steps 1–19. The development project has them applied, remote history matches the local files, and `db lint` is clean. Catalog seeds are loaded; the optional demo seed is not. `btree_gist`, booking tables/RPCs, storage buckets, and the realtime publication are present in the applied schema, but authenticated RLS, file access, realtime delivery, and conflict behaviour still require live tests with real accounts.
 
 1. Extensions: `pgcrypto`, `btree_gist`, `pg_trgm`.
 2. Enums.
@@ -1061,7 +1104,7 @@ No fake testimonials. Featured reviews are genuine rows from completed bookings;
 8. Messaging: `conversations`, `conversation_participants`, `messages`, `classrooms`.
 9. Learning: `learning_materials`, `student_materials`, `progress_records`, `assignments`, `assignment_submissions`.
 10. Reviews/notifications/favourites.
-11. Admin: `reports`, `admin_actions`, `platform_settings`.
+11. Admin: `content_reports`, `admin_actions`, `platform_settings`.
 12. Indexes and exclusion constraints.
 13. RLS enablement + policies.
 14. Grants/revokes.

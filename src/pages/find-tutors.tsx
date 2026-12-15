@@ -1,74 +1,101 @@
-import {
-  ArrowUpRight,
-  BadgeDollarSign,
-  CalendarClock,
-  GraduationCap,
-  MapPin,
-  MonitorSmartphone,
-  Search,
-  ShieldCheck,
-} from 'lucide-react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { AlertCircle, GraduationCap, Search, Sparkles, UsersRound } from 'lucide-react'
+import { useMemo } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
 
+import { CompareTray } from '@/components/tutors/compare-tray'
+import { DirectoryFiltersPanel } from '@/components/tutors/directory-filters'
+import { TutorCard } from '@/components/tutors/tutor-card'
 import { Container } from '@/components/common/container'
 import { EmptyState } from '@/components/common/empty-state'
+import { ErrorPanel, SkeletonCards } from '@/components/common/data-states'
 import { PageIntro } from '@/components/common/page-intro'
-import { PhaseNotice } from '@/components/common/phase-notice'
-import { Reveal } from '@/components/common/motion'
-import { SectionHeading } from '@/components/common/section-heading'
+import { Pagination } from '@/components/common/pagination'
+import { StatusNote } from '@/components/common/status-note'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 import { useDocumentMeta } from '@/hooks/use-document-meta'
+import { useFavourites } from '@/hooks/use-favourites'
+import {
+  activeFilterCount,
+  filtersToSearchParams,
+  parseDirectoryFilters,
+} from '@/lib/directory-filters'
+import { isSupabaseConfigured } from '@/lib/supabase/client'
+import { plural, toMessage } from '@/lib/supabase/data'
+import { useAuth } from '@/providers/auth-provider'
+import { fetchCatalog, searchTutors } from '@/services/marketplace'
+import { MAX_COMPARE, useCompareStore } from '@/stores/marketplace-store'
+import type { DirectoryFilters } from '@/types/marketplace'
 
-const plannedFilters = [
-  {
-    icon: GraduationCap,
-    title: 'Subject & level',
-    description: 'Search by subject, curriculum, and education level.',
-  },
-  {
-    icon: MonitorSmartphone,
-    title: 'Teaching mode',
-    description: 'Filter for live online, face-to-face, or both.',
-  },
-  {
-    icon: BadgeDollarSign,
-    title: 'Price range',
-    description: 'Compare independent rates per teaching mode.',
-  },
-  {
-    icon: CalendarClock,
-    title: 'Availability',
-    description: 'Find tutors whose weekly slots match your timezone.',
-  },
-  {
-    icon: MapPin,
-    title: 'Service area',
-    description: 'For in-person learning, search by area — never an exact address.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Verified only',
-    description: 'Every listed profile passes a manual verification review.',
-  },
+const PAGE_SIZE = 9
+
+const sortOptions: { value: DirectoryFilters['sort']; label: string }[] = [
+  { value: 'rating', label: 'Highest rated' },
+  { value: 'price_asc', label: 'Lowest price' },
+  { value: 'price_desc', label: 'Highest price' },
+  { value: 'experience', label: 'Most experienced' },
+  { value: 'newest', label: 'Recently joined' },
 ]
 
 export function FindTutorsPage() {
-  const [searchParams] = useSearchParams()
-  const requestedMode = searchParams.get('mode')
-  const modeLabel =
-    requestedMode === 'online'
-      ? 'Online learning'
-      : requestedMode === 'in-person'
-        ? 'In-person learning'
-        : null
-  const ModeIcon = requestedMode === 'in-person' ? MapPin : MonitorSmartphone
+  const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const filters = useMemo(() => parseDirectoryFilters(searchParams), [searchParams])
+  const { user, role } = useAuth()
+  const favourites = useFavourites()
+  const compareIds = useCompareStore((state) => state.ids)
+  const toggleCompare = useCompareStore((state) => state.toggle)
+  const activeCount = activeFilterCount(filters)
+
+  const catalogQuery = useQuery({
+    queryKey: ['catalog'],
+    queryFn: fetchCatalog,
+    enabled: isSupabaseConfigured,
+    staleTime: 10 * 60_000,
+  })
+
+  const directoryQuery = useQuery({
+    queryKey: ['tutor-directory', filters],
+    queryFn: () => searchTutors(filters, PAGE_SIZE),
+    enabled: isSupabaseConfigured,
+    placeholderData: (previous) => previous,
+  })
 
   useDocumentMeta({
     title: 'Find Tutors',
     description:
-      'The TutorConnect tutor directory is opening with the marketplace in Phase 3. Verified tutor profiles will be searchable by subject, level, mode, price, and availability.',
+      'Search verified TutorConnect tutors by subject, education level, teaching mode, rate, experience, rating, availability, and city.',
   })
+
+  function updateFilters(next: DirectoryFilters) {
+    setSearchParams(filtersToSearchParams(next), { replace: false })
+  }
+
+  function resetFilters() {
+    setSearchParams(new URLSearchParams(), { replace: false })
+  }
+
+  function handleCompare(tutorId: string) {
+    const result = toggleCompare(tutorId)
+    if (result === 'full') {
+      toast.error(`You can compare up to ${MAX_COMPARE} tutors at a time.`)
+    }
+  }
+
+  function handleFavourite(tutorId: string) {
+    if (!user) {
+      navigate(`/login?redirectTo=${encodeURIComponent(`${location.pathname}${location.search}`)}`)
+      return
+    }
+    void favourites.toggle(tutorId)
+  }
+
+  const tutors = directoryQuery.data?.tutors ?? []
+  const total = directoryQuery.data?.total ?? 0
 
   return (
     <>
@@ -80,93 +107,213 @@ export function FindTutorsPage() {
             <span className="block text-gradient">one clear search away.</span>
           </>
         }
-        description="Search will cover subject, level, teaching mode, independent rates, and availability — with verified profiles only. The directory opens once tutor onboarding and verification are live."
+        description="Every published profile is manually verified. Search by subject, level, mode, rate, experience, rating, availability, and city — then compare the shortlist that fits how you learn."
         actions={
           <>
             <Button asChild variant="gradient">
-              <Link to="/become-a-tutor">
-                Apply as a tutor
-                <ArrowUpRight aria-hidden="true" />
+              <Link to="/register/student">
+                Create a student account
+                <Sparkles aria-hidden="true" />
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/how-it-works">See how it works</Link>
+              <Link to="/become-a-tutor">Apply as a tutor</Link>
             </Button>
           </>
         }
-      />
-
-      <section className="py-16 sm:py-20 lg:py-24">
-        <Container>
-          <PhaseNotice phase="Phase 3" title="The tutor directory is not live yet">
-            Accounts exist, but there are no tutor profiles to search until tutor onboarding and the
-            verification review ship. This page is a preview of the discovery experience — not a
-            listing.
-          </PhaseNotice>
-
-          {modeLabel ? (
-            <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-brand-violet/20 bg-white p-4 shadow-soft sm:flex-row sm:items-center">
-              <Badge variant="secondary" className="w-fit shrink-0">
-                <ModeIcon aria-hidden="true" />
-                {modeLabel} preview
-              </Badge>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                Your teaching-mode preference is carried from the landing page. Filtering begins
-                when real profiles exist in Phase 3; no results are being hidden.
-              </p>
+      >
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            {
+              icon: UsersRound,
+              title: 'Verified profiles',
+              description: 'Only tutors who passed the manual review appear in results.',
+            },
+            {
+              icon: GraduationCap,
+              title: 'Subject and level filters',
+              description: 'Match the exact curriculum and stage you are studying.',
+            },
+            {
+              icon: AlertCircle,
+              title: 'Real availability',
+              description: 'Request a time from the tutor’s recurring weekly schedule.',
+            },
+          ].map(({ icon: Icon, title, description }) => (
+            <div
+              key={title}
+              className="flex gap-3 rounded-2xl border border-white/70 bg-white/65 p-4 backdrop-blur-sm"
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-violet">
+                <Icon className="size-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-display text-sm font-bold text-brand-ink">{title}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{description}</p>
+              </div>
             </div>
+          ))}
+        </div>
+      </PageIntro>
+
+      <section className="py-12 sm:py-16 lg:py-20">
+        <Container>
+          {!isSupabaseConfigured ? (
+            <StatusNote
+              tone="warning"
+              title="The tutor directory is not connected in this build"
+              className="mb-8"
+            >
+              Tutor profiles, search, and favourites need a configured Supabase project. The
+              filters below stay disabled so this page never shows invented tutors or pretends to
+              run a search. Once the project is linked and tutor verification is live, real
+              published profiles appear here automatically.
+            </StatusNote>
           ) : null}
 
-          <div className="mt-10 lg:mt-12">
-            <EmptyState
-              icon={Search}
-              title="No tutors to show — yet"
-              description="We will not invent profiles to fill this space. When verified tutors are published, their real profiles will appear here with qualifications, teaching modes, rates, and availability."
-              action={
-                <>
-                  <Button asChild variant="default">
-                    <Link to="/register/tutor">
-                      Start a tutor application
-                      <ArrowUpRight aria-hidden="true" />
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline">
-                    <Link to="/about">Why verification matters</Link>
-                  </Button>
-                </>
-              }
+          <div className="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start">
+            <DirectoryFiltersPanel
+              filters={filters}
+              subjects={catalogQuery.data?.subjects ?? []}
+              levels={catalogQuery.data?.levels ?? []}
+              onChange={updateFilters}
+              onReset={resetFilters}
+              disabled={!isSupabaseConfigured || catalogQuery.isLoading}
+              loading={catalogQuery.isLoading}
             />
-          </div>
 
-          <div className="mt-16 sm:mt-20">
-            <Reveal>
-              <SectionHeading
-                eyebrow="What discovery will include"
-                title="Built to answer real search questions."
-                description="Each filter maps to a field in the tutor profile and service model. Nothing here is decorative: price, mode, and availability are independent, so a tutor can be online-only with a different in-person rate."
-              />
-            </Reveal>
+            <div className="min-w-0">
+              <div className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-white/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-display text-sm font-bold text-brand-ink">
+                    {isSupabaseConfigured
+                      ? directoryQuery.isLoading
+                        ? 'Searching the directory…'
+                        : `${plural(total, 'tutor')} found`
+                      : 'Directory unavailable'}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    {activeCount > 0
+                      ? `${activeCount} filter${activeCount === 1 ? '' : 's'} applied · they stay in the address bar so you can share this search.`
+                      : 'Filters stay in the address bar so a search can be revisited or shared.'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label htmlFor="directory-sort" className="text-xs font-semibold text-brand-ink">
+                    Sort
+                  </label>
+                  <Select
+                    id="directory-sort"
+                    value={filters.sort}
+                    onChange={(event) =>
+                      updateFilters({
+                        ...filters,
+                        sort: event.target.value as DirectoryFilters['sort'],
+                        page: 1,
+                      })
+                    }
+                    disabled={!isSupabaseConfigured}
+                    className="h-9 w-44 text-xs"
+                  >
+                    {sortOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              </div>
 
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {plannedFilters.map(({ icon: Icon, title, description }, index) => (
-                <Reveal key={title} delay={index * 0.04}>
-                  <div className="flex h-full gap-4 rounded-2xl border border-border/80 bg-white p-5 shadow-soft">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-violet">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <h3 className="font-display text-sm font-bold text-brand-ink">{title}</h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                        {description}
-                      </p>
+              {filters.mode ? (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <Badge variant="cyan">
+                    {filters.mode === 'online' ? 'Online learning' : 'In-person learning'}
+                  </Badge>
+                  <p className="text-[11px] text-muted-foreground">
+                    Showing tutors who offer this teaching mode at a configured rate.
+                  </p>
+                </div>
+              ) : null}
+
+              <div className="mt-5">
+                {!isSupabaseConfigured ? (
+                  <EmptyState
+                    icon={Search}
+                    title="No tutors to show yet"
+                    description="We will not invent profiles to fill this space. Tutor cards appear only after a tutor completes onboarding, submits qualifications, and passes manual verification. Connect the Supabase project to run real searches."
+                    action={
+                      <>
+                        <Button asChild variant="default">
+                          <Link to="/register/tutor">Start a tutor application</Link>
+                        </Button>
+                        <Button asChild variant="outline">
+                          <Link to="/become-a-tutor">How verification works</Link>
+                        </Button>
+                      </>
+                    }
+                  />
+                ) : directoryQuery.isLoading ? (
+                  <SkeletonCards count={6} />
+                ) : directoryQuery.isError ? (
+                  <ErrorPanel
+                    message={toMessage(directoryQuery.error, 'The tutor directory could not be loaded.')}
+                    onRetry={() => void directoryQuery.refetch()}
+                    retrying={directoryQuery.isFetching}
+                  />
+                ) : tutors.length === 0 ? (
+                  <EmptyState
+                    icon={Search}
+                    title="No tutors match these filters"
+                    description={
+                      total === 0
+                        ? 'Published tutors will appear here. No listing is invented to fill an empty directory.'
+                        : 'Try removing a filter, widening the price range, or searching a different city.'
+                    }
+                    action={
+                      <Button type="button" variant="outline" onClick={resetFilters}>
+                        Clear all filters
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <>
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                      {tutors.map((tutor) => (
+                        <TutorCard
+                          key={tutor.tutor_id}
+                          tutor={tutor}
+                          isFavourite={favourites.favouriteIds.has(tutor.tutor_id)}
+                          favouritePending={favourites.pendingTutorId === tutor.tutor_id}
+                          onToggleFavourite={handleFavourite}
+                          canFavourite={role === 'student'}
+                          compareSelected={compareIds.includes(tutor.tutor_id)}
+                          onToggleCompare={handleCompare}
+                        />
+                      ))}
                     </div>
-                  </div>
-                </Reveal>
-              ))}
+                    <Pagination
+                      className="mt-8"
+                      page={filters.page}
+                      pageSize={PAGE_SIZE}
+                      total={total}
+                      onPageChange={(page) => updateFilters({ ...filters, page })}
+                    />
+                  </>
+                )}
+              </div>
+
+              {isSupabaseConfigured && catalogQuery.isError ? (
+                <p className="mt-4 text-[11px] text-amber-800">
+                  Subject and level filters could not be loaded. Keyword, mode, price, and city
+                  filters still work.
+                </p>
+              ) : null}
             </div>
           </div>
         </Container>
       </section>
+
+      <CompareTray />
     </>
   )
 }

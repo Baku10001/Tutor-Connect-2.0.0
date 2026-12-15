@@ -1,4 +1,12 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+async function expectDirectoryResolved(page: Page) {
+  const connectedResult = page.getByText(/\d+ tutors? found/i)
+  const unconfiguredNotice = page.getByText(/tutor directory is not connected in this build/i)
+  // The free development project can cold-start; allow a longer wait than the
+  // route assertions. Without Supabase env values the honest notice is valid.
+  await expect(connectedResult.or(unconfiguredNotice)).toBeVisible({ timeout: 45_000 })
+}
 
 const publicRoutes = [
   { path: '/', heading: /learn without limits/i },
@@ -41,7 +49,7 @@ test('navigates from the hero to the tutor directory preview', async ({ page }) 
 
   await expect(page).toHaveURL(/\/find-tutors$/)
   await expect(page.getByRole('heading', { level: 1, name: /the right tutor/i })).toBeVisible()
-  await expect(page.getByText(/no tutors to show/i)).toBeVisible()
+  await expectDirectoryResolved(page)
 })
 
 test('carries teaching-mode intent into the directory preview honestly', async ({ page }) => {
@@ -49,9 +57,11 @@ test('carries teaching-mode intent into the directory preview honestly', async (
   await page.getByRole('link', { name: /explore online tutors/i }).click()
 
   await expect(page).toHaveURL(/\/find-tutors\?mode=online$/)
-  await expect(page.getByText('Online learning preview')).toBeVisible()
-  await expect(page.getByText(/no results are being hidden/i)).toBeVisible()
-  await expect(page.getByText(/no tutors to show/i)).toBeVisible()
+  await expect(page.getByText('Online learning', { exact: true })).toBeVisible()
+  await expect(
+    page.getByText(/showing tutors who offer this teaching mode at a configured rate/i),
+  ).toBeVisible()
+  await expectDirectoryResolved(page)
 })
 
 test('opens primary navigation on desktop and mobile', async ({ page }) => {
@@ -101,6 +111,38 @@ test('guards the account route for signed-out visitors', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/login\?redirectTo=/)
   await expect(page.getByRole('heading', { level: 1, name: /pick up where/i })).toBeVisible()
+})
+
+test('guards every workspace entry point for signed-out visitors', async ({ page }) => {
+  const protectedPaths = [
+    '/student',
+    '/student/materials',
+    '/student/assignments',
+    '/student/progress',
+    '/tutor',
+    '/tutor/profile',
+    '/tutor/materials',
+    '/tutor/assignments',
+    '/tutor/progress',
+    '/admin',
+    '/admin/verifications',
+    '/admin/reports',
+    '/messages',
+    '/notifications',
+    '/settings',
+    '/classroom/00000000-0000-0000-0000-000000000000',
+  ]
+
+  for (const path of protectedPaths) {
+    await page.goto(path)
+    await expect(page, `${path} should redirect signed-out visitors`).toHaveURL(
+      /\/login\?redirectTo=/,
+    )
+    await expect(
+      page.getByRole('heading', { level: 1, name: /pick up where/i }),
+      `${path} should show the login page`,
+    ).toBeVisible()
+  }
 })
 
 test('does not present the contact form as connected', async ({ page }) => {

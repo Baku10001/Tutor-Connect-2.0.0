@@ -2,8 +2,8 @@
 
 A verification-first tutoring marketplace for **online and in-person learning**, built with React, TypeScript, Tailwind CSS, and Supabase.
 
-> **Current status: Phase 2 — secure accounts implemented, live backend verification pending.**
-> The public site, design system, routing, and Phase 2 authentication code are implemented. Student and tutor registration, login, email verification, password recovery, protected routes, and the account shell are wired to Supabase Auth and Postgres RLS. This workspace has **no Supabase credentials**, so live auth, email delivery, and RLS have not been verified here. Tutor onboarding, search, booking, messaging, and dashboards are specified but **not built yet**. Pages that depend on them say so explicitly instead of showing fake accounts, tutors, reviews, or metrics.
+> **Current status (2026-12-14): Phases 1–9 implemented; dev backend linked and migrated; authenticated QA pending.**
+> The public marketplace, tutor onboarding, booking requests, dashboards, messaging, learning management, the external-link/Jitsi classroom, and administration are implemented. The `tutorconnect-dev` Supabase project has all migrations applied, the database linter is clean, the public catalogue and search return live data, and anonymous reads of private tables are denied. The public Playwright suite passes against the configured build. The first administrator, authenticated RLS/booking/messaging/classroom QA, custom SMTP, backups, monitoring, and hosting remain pending. Hosting is deferred by the product owner; no deployment or production data is claimed.
 
 ---
 
@@ -18,7 +18,7 @@ npm run dev
 
 Open `http://localhost:5173`.
 
-Supabase is **not required** to run the public site. Without it, auth forms stay disabled and show an explicit "backend not configured" notice. Copy `.env.example` to `.env.local` when a Supabase project exists:
+Supabase is **not required** to run the public site. Without it, data-backed pages show explicit "backend not configured" states and auth forms stay disabled. This workspace's `.env.local` is git-ignored and points at the development project:
 
 ```bash
 cp .env.example .env.local
@@ -30,7 +30,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 VITE_APP_URL=http://localhost:5173
 ```
 
-Then follow [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) to apply the Phase 2 migration, configure email confirmation/SMTP, and create the first administrator.
+Then follow [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) for the migration order, email settings, and first-administrator bootstrap. The development project already has migrations `20261213000100` through `20261214000900` applied. To create the first administrator, copy `.env.admin.example` to `.env.admin`, fill in the project URL, secret key, and admin identity, and run `npm run admin:create`. That file is local and git-ignored.
 
 Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belong in Edge Function secrets or the local, git-ignored `.env.admin` file used by `npm run admin:create`.
 
@@ -41,30 +41,34 @@ Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belon
 ### Implemented
 
 - Responsive marketing site with a sticky header, keyboard-accessible mobile sheet navigation, footer, skip link, and page transitions.
-- Landing page in specification order: hero, teaching methods, how it works, featured tutors, benefits, become-a-tutor, testimonials.
-- Honest empty states for featured tutors and testimonials until real Supabase data exists.
+- Landing page in specification order: hero, teaching methods, how it works, featured tutors, benefits, become-a-tutor, testimonials, with honest empty states until real data exists.
 - Announced lazy-route loading state, branded route error recovery, 404 page, scroll restoration, and cross-route hash navigation.
-- Public pages: Find Tutors preview (including teaching-mode intent from the landing page), How It Works, Become a Tutor, About, Contact, Terms, Privacy, 404.
-- Phase 2 auth UI: login, student registration, tutor registration with live subject choices, password recovery, reset, email verification, and a signed-in account page.
-- Session handling with `getSession` + `onAuthStateChange`, PKCE, protected and guest-only route guards, safe redirect-after-login, role-aware header/mobile navigation, and honest unconfigured/error states.
-- Phase 2 Postgres migration with enums, profiles, roles, private contacts, student/tutor drafts, catalog seeds, platform settings, protected-field triggers, RLS, and least-privilege grants.
+- Public marketplace at `/find-tutors` with URL-synced filters, sorting, pagination, compare tray, favourites, and empty/loading/error/unconfigured states.
+- Public tutor profiles with verified qualifications, certificates, services and rates, service areas, availability, and moderated reviews.
+- Tutor workspace: profile basics, avatar, subjects and levels, online/in-person services, pricing and durations, service areas, qualifications, certificate uploads, weekly availability, and blocked periods.
+- Student onboarding, favourites, and a booking request flow with server-priced modes, subjects, levels, durations, locations, and real availability.
+- Booking management for both roles: accept/decline, cancel with reasons, reschedule request and response, complete, review, history filters, and notifications.
+- Role-aware student and tutor dashboards, settings, notifications, and mobile workspace navigation.
+- One-to-one messaging with realtime inserts, unread counts, read receipts, private attachments, and a report path for profiles, reviews, and messages.
+- Learning management: materials, assignments, submissions with files, grading and feedback, progress records, and student progress timelines.
+- Participant-only classroom with an external `https://` meeting link, a labelled Jitsi fallback, session start/end lifecycle, and honest provider limits.
+- Administration: verification queue with credential and certificate review, user status and role management, subjects/categories, booking monitoring, review moderation, reports, settings, statistics, audit log, and security checklist.
+- Auth UI and session handling: login, role-specific registration, email verification, password recovery, PKCE, protected and guest-only route guards, and safe redirect-after-login.
+- Ten Supabase migrations covering identity through administration, RLS, private storage buckets, realtime publication, booking exclusion constraints, audit trails, plus lint-fix and publish-completion guard follow-ups. A generated `src/types/database.types.ts` mirrors the live development schema.
 - Server-side first-admin bootstrap script (`npm run admin:create`) using a local, git-ignored secret; admin is never obtainable from signup metadata.
-- Internal design system page at `/design-system` (`noindex`).
-- Tailwind v4 brand tokens, semantic colours, gradients, shadows, display/body fonts, reduced-motion support.
-- UI primitives in the shadcn convention: Button, Badge, Card, Input/Textarea, Sheet, Tabs, Accordion, Separator, Skeleton.
-- Typed Zod validation primitives and a guarded Supabase client factory.
-- Vitest + Testing Library unit tests, Playwright desktop/mobile smoke tests, and a screenshot capture script.
+- Internal design system page at `/design-system` (`noindex`), Tailwind v4 brand tokens, reduced-motion support, and shadcn-convention primitives.
+- Vitest + Testing Library unit tests, Playwright desktop/mobile smoke tests, a screenshot capture script, and a clean `supabase db lint` result for the public schema.
 
-### Intentionally not implemented yet
+### Pending live verification and out of scope
 
-- Tutor onboarding, verification, qualifications, certificates, rates, and availability.
-- Tutor search results, public tutor profiles, booking, messaging, reviews, materials, progress, or reports.
-- Dashboards and account settings beyond the Phase 2 account shell.
-- Payments (not specified; proposed as outside MVP scope, with settlement between student and tutor).
-- Live chat/video infrastructure.
-- A live Supabase project in this workspace. The migration, RLS checks, email delivery, and full auth journey are written but **not verified** until credentials and SMTP are provided.
+- First administrator bootstrap and authenticated RLS, booking, messaging, classroom, storage, and admin-action tests against the development project.
+- A custom SMTP provider; the project currently uses Supabase's rate-limited default email sender.
+- Embedded audio/video, recording, screen sharing, and device testing; external meeting links and Jitsi are the documented fallback.
+- Payments (not specified; settlement is between student and tutor).
+- User blocking and group classes (not specified for this MVP; reports are the current safety path).
+- Hosting, a production Supabase project, backups, monitoring, and production sign-off. Deployment is deferred by the product owner.
 
-The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). Phase 2 remains gated on a Supabase project URL, publishable/secret keys, SMTP, and the first admin identity.
+The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). Authenticated checks remain gated on the first-admin identity, a test inbox if email flows are exercised, and the remaining live QA matrix.
 
 ---
 
@@ -113,29 +117,36 @@ src/
   components/
     auth/                   Auth cards, forms, notices, and route guards
     brand/                  Logo
-    common/                 Container, headings, empty states, motion, meta helpers
-    layout/                 Marketing header and footer
+    common/                 Container, headings, empty states, dialogs, pagination, motion, meta helpers
+    layout/                 Marketing header/footer and admin navigation
     legal/                  Shared policy document layout
     marketing/              Landing-page sections
     providers/              Query, Auth, Motion, and toast providers
+    safety/                 Content report dialog
+    tutors/                 Directory filters, tutor cards, compare tray
     ui/                     shadcn-style primitives
-  config/                   Site navigation, metadata, education levels
+  config/                   Site navigation, metadata, education levels, timezones
   content/                  Journeys and FAQ copy
-  hooks/                    Document metadata
-  layouts/                  Root, marketing, and auth layouts
+  features/tutor-workspace/ Profile, services, qualifications, certificates, availability cards
+  hooks/                    Document metadata, favourites
+  layouts/                  Root, marketing, auth, and role-aware dashboard layouts
   lib/
     auth/                   Safe redirect and auth-callback error helpers
     supabase/               Guarded client, auth service, error mapping
+    booking-slots.ts        Timezone-aware slot generation
+    directory-filters.ts    URL filter state
     validation/             Shared Zod schemas
     utils.ts                Class merge helper
-  pages/                    Route components, including account and auth pages
+  pages/                    Public, auth, booking, messaging, learning, classroom, settings, and dashboard routes
+  pages/admin/              Administration and moderation routes
   providers/                Session, profile, and role provider
-  stores/                   Zustand UI state
+  services/                 Marketplace, bookings, messaging, learning, admin, safety
+  stores/                   Zustand UI, compare, and filter state
   test/                     Vitest setup
-  types/                    Auth and identity types
+  types/                    Auth, marketplace, booking, messaging, learning, admin, and generated database types
 e2e/                        Playwright smoke tests
-public/                     Favicon, manifest, robots, Cloudflare headers/redirects
-supabase/migrations/        Phase 2 identity, catalog, triggers, RLS, seeds
+public/                     Favicon, manifest, robots, hosting headers/redirects (deployment deferred)
+supabase/migrations/        Phase 2–9 migrations plus lint-fix and publish-guard follow-ups
 supabase/templates/         Verification and recovery email HTML references
 docs/                       Architecture, schema, security, design, plan, Supabase setup
 scripts/                    Screenshot capture and first-admin bootstrap
@@ -154,12 +165,11 @@ Reference: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
 ## Architecture and security
 
 - Frontend: React 19, Vite 8, TypeScript 7, React Router 7, TanStack Query, Zustand, React Hook Form + Zod, Motion.
-- Backend: Supabase Auth and PostgreSQL for Phase 2; Storage, Realtime, and Edge Functions arrive with later phases.
-- Transactional workflows use Postgres RPC/`SECURITY DEFINER` functions; client-side validation is not treated as security.
-- Public tutor profile data is separated from private contact details, certificates, and verification records.
-- Admin access is controlled by the server-side `user_roles` table and `private.is_admin()`, never editable user metadata.
-- Phase 2 RLS keeps profiles private to the owner (plus admin); public tutor discovery is deliberately deferred to Phase 3.
-- No secrets in the client bundle. RLS allow/deny tests are required in every backend phase; Phase 2 checks are documented in `docs/SUPABASE_SETUP.md` and still need a live project.
+- Backend: Supabase Auth, PostgreSQL, private/public Storage buckets, and Realtime. Transactional workflows use Postgres RPC/`SECURITY DEFINER` functions.
+- Public tutor profile data is separated from private contact details, certificates, and verification records. Private files use short-lived signed URLs.
+- Admin access is controlled by the server-side `user_roles` table and `private.is_admin()`, never editable user metadata. Admin mutations are written to `admin_actions`.
+- Anonymous users can read only public catalogue/profile RPC output; direct reads of `bookings`, `messages`, and other private tables are denied at the grant level. Authenticated RLS checks still need to be executed with real accounts.
+- No secrets in the client bundle. The generated database types, bundle, and migrations are checked locally; live storage-policy, realtime, and RLS matrices remain pending in `docs/SUPABASE_SETUP.md`.
 
 Read:
 
@@ -175,9 +185,9 @@ Read:
 
 ## Deployment target
 
-Cloudflare Pages, GitHub, and Supabase free tiers only.
+**Deferred by the product owner.** No hosting project, production Supabase project, domain, or CI deployment is configured. Cloudflare Pages (or Azure Static Web Apps) on free tiers remains a reference option only.
 
-Cloudflare Pages settings:
+Cloudflare Pages reference settings:
 
 | Setting | Value |
 |---|---|
@@ -188,7 +198,7 @@ Cloudflare Pages settings:
 
 `public/_redirects` provides the SPA fallback. `public/_headers` sets security headers and long-lived asset caching. Because this is a client-rendered SPA, SEO metadata is applied at runtime; prerendering or static generation is a documented follow-up in the architecture plan.
 
-The admin bootstrap runs locally only. Do not add `SUPABASE_SECRET_KEY` or `.env.admin` to Cloudflare Pages, CI logs, or any `VITE_` variable. Production admin creation is a deliberate operator action, not a deploy step.
+The admin bootstrap runs locally only. Do not add `SUPABASE_SECRET_KEY` or `.env.admin` to hosting environment variables, CI logs, or any `VITE_` variable. Production admin creation is a deliberate operator action, not a deploy step.
 
 ---
 

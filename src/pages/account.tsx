@@ -1,11 +1,19 @@
-import { CalendarDays, Clock3, LogOut, MailCheck, ShieldCheck, UserRound } from 'lucide-react'
+import {
+  ArrowUpRight,
+  CalendarDays,
+  Clock3,
+  LayoutDashboard,
+  LogOut,
+  MailCheck,
+  ShieldCheck,
+  UserRound,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { Container } from '@/components/common/container'
 import { PageIntro } from '@/components/common/page-intro'
-import { PhaseNotice } from '@/components/common/phase-notice'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useDocumentMeta } from '@/hooks/use-document-meta'
@@ -16,6 +24,33 @@ const roleBadgeVariant: Record<AppRole, 'secondary' | 'cyan' | 'warning'> = {
   student: 'secondary',
   tutor: 'cyan',
   admin: 'warning',
+}
+
+const workspaceLinks: Record<AppRole, { href: string; label: string }[]> = {
+  student: [
+    { href: '/student', label: 'Student overview' },
+    { href: '/student/bookings', label: 'My bookings' },
+    { href: '/messages', label: 'Messages' },
+    { href: '/student/materials', label: 'Learning materials' },
+    { href: '/student/progress', label: 'Learning progress' },
+    { href: '/settings', label: 'Account settings' },
+  ],
+  tutor: [
+    { href: '/tutor', label: 'Tutor overview' },
+    { href: '/tutor/profile', label: 'Profile and services' },
+    { href: '/tutor/bookings', label: 'Booking requests' },
+    { href: '/messages', label: 'Messages' },
+    { href: '/tutor/students', label: 'Your students' },
+    { href: '/settings', label: 'Account settings' },
+  ],
+  admin: [
+    { href: '/admin', label: 'Administration overview' },
+    { href: '/admin/verifications', label: 'Tutor verification' },
+    { href: '/admin/reports', label: 'Content reports' },
+    { href: '/admin/audit', label: 'Audit trail' },
+    { href: '/admin/security', label: 'Security checklist' },
+    { href: '/settings', label: 'Account settings' },
+  ],
 }
 
 function initials(fullName: string) {
@@ -34,12 +69,12 @@ function formatMemberSince(value: string) {
 }
 
 export function AccountPage() {
-  const { profile, role, user, signOut, isEmailVerified } = useAuth()
+  const { profile, role, user, signOut, isEmailVerified, refreshProfile } = useAuth()
   const [signingOut, setSigningOut] = useState(false)
 
   useDocumentMeta({
     title: 'Your Account',
-    description: 'Your TutorConnect account details and verification status.',
+    description: 'Your TutorConnect account details, role, verification status, and workspace shortcuts.',
     noIndex: true,
   })
 
@@ -57,6 +92,19 @@ export function AccountPage() {
     }
   }
 
+  async function resendVerification() {
+    try {
+      const { resendVerificationEmail } = await import('@/lib/supabase/auth')
+      const result = await resendVerificationEmail(user?.email ?? '')
+      if (result.error) throw result.error
+      toast.success('Verification email requested. Check the inbox for this account.')
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Could not request another verification email.',
+      )
+    }
+  }
+
   return (
     <>
       <PageIntro
@@ -64,20 +112,28 @@ export function AccountPage() {
         title={
           <>
             Hello, {firstName}.{' '}
-            <span className="block text-gradient">Your place is secure.</span>
+            <span className="block text-gradient">Your workspace is ready.</span>
           </>
         }
-        description="Phase 2 brings real accounts to TutorConnect. Your profile, verification, and role live in the database — never in editable metadata."
+        description="Your profile, role, and verification status live in the database — never in editable metadata."
         actions={
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => void handleSignOut()}
-            disabled={signingOut}
-          >
-            <LogOut aria-hidden="true" />
-            {signingOut ? 'Signing out…' : 'Sign out'}
-          </Button>
+          <>
+            <Button asChild variant="gradient">
+              <Link to={role === 'admin' ? '/admin' : `/${role}`}>
+                <LayoutDashboard aria-hidden="true" />
+                Open workspace
+              </Link>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void handleSignOut()}
+              disabled={signingOut}
+            >
+              <LogOut aria-hidden="true" />
+              {signingOut ? 'Signing out…' : 'Sign out'}
+            </Button>
+          </>
         }
       />
 
@@ -96,9 +152,9 @@ export function AccountPage() {
                   <p className="mt-1 truncate text-sm text-muted-foreground">{user?.email}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Badge variant={roleBadgeVariant[role]}>{roleLabels[role]}</Badge>
-                    <Badge variant="success">
+                    <Badge variant={isEmailVerified ? 'success' : 'warning'}>
                       <MailCheck aria-hidden="true" />
-                      Email verified
+                      {isEmailVerified ? 'Email verified' : 'Email not verified'}
                     </Badge>
                   </div>
                 </div>
@@ -109,9 +165,9 @@ export function AccountPage() {
                   <dt className="text-[10px] font-bold tracking-[0.18em] text-muted-foreground uppercase">
                     Account status
                   </dt>
-                  <dd className="mt-1.5 flex items-center gap-2 text-sm font-semibold text-brand-ink">
+                  <dd className="mt-1.5 flex items-center gap-2 text-sm font-semibold text-brand-ink capitalize">
                     <ShieldCheck className="size-4 text-green-600" aria-hidden="true" />
-                    Active
+                    {profile.account_status}
                   </dd>
                 </div>
                 <div>
@@ -134,10 +190,32 @@ export function AccountPage() {
                 </div>
                 <div>
                   <dt className="text-[10px] font-bold tracking-[0.18em] text-muted-foreground uppercase">
-                    Email
+                    Email confirmation
                   </dt>
-                  <dd className="mt-1.5 truncate text-sm font-semibold text-brand-ink">
+                  <dd className="mt-1.5 flex flex-wrap items-center gap-2 text-sm font-semibold text-brand-ink">
                     {isEmailVerified ? 'Confirmed' : 'Not confirmed'}
+                    {!isEmailVerified ? (
+                      <>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-7 px-2 text-[10px]"
+                          onClick={() => void resendVerification()}
+                        >
+                          Resend email
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2 text-[10px]"
+                          onClick={() => void refreshProfile()}
+                        >
+                          Refresh status
+                        </Button>
+                      </>
+                    ) : null}
                   </dd>
                 </div>
               </dl>
@@ -145,49 +223,33 @@ export function AccountPage() {
 
             <div className="rounded-[2rem] border border-border/80 bg-white p-6 shadow-soft sm:p-8">
               <h2 className="font-display text-xl font-extrabold tracking-tight text-brand-ink">
-                What unlocks next
+                Your workspace
               </h2>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                This account home is intentionally small. The product grows in phases, and no
-                dashboard is shown before its data exists.
+                Jump straight to the tools available to your {roleLabels[role].toLowerCase()} account.
               </p>
 
-              <ul className="mt-6 space-y-4">
-                {[
-                  role === 'tutor'
-                    ? 'Tutor onboarding: profile, qualifications, subjects, rates, and availability.'
-                    : 'Tutor discovery and verified profiles.',
-                  'Booking requests, availability, and session history.',
-                  'Messages, materials, and progress records.',
-                  role === 'admin'
-                    ? 'Administration and verification queues.'
-                    : 'Reviews only after completed sessions.',
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-sm text-brand-ink/75">
-                    <span
-                      className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-violet"
-                      aria-hidden="true"
-                    />
-                    {item}
+              <ul className="mt-6 space-y-2">
+                {workspaceLinks[role].map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      to={link.href}
+                      className="flex items-center justify-between rounded-xl border border-border/70 px-3 py-2.5 text-sm font-semibold text-brand-ink transition-colors hover:border-brand-lavender hover:text-brand-violet"
+                    >
+                      {link.label}
+                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                    </Link>
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Button asChild variant="outline" size="sm">
-                  <Link to="/how-it-works">How TutorConnect works</Link>
-                </Button>
+              <div className="mt-6 border-t border-border/70 pt-4">
                 <Button asChild variant="ghost" size="sm">
-                  <Link to="/find-tutors">Tutor directory preview</Link>
+                  <Link to="/how-it-works">How TutorConnect works</Link>
                 </Button>
               </div>
             </div>
           </div>
-
-          <PhaseNotice phase="Phase 2" title="Accounts are in place. The rest follows deliberately." className="mt-6">
-            Dashboards, bookings, messaging, materials, and administration are built in later
-            phases. Until then, this page shows only real account data and the next honest step.
-          </PhaseNotice>
         </Container>
       </section>
     </>
