@@ -75,6 +75,24 @@ const overflowRoutes = {
   admin: ['/admin', '/admin/users'],
 } as const
 
+const workspaceHeader = {
+  student: {
+    dashboard: '/student',
+    heading: /welcome back/i,
+    links: ['Overview', 'Find Tutors', 'My Bookings', 'Messages'],
+  },
+  tutor: {
+    dashboard: '/tutor',
+    heading: /welcome back/i,
+    links: ['Overview', 'Profile & Services', 'Bookings', 'Messages'],
+  },
+  admin: {
+    dashboard: '/admin',
+    heading: /platform health/i,
+    links: ['Overview', 'Verification', 'Users', 'Settings'],
+  },
+} as const
+
 async function signIn(page: Page, account: Account) {
   await page.goto('/login')
   await page.getByLabel(/email address/i).fill(account.email)
@@ -94,10 +112,9 @@ async function openWorkspace(browser: Browser, account: Account) {
   return { context, page, pageErrors }
 }
 
-test('authenticated student, tutor, and admin workspaces render live data', async (
-  { browser },
-  testInfo,
-) => {
+test('authenticated student, tutor, and admin workspaces render live data', async ({
+  browser,
+}, testInfo) => {
   test.skip(
     testInfo.project.name !== 'chromium',
     'Authenticated browser smoke runs once, not per device profile',
@@ -115,10 +132,9 @@ test('authenticated student, tutor, and admin workspaces render live data', asyn
 
         const heading = page.getByRole('heading', { level: 1 }).first()
         await expect(heading, `${role} ${route.path} heading`).toBeVisible({ timeout: 45_000 })
-        await expect(heading, `${role} ${route.path} heading text`).toContainText(
-          route.heading,
-          { timeout: 45_000 },
-        )
+        await expect(heading, `${role} ${route.path} heading text`).toContainText(route.heading, {
+          timeout: 45_000,
+        })
 
         if ('dataMarker' in route && route.dataMarker) {
           await expect(
@@ -182,5 +198,131 @@ test('authenticated student, tutor, and admin workspaces render live data', asyn
     }
 
     expect(pageErrors, `${role} browser console`).toEqual([])
+  }
+})
+
+test('signed-in header and footer replace marketing account links with the role workspace', async ({
+  browser,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'chromium',
+    'Authenticated browser smoke runs once, not per device profile',
+  )
+  test.skip(!hasLiveAccounts, 'Run npm run test:users:create and npm run admin:create first')
+
+  test.setTimeout(180_000)
+
+  for (const role of ['student', 'tutor', 'admin'] as const) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+    const page = await context.newPage()
+    const pageErrors: string[] = []
+    page.on('pageerror', (error) => pageErrors.push(error.message))
+    const expected = workspaceHeader[role]
+
+    try {
+      await signIn(page, accounts[role])
+
+      const desktopNav = page.getByRole('navigation', { name: 'Workspace navigation' })
+      await expect(desktopNav, `${role} desktop workspace navigation`).toBeVisible()
+      await expect(
+        page.getByRole('navigation', { name: 'Primary navigation' }),
+        `${role} should not keep the public desktop navigation`,
+      ).toHaveCount(0)
+
+      for (const label of expected.links) {
+        await expect(
+          desktopNav.getByRole('link', { name: label, exact: true }),
+          `${role} desktop ${label} link`,
+        ).toBeVisible()
+      }
+      await expect(
+        desktopNav.getByRole('link', { name: 'How It Works', exact: true }),
+        `${role} desktop marketing link`,
+      ).toHaveCount(0)
+      await expect(
+        page.getByRole('link', { name: 'TutorConnect dashboard' }),
+        `${role} header logo target`,
+      ).toHaveAttribute('href', expected.dashboard)
+
+      // Signed-in visitors on marketing pages also get workspace footer links
+      // instead of guest-only Log in / Sign up links.
+      await expect(page.getByRole('contentinfo')).toContainText('Workspace')
+      await expect(
+        page.getByRole('contentinfo').getByRole('link', { name: 'Sign Up', exact: true }),
+      ).toHaveCount(0)
+
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.getByRole('button', { name: 'Open navigation menu' }).click()
+      const mobileNav = page.getByRole('navigation', { name: 'Mobile navigation' })
+      await expect(mobileNav, `${role} mobile workspace navigation`).toBeVisible()
+
+      for (const label of expected.links) {
+        await expect(
+          mobileNav.getByRole('link', { name: label, exact: true }),
+          `${role} mobile ${label} link`,
+        ).toBeVisible()
+      }
+      await expect(
+        mobileNav.getByRole('link', { name: 'How It Works', exact: true }),
+        `${role} mobile marketing link`,
+      ).toHaveCount(0)
+
+      await mobileNav.getByRole('link', { name: expected.links[0], exact: true }).click()
+      await expect(page).toHaveURL(new RegExp(`${expected.dashboard}$`))
+      await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(
+        expected.heading,
+        {
+          timeout: 45_000,
+        },
+      )
+    } finally {
+      await context.close()
+    }
+
+    expect(pageErrors, `${role} browser console`).toEqual([])
+  }
+})
+
+test('administrator can open the add-account dialog and generate a temporary password', async ({
+  browser,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'chromium',
+    'Authenticated browser smoke runs once, not per device profile',
+  )
+  test.skip(!hasLiveAccounts, 'Run npm run test:users:create and npm run admin:create first')
+
+  const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } })
+  const page = await context.newPage()
+
+  try {
+    await signIn(page, accounts.admin)
+    await page.goto('/admin/users')
+
+    await expect(page.getByRole('heading', { level: 1, name: /user accounts/i })).toBeVisible({
+      timeout: 45_000,
+    })
+
+    await page.getByRole('button', { name: 'Add account' }).click()
+
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await expect(
+      dialog.getByRole('heading', { name: 'Add a student or tutor account' }),
+    ).toBeVisible()
+
+    const roleSelect = dialog.getByLabel('Role')
+    await expect(roleSelect.locator('option')).toHaveText(['Student', 'Tutor'])
+
+    await dialog.getByRole('button', { name: 'Generate' }).click()
+    const generated = await dialog.getByLabel('Temporary password').inputValue()
+    expect(generated).toMatch(/^[A-Za-z0-9]{8,}$/)
+    expect(generated).toMatch(/[A-Za-z]/)
+    expect(generated).toMatch(/[0-9]/)
+
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await expect(dialog).toHaveCount(0)
+  } finally {
+    await context.close()
   }
 })

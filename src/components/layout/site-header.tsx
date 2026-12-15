@@ -15,17 +15,17 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { siteConfig } from '@/config/site'
+import { siteConfig, workspaceHomePath, workspaceNav, type NavItem } from '@/config/site'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/providers/auth-provider'
 import { useUiStore } from '@/stores/ui-store'
 
-function DesktopNavLink({ item }: { item: (typeof siteConfig.nav)[number] }) {
+function DesktopNavLink({ item }: { item: NavItem }) {
   return (
     <NavLink
       to={item.href}
-      end={item.href === '/'}
+      end={item.href === '/' || item.end}
       className={({ isActive }) =>
         cn(
           'relative rounded-full px-3.5 py-2 text-[0.82rem] font-semibold transition-colors',
@@ -56,9 +56,17 @@ export function SiteHeader() {
   const setMobileNavOpen = useUiStore((state) => state.setMobileNavOpen)
   const { status, isEmailVerified, signOut, role } = useAuth()
   const signedIn = status === 'authenticated'
-  const dashboardHref =
-    role === 'student' ? '/student' : role === 'tutor' ? '/tutor' : role === 'admin' ? '/admin' : '/account'
+  const authLoading = status === 'loading'
+  const dashboardHref = workspaceHomePath(role)
   const accountHref = isEmailVerified ? dashboardHref : '/verify-email'
+  const navItems: readonly NavItem[] = signedIn
+    ? role
+      ? workspaceNav[role]
+      : []
+    : authLoading
+      ? []
+      : siteConfig.nav
+  const desktopNavLabel = signedIn ? 'Workspace navigation' : 'Primary navigation'
 
   useEffect(() => {
     setMobileNavOpen(false)
@@ -78,21 +86,21 @@ export function SiteHeader() {
       <Container>
         <div className="flex h-16 items-center justify-between gap-3 rounded-full border border-white/80 bg-white/80 px-3 shadow-soft backdrop-blur-xl backdrop-saturate-150 sm:px-4 lg:px-5">
           <Link
-            to="/"
-            aria-label="TutorConnect home"
+            to={signedIn ? accountHref : '/'}
+            aria-label={signedIn ? 'TutorConnect dashboard' : 'TutorConnect home'}
             className="rounded-full focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45"
           >
             <Logo />
           </Link>
 
-          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary navigation">
-            {siteConfig.nav.map((item) => (
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label={desktopNavLabel}>
+            {navItems.map((item) => (
               <DesktopNavLink key={item.href} item={item} />
             ))}
           </nav>
 
           <div className="hidden items-center gap-2 lg:flex">
-            {signedIn ? (
+            {authLoading ? null : signedIn ? (
               <>
                 <Button asChild variant="ghost" size="sm">
                   <Link to={accountHref}>Dashboard</Link>
@@ -138,15 +146,17 @@ export function SiteHeader() {
                 <SheetTitle>
                   <Logo />
                 </SheetTitle>
-                <SheetDescription>Explore TutorConnect</SheetDescription>
+                <SheetDescription>
+                  {signedIn ? 'Your TutorConnect workspace' : 'Explore TutorConnect'}
+                </SheetDescription>
               </SheetHeader>
 
               <nav className="flex flex-col px-4" aria-label="Mobile navigation">
-                {siteConfig.nav.map((item) => (
+                {navItems.map((item) => (
                   <NavLink
                     key={item.href}
                     to={item.href}
-                    end={item.href === '/'}
+                    end={item.href === '/' || item.end}
                     onClick={() => setMobileNavOpen(false)}
                     className={({ isActive }) =>
                       cn(
@@ -162,7 +172,7 @@ export function SiteHeader() {
               </nav>
 
               <SheetFooter>
-                {signedIn ? (
+                {authLoading ? null : signedIn ? (
                   <>
                     <Button asChild variant="gradient" size="lg" className="w-full">
                       <Link to={accountHref} onClick={() => setMobileNavOpen(false)}>

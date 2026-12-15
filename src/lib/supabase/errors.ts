@@ -37,6 +37,12 @@ export function getAuthErrorMessage(error: AuthErrorLike, fallback = 'Something 
   if (message.includes('invalid login credentials')) {
     return friendlyMessages.invalid_credentials
   }
+  if (message.includes('error sending confirmation email')) {
+    return 'The server could not send the verification email because email delivery is not configured yet. Ask an administrator to create your account, or try again once SMTP is connected.'
+  }
+  if (message.includes('error sending recovery email')) {
+    return 'The server could not send the password reset email because email delivery is not configured yet. Ask an administrator for help.'
+  }
   if (message.includes('database error saving new user')) {
     return 'The account database is not ready yet. An administrator needs to apply the Supabase migration before registration can work.'
   }

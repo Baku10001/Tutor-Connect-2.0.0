@@ -111,9 +111,9 @@ export function RegisterPage() {
         <p className="text-xs leading-relaxed text-blue-950/75">
           {isSupabaseConfigured ? (
             <>
-              <strong className="font-semibold">Secure registration is live.</strong> Student and
-              tutor accounts are created through Supabase Auth. Tutor profiles still require manual
-              verification before they can appear in public search.
+              <strong className="font-semibold">Registration is connected to Supabase Auth.</strong>{' '}
+              Student and tutor accounts are created through Supabase Auth. Tutor profiles still
+              require manual verification before they can appear in public search.
             </>
           ) : (
             <>

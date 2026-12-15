@@ -450,9 +450,34 @@ describe('live Supabase marketplace journey', () => {
     expect(hiddenTutors.error).toBeNull()
     expect(hiddenTutors.data ?? []).toHaveLength(0)
 
-    const profiles = await anon.from('profiles').select('id').limit(5)
+    // Public profiles are readable only for verified, published, active
+    // tutors. Private student, pending tutor, and admin profiles must stay hidden.
+    const publishedRows = unwrap(
+      await service
+        .from('tutor_profiles')
+        .select('user_id')
+        .eq('verification_status', 'verified')
+        .eq('is_published', true),
+      'published tutor lookup',
+    )
+    const publishedIds = publishedRows.map((row) => row.user_id)
+    const activePublishedIds = new Set<string>()
+    if (publishedIds.length > 0) {
+      const activeRows = unwrap(
+        await service.from('profiles').select('id').in('id', publishedIds).eq('account_status', 'active'),
+        'active published profile lookup',
+      )
+      for (const row of activeRows) activePublishedIds.add(row.id)
+    }
+
+    const profiles = await anon.from('profiles').select('id, full_name').limit(100)
     expect(profiles.error).toBeNull()
-    expect(profiles.data ?? []).toHaveLength(0)
+    const visibleProfileIds = (profiles.data ?? []).map((row) => row.id)
+    expect(visibleProfileIds).not.toContain(student.id)
+    expect(visibleProfileIds).not.toContain(tutor.id)
+    for (const id of visibleProfileIds) {
+      expect(activePublishedIds.has(id), `unexpected public profile ${id}`).toBe(true)
+    }
 
     const deniedBookings = await anon.from('bookings').select('id').limit(1)
     expect(deniedBookings.error?.code).toBe('42501')

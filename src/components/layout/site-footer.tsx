@@ -2,8 +2,9 @@ import { Link } from 'react-router-dom'
 
 import { Logo } from '@/components/brand/logo'
 import { Container } from '@/components/common/container'
-import { footerNav } from '@/config/site'
+import { footerNav, workspaceHomePath, type NavItem } from '@/config/site'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
+import { useAuth } from '@/providers/auth-provider'
 
 const socialChannels = [
   { label: 'Instagram', short: 'IG' },
@@ -14,6 +15,20 @@ const socialChannels = [
 const currentYear = new Date().getFullYear()
 
 export function SiteFooter() {
+  const { status, role } = useAuth()
+  const signedIn = status === 'authenticated'
+  const workspaceLinks: NavItem[] = [
+    { label: 'Dashboard', href: workspaceHomePath(role) },
+    { label: 'Messages', href: '/messages' },
+    { label: 'Notifications', href: '/notifications' },
+    { label: 'Settings', href: '/settings' },
+  ]
+  const navGroups = signedIn
+    ? footerNav.map((group) =>
+        group.title === 'Account' ? { title: 'Workspace', links: workspaceLinks } : group,
+      )
+    : footerNav
+
   return (
     <footer className="relative isolate mt-24 overflow-hidden bg-brand-navy text-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -56,7 +71,7 @@ export function SiteFooter() {
             </div>
           </div>
 
-          {footerNav.map((group) => (
+          {navGroups.map((group) => (
             <div key={group.title}>
               <h2 className="text-[11px] font-bold tracking-[0.18em] text-white/60 uppercase">
                 {group.title}

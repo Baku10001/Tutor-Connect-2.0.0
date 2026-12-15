@@ -296,7 +296,7 @@
 | Learning | Materials, assignments, submissions, grading, progress, and moderated reviews with private storage |
 | Classroom | External `https://` meeting links by default; Jitsi as a labelled free fallback; embedded video conditional |
 | Admin | Server-side roles, audited RPCs, certificate verification, moderation, reports, settings, statistics, audit log |
-| Hosting | Deferred by the product owner; no production project or host is configured |
+| Hosting | Development build live on Cloudflare Workers static assets (`tutor-connect-2-0-0.dip-nep123.workers.dev`); production Supabase, custom domain, and production sign-off pending |
 
 ---
 

@@ -145,6 +145,75 @@ export async function setUserRole(userId: string, role: 'student' | 'tutor') {
   throwIfError(error, 'Could not update the account role.')
 }
 
+export type CreateAdminUserInput = {
+  fullName: string
+  email: string
+  password: string
+  role: 'student' | 'tutor'
+  phone?: string
+  city?: string
+}
+
+export type CreatedAdminUser = {
+  id: string
+  email: string
+  full_name: string
+  role: 'student' | 'tutor'
+}
+
+async function readFunctionErrorMessage(error: unknown) {
+  if (!error || typeof error !== 'object') return null
+  const context = 'context' in error ? (error as { context?: unknown }).context : null
+  if (!context || typeof context !== 'object' || !('json' in context)) return null
+  const response = context as { json?: unknown }
+  if (typeof response.json !== 'function') return null
+  try {
+    const payload = (await (response.json as () => Promise<unknown>)()) as { error?: unknown }
+    return typeof payload?.error === 'string' && payload.error.trim() ? payload.error.trim() : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Creates an email-confirmed student or tutor account through the
+ * `admin-create-account` Edge Function. The server verifies that the caller is
+ * an active administrator; the browser never receives a service-role key.
+ */
+export async function createAdminUser(input: CreateAdminUserInput): Promise<CreatedAdminUser> {
+  const supabase = getSupabaseClient()
+  const { data, error } = await supabase.functions.invoke<{ user?: CreatedAdminUser }>(
+    'admin-create-account',
+    {
+      body: {
+        fullName: input.fullName.trim(),
+        email: input.email.trim().toLowerCase(),
+        password: input.password,
+        role: input.role,
+        phone: input.phone?.trim() || undefined,
+        city: input.city?.trim() || undefined,
+      },
+    },
+  )
+
+  if (error) {
+    const functionMessage = await readFunctionErrorMessage(error)
+    if (functionMessage) throw new Error(functionMessage)
+    if (error.name === 'FunctionsFetchError') {
+      throw new Error(
+        'Could not reach the account creation service. Check your connection and try again.',
+      )
+    }
+    throw new Error('Could not create the account. Check the details and try again.')
+  }
+
+  const user = data?.user
+  if (!user?.id) {
+    throw new Error('The account was created but no details were returned. Refresh the user list.')
+  }
+  return user
+}
+
 export async function fetchAdminSubjects(options: { search?: string; page?: number; pageSize?: number }) {
   const supabase = getSupabaseClient()
   const { data, error } = await supabase.rpc('admin_list_subjects', {

@@ -1,6 +1,6 @@
 # Supabase Setup — Authentication through Administration
 
-**Status (2026-12-15):** The development project `tutorconnect-dev` is linked and all twelve migrations are applied. The public schema linter passes. Anonymous catalogue/search reads and private-table denials are verified, the first administrator exists, and the authenticated live QA suite passes 10/10 flows with real student, tutor, and admin accounts. Storage, realtime delivery, bookings, classroom lifecycle, reviews, learning, moderation, and suspension were exercised against the live backend. Custom SMTP/email delivery, backups, monitoring, and hosting are still pending. Nothing in this document should be read as production verification.
+**Status (2026-12-15):** The development project `tutorconnect-dev` is linked and all twelve migrations are applied. The public schema linter passes. Anonymous catalogue/search reads and private-table denials are verified, the first administrator exists, and the authenticated live QA suite passes 10/10 flows with real student, tutor, and admin accounts. Storage, realtime delivery, bookings, classroom lifecycle, reviews, learning, moderation, and suspension were exercised against the live backend. The `admin-create-account` Edge Function is deployed, the development build is live on Cloudflare Workers static assets, and six confirmed development demo accounts (three students, three published demo tutors) were seeded for local use. **Custom SMTP/email delivery is still not configured:** public signup and password-reset email delivery fail with `Error sending confirmation email` / `Error sending recovery email` until SMTP is configured, while administrator-created and seeded accounts work because they are pre-confirmed. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
 
 The public marketing site runs without Supabase. Without browser-safe env values, data-backed pages show explicit "backend not configured" states and auth forms stay disabled.
 
@@ -20,7 +20,9 @@ The public marketing site runs without Supabase. Without browser-safe env values
 | Custom SMTP | Not configured or verified |
 | First administrator | Created locally with `npm run admin:create` |
 | Live QA accounts | Two confirmed student/tutor accounts, local-only `.env.test` |
-| Hosting | Deferred; no host configured |
+| Demo accounts | Three confirmed students and three published verified demo tutors, local-only `.env.demo` |
+| Edge Functions | `admin-create-account` deployed with `--use-api` (no Docker required) |
+| Hosting | Cloudflare Workers static assets (`tutor-connect-2-0-0`), dev build only |
 
 Do not paste the secret key into chat, tickets, logs, or docs. It belongs only in the local, git-ignored `.env.admin` file used by the first-admin script.
 
@@ -110,7 +112,9 @@ In **Authentication → Policies / Settings**, require at least 8 characters wit
 
 ### Email delivery
 
-The project currently uses Supabase's built-in email sender, which is heavily rate-limited and not suitable for production volume. Before relying on verification or recovery, configure a free SMTP provider (for example Resend or Brevo), send test messages, and confirm the templates.
+The project currently uses Supabase's built-in email sender, which is heavily rate-limited and not suitable for production volume. On `tutorconnect-dev`, a public `signUp` probe with confirmation enabled returned `Error sending confirmation email` (HTTP 500) and created no auth user (`HAS_USER: false`). Until custom SMTP is configured, public self-registration and password-recovery emails fail; the UI maps those failures to an honest message pointing users to an administrator. **Do not disable email confirmation or blindly push local auth config** to work around this; `supabase/config.jsonc` contains local defaults (`enable_confirmations: false`) and pushing it could overwrite remote Site URL/redirect/SMTP settings. Use the admin account-creation flow or `npm run demo:seed` for development accounts in the meantime.
+
+Before relying on verification or recovery, configure a free SMTP provider (for example Resend or Brevo), send test messages, and confirm the templates. Brevo with a personal sender address is suitable only for testing until an owned domain is verified.
 
 Reference templates are committed at [`supabase/templates/confirmation.html`](../supabase/templates/confirmation.html) and [`supabase/templates/recovery.html`](../supabase/templates/recovery.html). Suggested subjects:
 
@@ -144,6 +148,41 @@ The script:
 
 Use a unique password of at least 12 characters. If the email already exists, the script promotes that account without changing its password. `.env.admin` is git-ignored. The missing `service_role` table privileges that blocked the first run are fixed by `20261214001000_service_role_grants.sql`.
 
+### Admin-created accounts (no email delivery required)
+
+Signed-in administrators can open **Admin → Users → Add account** to create a confirmed `student` or `tutor` account. The browser calls the `admin-create-account` Edge Function through `supabase.functions.invoke`; the function is committed at [`supabase/functions/admin-create-account/index.ts`](../supabase/functions/admin-create-account/index.ts) and deployed with:
+
+```bash
+npx supabase functions deploy admin-create-account --use-api --yes
+```
+
+The function:
+
+- Requires a Bearer session token and resolves the caller with `auth.getUser`.
+- Verifies the caller has `user_roles.role = 'admin'` and `profiles.account_status = 'active'`; other authenticated users receive `403`, and invalid sessions receive `401`.
+- Accepts only `student` or `tutor` roles; admin cannot be created here.
+- Validates the full name, email, password policy, optional phone, and optional city.
+- Uses runtime-provided `SUPABASE_SERVICE_ROLE_KEY` (falling back to `SUPABASE_SECRET_KEY`) to call `auth.admin.createUser({ email_confirm: true, ... })`, so the account can sign in without an email being sent.
+- Repairs missing profile/role/role-specific rows defensively if the signup trigger ever fails, then inserts an `admin_actions` row with `action = 'user.created'`.
+- Returns `409` for an existing email and `400` for invalid input.
+
+The UI uses React Hook Form + Zod, offers a Generate temporary-password button, and shows the email, role, and temporary password once after creation with a reminder to change it in Settings. The list, dashboard statistics, and audit queries are invalidated after success. No service-role key is exposed to the browser.
+
+Live verification on `tutorconnect-dev`: admin-created student and tutor accounts could sign in with confirmed email, received the expected role/profile rows and `user.created` audit row, duplicate creation returned `409`, a non-admin student call returned `403`, and the temporary probe accounts and audit rows were deleted afterward. The full browser flow (admin login → Add account → generate password → create tutor → confirmation panel → refreshed user list → new tutor sign-in) also passed.
+
+### Development-only demo accounts
+
+`npm run demo:seed` (`scripts/create-demo-users.mjs`) creates or refreshes six confirmed development accounts and writes their generated passwords and IDs to git-ignored `.env.demo`:
+
+- `demo.student1@tutorconnect.test` — Demo Student Anisha, Kathmandu, undergraduate
+- `demo.student2@tutorconnect.test` — Demo Student Bikash, Lalitpur, high-school
+- `demo.student3@tutorconnect.test` — Demo Student Reema, Pokhara, secondary
+- `demo.tutor1@tutorconnect.test` — Demo Tutor Aarav, Kathmandu, Mathematics/Physics
+- `demo.tutor2@tutorconnect.test` — Demo Tutor Maya, Lalitpur, English/Nepali
+- `demo.tutor3@tutorconnect.test` — Demo Tutor Suman, Pokhara, Computer Science/Mathematics/Programming
+
+The script requires `.env.admin` (URL + secret key), refuses to overwrite an administrator role, marks every profile as development-only demo data, sets student onboarding/profile fields, and builds tutor qualifications, subjects, levels, teaching modes, service areas, and weekly availability until tutor completion reaches 100%. Demo tutors are marked verified/published with zero review/session/rating statistics; no reviews or metrics are invented. The script is idempotent and rotates demo passwords on each run; it prints names/emails/IDs but never passwords. Sign-in with all six accounts and public directory visibility of the three demo tutors were verified live, and the live QA suite was updated to assert anonymous profile reads expose only verified, published, active tutors. Demo credentials are not present in `src/`.
+
 ### Development-only QA accounts
 
 `npm run test:users:create` creates or refreshes two confirmed accounts (student and tutor), assigns their roles, and writes `.env.test`. That file is git-ignored and is read only by the live QA suite and the authenticated browser smoke. The accounts use reserved `.test` addresses; no email is sent.
@@ -172,11 +211,17 @@ Run from the workspace on 2026-12-14 and 2026-12-15.
 | Generated database types | Created at `src/types/database.types.ts` |
 | Anonymous `subjects` / `education_levels` reads | `200` with seeded rows |
 | Anonymous `search_tutors` RPC | `200`; empty while no tutor is published |
-| Anonymous `profiles` read | `200 []`; column-filtered grant and verified-tutor policy |
+| Anonymous `profiles` read | `200`; after demo seeding returns only verified, published, active tutor profiles (3 demo tutors); student, QA tutor, and admin profiles stay hidden |
+| Anonymous `tutor_profiles` read | `200`; returns only the 3 verified published demo tutors |
 | Anonymous `bookings` read | `401`, SQLSTATE `42501`, permission denied |
 | Anonymous `messages` read | `401`, SQLSTATE `42501`, permission denied |
 | First administrator bootstrap | Created, signed in, role `admin`, `admin_dashboard_stats` returned all keys |
-| Public Playwright suite | 60 passed, 4 intentional skips (3 mobile-only checks and the duplicate authenticated smoke on mobile) |
+| `admin-create-account` Edge Function deployed | Created student and tutor via admin, confirmed email, role/profile/audit rows present; duplicate `409`; non-admin `403`; probe users cleaned up |
+| Demo seed (`npm run demo:seed`) | Six confirmed accounts sign in, repeated run is idempotent, three demo tutors at 100% completion, verified and published in `search_tutors`, zero rating/review/session stats |
+| Signed-in navigation browser check | Student/tutor/admin desktop and mobile header show workspace links, not marketing links; footer replaces guest account links with Workspace links |
+| Admin add-account browser check | Dialog opens from `/admin/users`, role select offers only Student/Tutor, Generate produces a policy-compliant temporary password |
+| Workers dev deployment | `https://tutor-connect-2-0-0.dip-nep123.workers.dev` serves the SPA shell, routes, security headers, and bundled browser-safe env values; auto-deploy on `main` |
+| Public Playwright suite | 62 passed, 6 intentional skips (mobile-only checks on chromium and desktop-only authenticated checks duplicated on mobile) |
 
 ### Authenticated live service QA
 
@@ -219,14 +264,17 @@ Command: `npm run e2e` (or `npx playwright test e2e/authenticated.spec.ts --proj
 | Re-sharing a material could conflict with the unique share row | Share upsert is idempotent (`ignoreDuplicates`) |
 | Long submission filenames overflowed at 320 px on student and tutor assignment pages | Strip the storage UUID from the display name and truncate the button text |
 | Long account email overflowed the settings header at 320 px | Constrain the flex child and truncate the email badge |
+| Signed-in users still saw the public marketing nav and guest footer account links | Role-aware `workspaceNav` in the header and Workspace links in the footer; signed-out `Primary navigation` / `Mobile navigation` labels preserved |
+| No working account-creation path while SMTP is unconfigured | Deployed audited `admin-create-account` Edge Function and Add-account dialog; mapped `Error sending confirmation/recovery email` to honest SMTP guidance |
+| Live QA assumed anonymous `profiles` was always empty | Seed published demo tutors exposed a stale test assumption; test now asserts anonymous reads contain only verified, published, active tutors and hidden accounts remain hidden |
 
 Still unverified:
 
-- Confirmation, recovery, and resend emails: delivery, templates, rate limits, Site URL, and redirect allowlist.
+- Confirmation, recovery, and resend emails: SMTP is unconfigured on `tutorconnect-dev`; public signup returns `Error sending confirmation email`, and delivery, templates, rate limits, Site URL, and redirect allowlist in real inboxes remain unverified. Admin-created/seeded confirmed accounts work without email.
 - Realtime reconnect/recovery under network loss and multiple simultaneous tabs.
 - Load, concurrency, and rate-limit behavior beyond the tested single-user flows.
 - Jitsi availability and embedded audio/video (external `https://` links are the production-safe default).
-- Backups, monitoring, alerting, incident response, and hosting.
+- Backups, monitoring, alerting, incident response, production Supabase, custom domain, and production hardening.
 
 ## 7. Authenticated verification checklist
 
@@ -241,9 +289,9 @@ Status after the 2026-12-15 live runs:
 7. **Verified:** material sharing, student submission file, tutor grading, progress records, and student-visible results.
 8. **Verified:** classroom link validation, participant context, start/end lifecycle, and non-participant denial. External links are the default; Jitsi remains a labelled fallback.
 9. **Verified:** report creation/resolution, review moderation, user/booking/subject screens, settings, and admin statistics.
-10. **Verified:** `npm run check`, `npm run e2e` (60 passed, 4 intentional skips), `npm run qa:live` (10/10), migration parity, and schema lint.
+10. **Verified:** `npm run check`, `npm run e2e` (62 passed, 6 intentional skips), `npm run qa:live` (10/10), migration parity, schema lint, `admin-create-account` Edge Function, signed-in role navigation, admin Add-account browser flow, and demo seed login/directory visibility.
 
-**Still manual:** signup and confirmation-email delivery, recovery link in a real inbox, Site URL/redirect allowlist, custom SMTP, backup restore, monitoring, production hosting, and Jitsi/embedded-video availability.
+**Still manual:** signup and confirmation-email delivery (blocked on SMTP), recovery link in a real inbox, Site URL/redirect allowlist verification in inbox, custom SMTP, backup/restore drill, monitoring, production Supabase/domain, and Jitsi/embedded-video availability.
 
 ## 8. RLS and privilege matrix
 
@@ -301,7 +349,10 @@ Use the dashboard SQL editor with `set role authenticated` and `request.jwt.clai
 | Forms stay disabled even though `.env.local` has values | URL is not https/localhost, or a secret/`service_role` key was pasted as the publishable key (deliberately rejected) | Use the project https URL and publishable key; restart |
 | `Invalid API key` | Wrong key, legacy key on a new client, or stray spaces | Re-copy the publishable key; restart |
 | `Database error saving new user` | Migrations not applied, trigger missing, or seed/catalog error | Apply all migrations in order on a clean project |
-| Verification email never arrives | SMTP not configured, rate limit, Site URL/redirect mismatch, or spam filtering | Configure SMTP and URLs, check auth logs, wait, check spam |
+| Verification email never arrives / signup returns `Error sending confirmation email` | SMTP not configured, rate limit, Site URL/redirect mismatch, or spam filtering | Configure SMTP and URLs, check auth logs, wait, check spam. Until then, use **Admin → Users → Add account** or `npm run demo:seed` |
+| Admin create dialog says could not reach account service | `admin-create-account` Edge Function not deployed or network failure | Deploy with `npx supabase functions deploy admin-create-account --use-api --yes`, then retry |
+| Admin create dialog says an account already exists | Email already used by an auth user | Search the user list or reset/reuse the existing account; do not create duplicates |
+| Admin create dialog returns administrator access required | Caller is not an active admin or session expired | Sign in as an active administrator in `user_roles` and retry |
 | Recovery link says invalid/expired | Link reused, expired, or opened in a different browser with PKCE | Request a new link in the same browser |
 | Account page says profile unavailable | Signup trigger did not create rows, or RLS/grant mismatch | Inspect `profiles` / `user_roles` for that auth user |
 | Admin script reports missing env | `.env.admin` absent or incomplete | Copy `.env.admin.example` and fill every required value |
@@ -318,7 +369,11 @@ Mark these only after a live project passes them:
 - [x] Public schema lint is clean.
 - [x] Database types generated from the linked project.
 - [x] Anonymous catalogue/search reads and private-table denials verified.
-- [x] Public and authenticated Playwright suites pass against the configured build (60 passed, 4 documented skips).
+- [x] Admin account creation works without email: `admin-create-account` Edge Function verifies active admin, creates confirmed student/tutor, writes audit row; non-admin and duplicate requests denied.
+- [x] Public and authenticated Playwright suites pass against the configured build (62 passed, 6 documented skips).
+- [x] Signed-in header/footer show role-aware workspace navigation instead of public marketing/guest links.
+- [x] Demo seed creates six confirmed accounts and publishes three verified demo tutors with zero invented metrics; `.env.demo` is git-ignored.
+- [x] Cloudflare Workers development deployment serves the live SPA build from `wrangler.jsonc` (auto-deploy on `main`).
 - [x] Authenticated live suite passes 10/10 flows with real student, tutor, and admin accounts.
 - [ ] Email confirmation and custom SMTP configured; test messages delivered.
 - [ ] Site URL and redirect allowlist include localhost and, later, the production host.
@@ -338,4 +393,4 @@ Mark these only after a live project passes them:
 - [ ] Backups, monitoring, and incident contacts are configured before launch.
 - [ ] Responsive auth and workspace pages visually reviewed at 320, 390, 768, 1024, and 1440 px. *(Automated overflow checks pass at every width; manual review is incomplete.)*
 
-Until this checklist is complete, keep the honest "not live-verified" language in project docs. Hosting and production remain deferred by the product owner.
+Until this checklist is complete, keep the honest "not live-verified" language in project docs. Development hosting exists on Cloudflare Workers; production Supabase, production admin/data, custom domain, and production hardening remain deferred by the product owner.

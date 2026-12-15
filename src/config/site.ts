@@ -1,6 +1,9 @@
+import type { AppRole } from '@/types/auth'
+
 export type NavItem = {
   label: string
   href: string
+  end?: boolean
 }
 
 export const siteConfig = {
@@ -17,6 +20,34 @@ export const siteConfig = {
     { label: 'About', href: '/about' },
   ] satisfies NavItem[],
 } as const
+
+export function workspaceHomePath(role: AppRole | null | undefined) {
+  if (role === 'student') return '/student'
+  if (role === 'tutor') return '/tutor'
+  if (role === 'admin') return '/admin'
+  return '/account'
+}
+
+export const workspaceNav: Record<AppRole, NavItem[]> = {
+  student: [
+    { label: 'Overview', href: '/student', end: true },
+    { label: 'Find Tutors', href: '/find-tutors' },
+    { label: 'My Bookings', href: '/student/bookings' },
+    { label: 'Messages', href: '/messages' },
+  ],
+  tutor: [
+    { label: 'Overview', href: '/tutor', end: true },
+    { label: 'Profile & Services', href: '/tutor/profile' },
+    { label: 'Bookings', href: '/tutor/bookings' },
+    { label: 'Messages', href: '/messages' },
+  ],
+  admin: [
+    { label: 'Overview', href: '/admin', end: true },
+    { label: 'Verification', href: '/admin/verifications' },
+    { label: 'Users', href: '/admin/users' },
+    { label: 'Settings', href: '/admin/settings' },
+  ],
+}
 
 export const footerNav: { title: string; links: NavItem[] }[] = [
   {

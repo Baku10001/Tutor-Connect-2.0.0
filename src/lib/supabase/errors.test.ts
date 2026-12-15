@@ -31,6 +31,12 @@ describe('getAuthErrorMessage', () => {
     expect(getAuthErrorMessage(authError('Database error saving new user'))).toContain(
       'database is not ready',
     )
+    expect(getAuthErrorMessage(authError('Error sending confirmation email'))).toContain(
+      'email delivery is not configured',
+    )
+    expect(getAuthErrorMessage(authError('Error sending recovery email'))).toContain(
+      'password reset email',
+    )
     expect(getAuthErrorMessage(authError('Failed to fetch'))).toContain('Could not reach')
   })
 

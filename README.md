@@ -2,8 +2,8 @@
 
 A verification-first tutoring marketplace for **online and in-person learning**, built with React, TypeScript, Tailwind CSS, and Supabase.
 
-> **Current status (2026-12-15): Phases 1–9 implemented; dev backend linked, migrated, and live-QA verified; hosting deferred.**
-> The public marketplace, tutor onboarding, booking requests, dashboards, messaging, learning management, the external-link/Jitsi classroom, and administration are implemented. The `tutorconnect-dev` Supabase project has all twelve migrations applied, the database linter is clean, and the public catalogue/search work anonymously. A dedicated authenticated live suite passes 10/10 flows across student, tutor, and admin accounts, including RLS denials, storage, realtime, bookings, classroom lifecycle, reviews, learning, moderation, and suspension. The first administrator and local-only QA accounts exist for development. Playwright passes 60 checks with 4 documented skips, including an authenticated three-role browser smoke at all required widths. Custom SMTP/email delivery, backups, monitoring, and hosting remain pending. Hosting is deferred; no deployment or production data is claimed.
+> **Current status (2026-12-15): Phases 1–9 implemented; dev backend linked, migrated, and live-QA verified; dev site deployed on Cloudflare Workers; custom SMTP still pending.**
+> The public marketplace, tutor onboarding, booking requests, dashboards, messaging, learning management, the external-link/Jitsi classroom, and administration are implemented. The `tutorconnect-dev` Supabase project has all twelve migrations applied, the database linter is clean, and the public catalogue/search work anonymously. A dedicated authenticated live suite passes 10/10 flows across student, tutor, and admin accounts, including RLS denials, storage, realtime, bookings, classroom lifecycle, reviews, learning, moderation, and suspension. The development administrator, local-only QA accounts, and six confirmed development demo accounts (three students, three published tutors) exist; their credentials live only in git-ignored local env files. The `admin-create-account` Edge Function is deployed so an administrator can create confirmed student or tutor accounts without email. Playwright passes 62 checks with 6 documented skips, including authenticated browser smoke at all required widths. The development build is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev`. Custom SMTP/email delivery, a production Supabase project, backups, monitoring, and a custom domain remain pending, so public self-registration and password-reset email delivery still fail with an honest error until SMTP is configured.
 
 ---
 
@@ -30,7 +30,9 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 VITE_APP_URL=http://localhost:5173
 ```
 
-Then follow [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) for the migration order, email settings, and first-administrator bootstrap. The development project already has migrations `20261213000100` through `20261215000100` applied. To create the first administrator, copy `.env.admin.example` to `.env.admin`, fill in the project URL, secret key, and admin identity, and run `npm run admin:create`. That file is local and git-ignored. To create or refresh the two confirmed QA accounts used by the live suites, run `npm run test:users:create`; it writes `.env.test`, also git-ignored.
+Then follow [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) for the migration order, email settings, Edge Function deployment, and first-administrator bootstrap. The development project already has migrations `20261213000100` through `20261215000100` applied and the `admin-create-account` Edge Function deployed. To create the first administrator, copy `.env.admin.example` to `.env.admin`, fill in the project URL, secret key, and admin identity, and run `npm run admin:create`. That file is local and git-ignored. To create or refresh the two confirmed QA accounts used by the live suites, run `npm run test:users:create`; it writes `.env.test`, also git-ignored. To create or refresh the six confirmed demo student/tutor accounts (demo-marked names and profiles, three published verified tutors with zero review/session statistics), run `npm run demo:seed`; it writes `.env.demo`, also git-ignored. Demo credentials are never hard-coded in `src/`.
+
+Signed-in administrators can also create confirmed student or tutor accounts from **Admin → Users → Add account**. That flow calls the `admin-create-account` Edge Function, which verifies the caller is an active administrator, creates the auth user with the service role, writes an `admin_actions` audit row, and returns the created user ID. The browser never receives a service-role key. A temporary password is shown once in the dialog so the administrator can share it privately. Because custom SMTP is not configured on `tutorconnect-dev`, public self-registration and password-recovery emails fail with an honest message until SMTP is configured.
 
 Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belong in Edge Function secrets or the local, git-ignored `.env.admin` file used by `npm run admin:create`.
 
@@ -40,7 +42,7 @@ Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belon
 
 ### Implemented
 
-- Responsive marketing site with a sticky header, keyboard-accessible mobile sheet navigation, footer, skip link, and page transitions.
+- Responsive marketing site with a sticky header, keyboard-accessible mobile sheet navigation, footer, skip link, and page transitions. Signed-in visitors see role-aware workspace links in the header and workspace links in the footer instead of the public marketing navigation and guest account links; signed-out visitors keep the marketing navigation.
 - Landing page in specification order: hero, teaching methods, how it works, featured tutors, benefits, become-a-tutor, testimonials, with honest empty states until real data exists.
 - Announced lazy-route loading state, branded route error recovery, 404 page, scroll restoration, and cross-route hash navigation.
 - Public marketplace at `/find-tutors` with URL-synced filters, sorting, pagination, compare tray, favourites, and empty/loading/error/unconfigured states.
@@ -52,8 +54,9 @@ Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belon
 - One-to-one messaging with realtime inserts, unread counts, read receipts, private attachments, and a report path for profiles, reviews, and messages.
 - Learning management: materials, assignments, submissions with files, grading and feedback, progress records, and student progress timelines.
 - Participant-only classroom with an external `https://` meeting link, a labelled Jitsi fallback, session start/end lifecycle, and honest provider limits.
-- Administration: verification queue with credential and certificate review, user status and role management, subjects/categories, booking monitoring, review moderation, reports, settings, statistics, audit log, and security checklist.
-- Auth UI and session handling: login, role-specific registration, email verification, password recovery, PKCE, protected and guest-only route guards, and safe redirect-after-login.
+- Administration: verification queue with credential and certificate review, user status and role management, admin account creation for confirmed student/tutor accounts (without email), subjects/categories, booking monitoring, review moderation, reports, settings, statistics, audit log, and security checklist.
+- Auth UI and session handling: login, role-specific registration, email verification, password recovery, PKCE, protected and guest-only route guards, and safe redirect-after-login. Public registration and recovery forms map the live `Error sending confirmation/recovery email` failure to an honest SMTP-not-configured message.
+- Server-side account creation: the `admin-create-account` Supabase Edge Function validates the caller's active admin role from `user_roles`/`profiles`, calls `auth.admin.createUser({ email_confirm: true })` with the service-role key, permits only `student`/`tutor`, repairs missing trigger rows defensively, and writes an `admin_actions` audit row. Verified live for admin create (student and tutor), duplicate `409`, non-admin `403`, sign-in with confirmed email, audit row insertion, and cleanup.
 - Twelve Supabase migrations covering identity through administration, RLS, private storage buckets, realtime publication, booking exclusion constraints, audit trails, service-role grants, dashboard notification reads, and publish-completion guards. A generated `src/types/database.types.ts` mirrors the live development schema.
 - Server-side first-admin bootstrap script (`npm run admin:create`) using a local, git-ignored secret; admin is never obtainable from signup metadata. The development administrator was created and its live admin RPCs were exercised.
 - A live authenticated QA suite (`npm run qa:live`) using real confirmed student, tutor, and admin accounts against `tutorconnect-dev`. It covers anonymous denials, role sign-in, tutor verification, directory visibility, realtime messaging and attachments, booking conflicts, classroom lifecycle, completion, reviews, dashboards, learning storage, admin moderation, and suspension.
@@ -62,12 +65,12 @@ Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belon
 
 ### Pending live verification and out of scope
 
-- Custom SMTP and real email delivery. Confirmation, recovery, and resend links are implemented and the accounts used for QA were pre-confirmed through the admin API, but inbox delivery has not been exercised end-to-end.
+- Custom SMTP and real email delivery. Confirmation, recovery, and resend links are implemented and the accounts used for QA and demo seeding were pre-confirmed through the admin API, but inbox delivery has not been exercised end-to-end. On `tutorconnect-dev` (confirmation required, no custom SMTP), public `signUp` currently returns `Error sending confirmation email` and creates no auth user; until SMTP is configured, use **Admin → Users → Add account** or `npm run demo:seed` for development accounts. Do not disable email confirmation to work around this.
 - Realtime reconnect and multi-tab behavior under network loss. A single live insert was delivered to a second client and the private attachment flow passed.
 - Embedded audio/video, recording, screen sharing, and device testing; external meeting links and the labelled Jitsi fallback remain the documented classroom path. Jitsi availability is not guaranteed.
 - Payments (not specified; settlement is between student and tutor).
 - User blocking and group classes (not specified for this MVP; reports are the current safety path).
-- A production Supabase project, backup/restore drill, monitoring/alerting, rate-limit tuning, and production sign-off. Hosting is deferred by the product owner.
+- A production Supabase project, production admin bootstrap, production migration application, backup/restore drill, monitoring/alerting, rate-limit tuning, custom domain, and production sign-off. The development build is deployed on Cloudflare Workers static assets (`https://tutor-connect-2-0-0.dip-nep123.workers.dev`), with auto-deploy on pushes to `main`; no production data or production SLA is claimed.
 
 The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). Authenticated business flows are covered by the live service suite; the authenticated Playwright check is a browser/route/responsive smoke. Email delivery and hosting still require operator input and external accounts.
 
@@ -90,6 +93,7 @@ The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_
 | `npm run check` | Typecheck, lint, unit tests, and production build. |
 | `npm run admin:create` | Promote or create the first administrator using `.env.admin` (local only). |
 | `npm run test:users:create` | Create or refresh confirmed student/tutor QA accounts and write `.env.test` (local only). |
+| `npm run demo:seed` | Create or refresh six demo accounts (three students, three published demo tutors) and write `.env.demo` (local only). |
 | `npm run format` | Format with Prettier. |
 
 First Playwright run on a machine:
@@ -148,11 +152,13 @@ src/
   test/                     Vitest setup
   types/                    Auth, marketplace, booking, messaging, learning, admin, and generated database types
 e2e/                        Playwright smoke tests
-public/                     Favicon, manifest, robots, hosting headers/redirects (deployment deferred)
+public/                     Favicon, manifest, robots, and static metadata
+supabase/functions/         Edge Functions (`admin-create-account`)
 supabase/migrations/        Phase 2–9 migrations plus lint-fix and publish-guard follow-ups
 supabase/templates/         Verification and recovery email HTML references
 docs/                       Architecture, schema, security, design, plan, Supabase setup
-scripts/                    Screenshot capture and first-admin bootstrap
+scripts/                    Screenshots, first-admin bootstrap, QA accounts, demo seed
+wrangler.jsonc              Cloudflare Workers static-assets and SPA fallback config
 ```
 
 ---
@@ -188,20 +194,20 @@ Read:
 
 ## Deployment target
 
-**Deferred by the product owner.** No hosting project, production Supabase project, domain, or CI deployment is configured. Cloudflare Pages (or Azure Static Web Apps) on free tiers remains a reference option only.
+**Development deployment:** Cloudflare Workers static assets, Worker `tutor-connect-2-0-0`, at `https://tutor-connect-2-0-0.dip-nep123.workers.dev`. The repo root `wrangler.jsonc` serves `./dist` with `not_found_handling: "single-page-application"` for SPA routes. Pushes to `main` auto-deploy through the Cloudflare Git integration; production Supabase, a custom domain, and CI gates for production are still pending.
 
-Cloudflare Pages reference settings:
+Cloudflare Worker build settings:
 
 | Setting | Value |
 |---|---|
 | Build command | `npm run build` |
 | Build output directory | `dist` |
 | Node version | `22` or newer |
-| Environment variables | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_APP_URL` |
+| Build-time environment variables | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_APP_URL=https://tutor-connect-2-0-0.dip-nep123.workers.dev` |
 
-`public/_redirects` provides the SPA fallback. `public/_headers` sets security headers and long-lived asset caching. Because this is a client-rendered SPA, SEO metadata is applied at runtime; prerendering or static generation is a documented follow-up in the architecture plan.
+The Worker config supplies the SPA fallback. Because this is a client-rendered SPA, SEO metadata is applied at runtime; prerendering or static generation is a documented follow-up in the architecture plan.
 
-The admin bootstrap runs locally only. Do not add `SUPABASE_SECRET_KEY` or `.env.admin` to hosting environment variables, CI logs, or any `VITE_` variable. Production admin creation is a deliberate operator action, not a deploy step.
+The admin bootstrap, demo seed, and QA scripts run locally only. Do not add `SUPABASE_SECRET_KEY` or `.env.admin` to hosting environment variables, CI logs, or any `VITE_` variable. The `admin-create-account` Edge Function runs server-side on Supabase with its own runtime-provided service-role credentials; it is not bundled into the client.
 
 ---
 

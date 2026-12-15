@@ -3,7 +3,7 @@
 **Scope:** Authentication configuration, API keys, database grants, Row Level Security, storage policies, RPC security, Edge Functions, admin protection, validation, and deployment checklist.  
 **Rule:** Security is enforced in PostgreSQL and Storage, not by hiding UI controls.
 
-**Implementation status (2026-12-15):** The Phase 2–9 migrations are applied to the linked development project `tutorconnect-dev`, and the public schema linter is clean. Anonymous catalogue/search reads and private-table grant denials are verified. The authenticated live suite (`npm run qa:live`) now exercises real student, tutor, and admin sessions against the development project: role sign-in, cross-role denials, private storage with signed URLs, realtime delivery, bookings/conflicts, classroom lifecycle, reviews, learning, admin moderation, and suspension all passed 10/10 flows. Reconnect behavior under network loss, email delivery, rate limits, and production hardening remain unverified. The executable source is the migration set in [`supabase/migrations`](../supabase/migrations); this document records both applied grants and target policy intent, and [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) records the live checks.
+**Implementation status (2026-12-15):** The Phase 2–9 migrations are applied to the linked development project `tutorconnect-dev`, and the public schema linter is clean. Anonymous catalogue/search reads and private-table grant denials are verified. The authenticated live suite (`npm run qa:live`) now exercises real student, tutor, and admin sessions against the development project: role sign-in, cross-role denials, private storage with signed URLs, realtime delivery, bookings/conflicts, classroom lifecycle, reviews, learning, admin moderation, and suspension all passed 10/10 flows. The `admin-create-account` Edge Function verifies the active administrator caller server-side, uses the runtime service-role key to create confirmed student/tutor accounts, and writes an audited `admin_actions` row; non-admin `403`, duplicate `409`, and the full UI creation flow were verified live. Signed-in navigation is role-aware. Six confirmed demo accounts exist only in the development project with credentials in git-ignored `.env.demo`. Custom SMTP/email delivery is still unconfigured on development, so public signup and recovery emails are not live-verified; reconnect behavior under network loss, rate limits, backups, monitoring, production Supabase, and production hardening also remain unverified. The executable source is the migration set in [`supabase/migrations`](../supabase/migrations) and the Edge Function in [`supabase/functions/admin-create-account`](../supabase/functions/admin-create-account); this document records both applied grants and target policy intent, and [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) records the live checks.
 
 ---
 
@@ -14,7 +14,7 @@
 | Environment | Supabase project | Purpose |
 |---|---|---|
 | Development / demo | `tutorconnect-dev` (linked; migrations applied) | Local development, seed data, RLS tests, preview builds |
-| Production | Not created (hosting deferred) | Real users, real data, restricted access |
+| Production | Not created (development only) | Real users, real data, restricted access |
 
 Supabase Free permits two active projects. Free projects pause after one week of inactivity. Keep the demo project active during evaluation and document the restore step. This workspace has no production project, and no production data or deployment is claimed.
 
@@ -22,10 +22,10 @@ Supabase Free permits two active projects. Free projects pause after one week of
 
 - Enable **Email** provider with email/password. *(Live: enabled.)*
 - Enable **Confirm email** so unverified users cannot perform protected actions. *(Live: required; `mailer_autoconfirm = false`.)*
-- Set **Site URL** to the production Cloudflare Pages URL. *(Not verified. Development still needs `http://localhost:5173` and `http://localhost:5173/**` in the allowlist.)*
+- Set **Site URL** to the production URL. *(Development deployment is `https://tutor-connect-2-0-0.dip-nep123.workers.dev`; redirect allowlist for that host is not yet verified. Development also needs `http://localhost:5173` and `http://localhost:5173/**` in the allowlist.)*
 - Add redirect URLs:
   - `http://localhost:5173/**`
-  - `https://*.pages.dev/**` (preview deployments)
+  - `https://tutor-connect-2-0-0.dip-nep123.workers.dev/**` (development Worker)
   - `https://<production-domain>/**`
 - Set JWT expiry to a short, reasonable value (e.g. 1 hour) and enable refresh-token rotation. *(Not verified in the live project.)*
 - Configure password policy: minimum 8 characters, reject common/leaked passwords where available. *(Not verified.)*

@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loader2, Search, ShieldCheck, UserCog, UsersRound } from 'lucide-react'
+import { Loader2, Search, ShieldCheck, UserCog, UserPlus, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 
+import { CreateAccountDialog } from '@/components/admin/create-account-dialog'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { EmptyState } from '@/components/common/empty-state'
 import { ErrorPanel, SkeletonCards } from '@/components/common/data-states'
@@ -45,6 +46,7 @@ export function AdminUsersPage() {
   const [role, setRole] = useState('')
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
+  const [createOpen, setCreateOpen] = useState(false)
   const [statusTarget, setStatusTarget] = useState<{
     account: AdminUser
     status: 'active' | 'suspended' | 'deleted'
@@ -102,11 +104,22 @@ export function AdminUsersPage() {
       <PageHeading
         eyebrow="Administration"
         title="User accounts"
-        description="Search real accounts and make audited access decisions. The administrator role can never be granted from this screen."
+        description="Create student or tutor accounts, search real accounts, and make audited access decisions. The administrator role can never be granted from this screen."
         actions={
-          <Button asChild variant="outline">
-            <Link to="/admin">Back to overview</Link>
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="gradient"
+              disabled={!isSupabaseConfigured}
+              onClick={() => setCreateOpen(true)}
+            >
+              <UserPlus aria-hidden="true" />
+              Add account
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/admin">Back to overview</Link>
+            </Button>
+          </>
         }
       />
 
@@ -393,6 +406,8 @@ export function AdminUsersPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <CreateAccountDialog open={createOpen} onOpenChange={setCreateOpen} />
     </div>
   )
 }
