@@ -2,8 +2,8 @@
 
 A verification-first tutoring marketplace for **online and in-person learning**, built with React, TypeScript, Tailwind CSS, and Supabase.
 
-> **Current status (2026-12-14): Phases 1–9 implemented; dev backend linked and migrated; authenticated QA pending.**
-> The public marketplace, tutor onboarding, booking requests, dashboards, messaging, learning management, the external-link/Jitsi classroom, and administration are implemented. The `tutorconnect-dev` Supabase project has all migrations applied, the database linter is clean, the public catalogue and search return live data, and anonymous reads of private tables are denied. The public Playwright suite passes against the configured build. The first administrator, authenticated RLS/booking/messaging/classroom QA, custom SMTP, backups, monitoring, and hosting remain pending. Hosting is deferred by the product owner; no deployment or production data is claimed.
+> **Current status (2026-12-15): Phases 1–9 implemented; dev backend linked, migrated, and live-QA verified; hosting deferred.**
+> The public marketplace, tutor onboarding, booking requests, dashboards, messaging, learning management, the external-link/Jitsi classroom, and administration are implemented. The `tutorconnect-dev` Supabase project has all twelve migrations applied, the database linter is clean, and the public catalogue/search work anonymously. A dedicated authenticated live suite passes 10/10 flows across student, tutor, and admin accounts, including RLS denials, storage, realtime, bookings, classroom lifecycle, reviews, learning, moderation, and suspension. The first administrator and local-only QA accounts exist for development. Playwright passes 60 checks with 4 documented skips, including an authenticated three-role browser smoke at all required widths. Custom SMTP/email delivery, backups, monitoring, and hosting remain pending. Hosting is deferred by the product owner; no deployment or production data is claimed.
 
 ---
 
@@ -30,7 +30,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 VITE_APP_URL=http://localhost:5173
 ```
 
-Then follow [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) for the migration order, email settings, and first-administrator bootstrap. The development project already has migrations `20261213000100` through `20261214000900` applied. To create the first administrator, copy `.env.admin.example` to `.env.admin`, fill in the project URL, secret key, and admin identity, and run `npm run admin:create`. That file is local and git-ignored.
+Then follow [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) for the migration order, email settings, and first-administrator bootstrap. The development project already has migrations `20261213000100` through `20261215000100` applied. To create the first administrator, copy `.env.admin.example` to `.env.admin`, fill in the project URL, secret key, and admin identity, and run `npm run admin:create`. That file is local and git-ignored. To create or refresh the two confirmed QA accounts used by the live suites, run `npm run test:users:create`; it writes `.env.test`, also git-ignored.
 
 Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belong in Edge Function secrets or the local, git-ignored `.env.admin` file used by `npm run admin:create`.
 
@@ -54,21 +54,22 @@ Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belon
 - Participant-only classroom with an external `https://` meeting link, a labelled Jitsi fallback, session start/end lifecycle, and honest provider limits.
 - Administration: verification queue with credential and certificate review, user status and role management, subjects/categories, booking monitoring, review moderation, reports, settings, statistics, audit log, and security checklist.
 - Auth UI and session handling: login, role-specific registration, email verification, password recovery, PKCE, protected and guest-only route guards, and safe redirect-after-login.
-- Ten Supabase migrations covering identity through administration, RLS, private storage buckets, realtime publication, booking exclusion constraints, audit trails, plus lint-fix and publish-completion guard follow-ups. A generated `src/types/database.types.ts` mirrors the live development schema.
-- Server-side first-admin bootstrap script (`npm run admin:create`) using a local, git-ignored secret; admin is never obtainable from signup metadata.
+- Twelve Supabase migrations covering identity through administration, RLS, private storage buckets, realtime publication, booking exclusion constraints, audit trails, service-role grants, dashboard notification reads, and publish-completion guards. A generated `src/types/database.types.ts` mirrors the live development schema.
+- Server-side first-admin bootstrap script (`npm run admin:create`) using a local, git-ignored secret; admin is never obtainable from signup metadata. The development administrator was created and its live admin RPCs were exercised.
+- A live authenticated QA suite (`npm run qa:live`) using real confirmed student, tutor, and admin accounts against `tutorconnect-dev`. It covers anonymous denials, role sign-in, tutor verification, directory visibility, realtime messaging and attachments, booking conflicts, classroom lifecycle, completion, reviews, dashboards, learning storage, admin moderation, and suspension.
 - Internal design system page at `/design-system` (`noindex`), Tailwind v4 brand tokens, reduced-motion support, and shadcn-convention primitives.
-- Vitest + Testing Library unit tests, Playwright desktop/mobile smoke tests, a screenshot capture script, and a clean `supabase db lint` result for the public schema.
+- Vitest + Testing Library unit tests, Playwright public and authenticated browser tests, responsive checks at 320/390/768/1024/1440 px, a screenshot capture script, and a clean `supabase db lint` result for the public schema.
 
 ### Pending live verification and out of scope
 
-- First administrator bootstrap and authenticated RLS, booking, messaging, classroom, storage, and admin-action tests against the development project.
-- A custom SMTP provider; the project currently uses Supabase's rate-limited default email sender.
-- Embedded audio/video, recording, screen sharing, and device testing; external meeting links and Jitsi are the documented fallback.
+- Custom SMTP and real email delivery. Confirmation, recovery, and resend links are implemented and the accounts used for QA were pre-confirmed through the admin API, but inbox delivery has not been exercised end-to-end.
+- Realtime reconnect and multi-tab behavior under network loss. A single live insert was delivered to a second client and the private attachment flow passed.
+- Embedded audio/video, recording, screen sharing, and device testing; external meeting links and the labelled Jitsi fallback remain the documented classroom path. Jitsi availability is not guaranteed.
 - Payments (not specified; settlement is between student and tutor).
 - User blocking and group classes (not specified for this MVP; reports are the current safety path).
-- Hosting, a production Supabase project, backups, monitoring, and production sign-off. Deployment is deferred by the product owner.
+- A production Supabase project, backup/restore drill, monitoring/alerting, rate-limit tuning, and production sign-off. Hosting is deferred by the product owner.
 
-The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). Authenticated checks remain gated on the first-admin identity, a test inbox if email flows are exercised, and the remaining live QA matrix.
+The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). Authenticated business flows are covered by the live service suite; the authenticated Playwright check is a browser/route/responsive smoke. Email delivery and hosting still require operator input and external accounts.
 
 ---
 
@@ -83,10 +84,12 @@ The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_
 | `npm run lint` | Run oxlint. |
 | `npm test` | Run Vitest once. |
 | `npm run test:watch` | Run Vitest in watch mode. |
-| `npm run e2e` | Build, then run Playwright smoke tests on desktop and mobile. |
+| `npm run e2e` | Build, then run Playwright public and authenticated browser checks on desktop and mobile. |
+| `npm run qa:live` | Run the authenticated live Supabase suite against `tutorconnect-dev`. Requires `.env.test` and `.env.admin`. |
 | `npm run screenshots` | Capture full-page QA screenshots. Requires a preview server at `http://127.0.0.1:4173`. |
 | `npm run check` | Typecheck, lint, unit tests, and production build. |
 | `npm run admin:create` | Promote or create the first administrator using `.env.admin` (local only). |
+| `npm run test:users:create` | Create or refresh confirmed student/tutor QA accounts and write `.env.test` (local only). |
 | `npm run format` | Format with Prettier. |
 
 First Playwright run on a machine:
@@ -168,8 +171,8 @@ Reference: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
 - Backend: Supabase Auth, PostgreSQL, private/public Storage buckets, and Realtime. Transactional workflows use Postgres RPC/`SECURITY DEFINER` functions.
 - Public tutor profile data is separated from private contact details, certificates, and verification records. Private files use short-lived signed URLs.
 - Admin access is controlled by the server-side `user_roles` table and `private.is_admin()`, never editable user metadata. Admin mutations are written to `admin_actions`.
-- Anonymous users can read only public catalogue/profile RPC output; direct reads of `bookings`, `messages`, and other private tables are denied at the grant level. Authenticated RLS checks still need to be executed with real accounts.
-- No secrets in the client bundle. The generated database types, bundle, and migrations are checked locally; live storage-policy, realtime, and RLS matrices remain pending in `docs/SUPABASE_SETUP.md`.
+- Anonymous users can read only public catalogue/profile RPC output; direct reads of `bookings`, `messages`, and other private tables are denied at the grant level. Authenticated RLS allow/deny checks have been executed with real student, tutor, and admin sessions on the development project.
+- No secrets in the client bundle. The generated database types, bundle, and migrations are checked locally; the live storage, realtime, and RLS matrix is recorded in `docs/SUPABASE_SETUP.md` and `docs/SECURITY.md`.
 
 Read:
 

@@ -170,7 +170,18 @@ async function main() {
   console.log('\nSign in at /login, then open /account. Never share or commit .env.admin.\n')
 }
 
+function describeError(error) {
+  if (error instanceof Error) return error.message
+  if (error && typeof error === 'object') {
+    const parts = [error.message, error.code, error.status]
+      .filter((part) => part !== undefined && part !== null && part !== '')
+      .map(String)
+    if (parts.length > 0) return parts.join(' | ')
+  }
+  return String(error)
+}
+
 main().catch((error) => {
-  console.error(`\nAdmin bootstrap failed: ${error instanceof Error ? error.message : error}\n`)
+  console.error(`\nAdmin bootstrap failed: ${describeError(error)}\n`)
   process.exitCode = 1
 })

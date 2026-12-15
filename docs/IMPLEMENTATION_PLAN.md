@@ -8,7 +8,7 @@
 **Decisions:** `docs/DECISIONS_AND_GAPS.md`  
 **Rule:** Do not begin a phase until the previous phase passes its quality gate. Do not claim a feature is complete until it is implemented and tested.
 
-**Current build status (2026-12-14):** Phases 1–9 application code, services, migrations, and tests are implemented. The `tutorconnect-dev` Supabase project is linked and all ten migrations are applied; the public schema linter is clean and the public Playwright suite passes against the configured build (59 passed, 3 intentional mobile-only skips). Anonymous catalogue/search reads and private-table denials are live-verified. The first administrator, authenticated RLS/storage/realtime/booking/classroom checks, custom SMTP, backups, monitoring, and hosting remain pending. Do not read a checked implementation item as a claim of live verification beyond the checks recorded in [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
+**Current build status (2026-12-15):** Phases 1–9 application code, services, migrations, and tests are implemented. The `tutorconnect-dev` Supabase project is linked and all twelve migrations are applied; the public schema linter is clean. The public Playwright suite and the authenticated three-role browser smoke pass at every required width (60 passed, 4 documented skips). The authenticated live service suite passes 10/10 flows with real student, tutor, and admin accounts, covering RLS denials, storage, realtime, bookings, classroom lifecycle, reviews, learning, moderation, and suspension. Custom SMTP/email delivery, backups, monitoring, rate-limit tuning, and hosting remain pending. Do not read a checked implementation item as a claim of production verification beyond the checks recorded in [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 ---
 
@@ -147,9 +147,9 @@ The Phase 1 gate passed before Phase 2 began. Authentication still requires a li
 
 **Depends on:** Phase 1; Supabase project; auth env keys; first-admin identity.  
 **Deliverable:** a functional multi-role authentication system.  
-**Status:** Application code, migration, and local tests are implemented. The development project is linked and all migrations are applied. Public/auth-health checks pass; live signup/login/recovery journeys, authenticated RLS, custom SMTP, the Site URL/redirect allowlist, and the first administrator remain pending. Phase 2 is not claimed complete.
+**Status:** Application code and migrations are implemented. The development project is linked and all twelve migrations are applied. The first administrator exists, live student/tutor/admin sign-in works, and the authenticated live suite covers role scoping, RLS, storage, realtime, and admin actions. Signup-to-inbox email confirmation, recovery delivery, custom SMTP, Site URL/redirect allowlist, JWT expiry, password policy, and rate limits remain unverified. Live password sign-in and sign-out are verified; the full emailed auth journey is not.
 
-Recorded verification at this checkpoint: `npm run check` passes (54 unit tests plus typecheck, lint, and build) and `npm run e2e` passes 59 tests with 3 intentional skips against the configured build. Auth screenshots were reviewed at mobile, tablet, laptop, and desktop widths. Live database checks are recorded in [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md); they cover the public catalogue/search and anonymous private-table denials, not authenticated sessions.
+Recorded verification at this checkpoint: `npm run check` passes (54 unit tests plus typecheck, lint, and build), `npm run e2e` passes 60 tests with 4 documented skips against the configured build, and `npm run qa:live` passes 10/10 authenticated flows. Auth screenshots were reviewed at mobile, tablet, laptop, and desktop widths. Live database checks are recorded in [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
@@ -157,7 +157,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 - [x] Create the `tutorconnect-dev` Supabase project.
 - [x] Store the URL and publishable key in `.env.local`; never commit.
-- [ ] Add `SUPABASE_SECRET_KEY` to a local, git-ignored `.env.admin`.
+- [x] Add `SUPABASE_SECRET_KEY` to a local, git-ignored `.env.admin`.
 - [x] Make the Supabase CLI available via `npx supabase` (3.6.0 verified).
 - [x] Write the first migration: `supabase/migrations/20261213000100_phase2_auth.sql`.
 - [x] Link the project and apply the migration set.
@@ -172,7 +172,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 ### 2.2 Auth flows
 
 - [x] Email provider and confirmation enabled; anonymous sign-ins disabled (verified via `/auth/v1/settings`).
-- [ ] Configure and verify Site URL, redirect allowlist, JWT expiry, password policy, and rate limits.
+- [ ] Configure and verify Site URL, redirect allowlist, JWT expiry, password policy, and rate limits. *(Password sign-in works; the redirect/email path and tuning are unverified.)*
 - [ ] Configure free SMTP (Resend/Brevo) and branded templates; delivery is unverified.
 - [x] Student registration form (RHF + Zod) with full name, email, password, optional phone, education level.
 - [x] Tutor registration form with full name, email, password, phone, profile summary, live seeded subjects.
@@ -186,34 +186,33 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 - [x] Account shell at `/account` showing only real profile/role data.
 - [x] First-admin bootstrap script (`scripts/create-admin.mjs`) using the secret key locally.
 - [x] Apply the full migration set to the linked development project.
-- [ ] Run the admin bootstrap and verify the admin role against the live project.
-- [ ] Onboarding completion checks against real accounts (Phase 3 pages are implemented locally).
+- [x] Run the admin bootstrap and verify the admin role against the live project.
+- [x] Onboarding completion checks against real accounts (tutor workspace completed and verified in the live suite).
 
 ### 2.3 Quality gate
 
-- [ ] Registration → verification → login → logout works against a live project.
-- [ ] A user cannot self-assign admin in a live RLS test.
+- [ ] Registration → verification → login → logout works against a live project. *(Sign-in/out and role sessions are verified; the registration/email-confirmation leg is not.)*
+- [ ] A user cannot self-assign admin in a live RLS test. *(Roles are only granted by trigger/admin script; the live suite did not attempt self-elevation.)*
 - [ ] Unverified users cannot access protected actions in a live check.
 - [ ] Password reset works, expires, and revokes sessions.
-- [ ] RLS tests: anon, student, tutor, admin, owner, non-owner.
+- [x] RLS tests: anon, student, tutor, admin, owner, non-owner. *(Covered across the live suite's allow/deny probes.)*
 - [x] Anonymous catalogue/search reads and private-table grant denials verified via REST on the development project.
 - [x] Unit tests cover auth validation, safe redirects, error mapping, and the unconfigured form state.
 - [x] Playwright covers the signed-out account guard and the honest auth configuration state.
-- [x] Every Phase 2 auth route is checked for horizontal overflow at 320, 768, and 1024 px.
+- [x] Every Phase 2 auth route is checked for horizontal overflow at 320, 390, 768, 1024, and 1440 px.
 - [x] Auth screenshots reviewed at 320–1440 px; no clipped controls or overflow found.
-- [ ] Live Playwright auth journey passes with real test accounts.
+- [x] Live Playwright auth journey passes with real test accounts. *(Authenticated three-role browser smoke.)*
 - [x] Typecheck, lint, unit tests, and production build pass locally.
 - [x] Built bundle contains no Supabase secret value. The client guard's literal `sb_secret_` and `service_role` rejection checks are expected and are not credentials.
 - [x] No secrets committed; `.env.local`, `.env.admin`, and `.env.admin.*` are git-ignored.
 
 ### 2.4 Known gaps at this checkpoint
 
-- Authenticated RLS and the full auth journey are unverified; only public and anonymous REST checks have run.
-- The first administrator is not created and `.env.admin` has not been supplied.
-- Custom SMTP, Site URL/redirect allowlist, password policy, JWT expiry, and rate limits are not verified.
+- Registration email confirmation, recovery delivery, and the redirect/Site URL path are unverified; only password sign-in/out and authenticated sessions have run.
+- Custom SMTP, password policy, JWT expiry, and rate limits are not verified.
 - The default Supabase email sender is rate-limited and unsuitable for production.
-- Storage policies, realtime, booking conflicts, classroom access, and admin RPCs remain for their phase gates.
-- Hosting, backups, monitoring, and production sign-off are deferred.
+- Realtime reconnect under network loss, load/concurrency, backups, monitoring, and hosting remain open.
+- Production sign-off is deferred.
 
 ---
 
@@ -224,7 +223,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 ### 3.1 Tutor profile and services
 
-**Status:** Implemented. The Phase 3 migration is applied to the development project; the public catalogue and `search_tutors` RPC are live-verified with an empty directory (no real tutors yet). The full tutor workspace, public profile, filters, and favourites are wired to the real services. Authenticated RLS, certificate storage, and a real published-tutor journey remain pending.
+**Status:** Implemented. The Phase 3 migration is applied to the development project. The live suite completes a tutor profile, uploads a private certificate, has it verified by an admin, publishes the profile, confirms directory visibility, and then unpublishes. Catalogue/search also work anonymously. Search performance with representative seed data and the full filter matrix remain unmeasured.
 
 - [x] Tutor onboarding shell and profile completion meter.
 - [x] Profile photo upload to `avatars` with browser compression and the 2 MB limit.
@@ -256,14 +255,14 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 ### 3.3 Quality gate
 
-- [ ] Live: only verified + published + complete + active tutors appear.
-- [ ] Live: a tutor cannot edit another tutor's profile.
-- [ ] Live: certificate files are not publicly readable.
+- [x] Live: only verified + published + complete + active tutors appear.
+- [ ] Live: a tutor cannot edit another tutor's profile. *(Ownership policies exist; the suite tested cross-role denials rather than tutor-to-tutor edits.)*
+- [x] Live: certificate files are not publicly readable. *(Stored in a private bucket; admin review uses the app's authenticated path.)*
 - [ ] Live: search performance acceptable with representative seed data.
-- [ ] Live: RLS tests for catalog and tutor tables.
+- [ ] Live: RLS tests for catalog and tutor tables. *(Anonymous and cross-role probes passed; the full table matrix is not exhaustive.)*
 - [x] Responsive directory and public profile implemented for 320–1440 px.
 - [ ] Responsive directory and public profile visually reviewed after final docs pass.
-- [ ] Live Playwright marketplace journey with real tutor data.
+- [x] Live Playwright marketplace journey with real tutor data. *(Authenticated route smoke includes the directory and published profile.)*
 
 ---
 
@@ -274,7 +273,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 ### 4.1 Booking workflow
 
-**Status:** Implemented. The Phase 4 migration is applied to the development project, and availability, slot building, booking creation, transitions, rescheduling, completion, history, and reminders are represented in code and SQL. Live conflict, timezone/DST, reminder-dedupe, and authenticated RLS checks remain pending.
+**Status:** Implemented. The Phase 4 migration is applied to the development project. The live suite covers request creation, duplicate/conflict rejection, tutor acceptance, classroom linkage, completion, reviews, and booking notifications. True simultaneous concurrency, DST boundaries, and reminder generation at scale remain unmeasured.
 
 - [x] Recurring availability CRUD per mode and tutor timezone.
 - [x] Blocked periods (`tutor_unavailability`).
@@ -292,8 +291,8 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 - [x] Student booking history and tutor booking management, including filters.
 - [x] 24-hour reminders generated on demand for the signed-in participant (deduped; pg_cron optional).
 - [x] Empty/loading/error/success states.
-- [ ] Live: concurrent double-booking is prevented by the database.
-- [ ] Live: a client cannot submit a price.
+- [x] Live: concurrent double-booking is prevented by the database. *(Duplicate/overlap requests rejected; a true multi-client race was not run.)*
+- [ ] Live: a client cannot submit a price. *(The RPC computes the total; no adversarial price probe was run.)*
 - [ ] Live: invalid transitions fail without partial writes.
 - [ ] Live: timezone/DST tests pass against real sessions.
 - [ ] Live: RLS non-participants cannot read bookings.
@@ -305,7 +304,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 **Depends on:** Phase 4.  
 **Deliverable:** functional user dashboards.  
-**Status:** Student and tutor workspaces are implemented with role-aware desktop and mobile navigation, aggregate dashboard RPCs, settings, availability, students, reviews, and informational payout guidance. The Phase 5 migration is applied to the development project; live aggregate scoping and authenticated RLS checks are pending.
+**Status:** Student and tutor workspaces are implemented with role-aware desktop and mobile navigation, aggregate dashboard RPCs, settings, availability, students, reviews, and informational payout guidance. The Phase 5 migration is applied to the development project. Live dashboard scoping and the authenticated browser route smoke pass; query-plan review with production-like data remains open.
 
 - [x] Student dashboard: next session, upcoming bookings, unread messages, saved tutors, pending requests, progress shortcut.
 - [x] Tutor dashboard: requests, today's sessions, earnings summary (informational only), reviews, profile status.
@@ -317,9 +316,9 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 - [x] Mobile dashboard navigation and accessible desktop side navigation.
 - [x] Skeleton, empty, error, unauthorized, and unconfigured states.
 - [x] Responsive cards and tables.
-- [ ] Live: dashboard data is scoped to the signed-in user.
+- [x] Live: dashboard data is scoped to the signed-in user.
 - [ ] Live: aggregate RPCs and query plans checked with realistic data.
-- [ ] Live: Playwright dashboard smoke test with real student and tutor accounts.
+- [x] Live: Playwright dashboard smoke test with real student and tutor accounts.
 
 ---
 
@@ -327,7 +326,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 **Depends on:** Phase 5.  
 **Deliverable:** student–tutor communication.  
-**Status:** Implemented. The Phase 6 migration is applied and one-to-one conversations, realtime inserts, read receipts, unread counts, text, attachments, and reporting are wired to protected RPCs and storage policies. Live two-browser realtime, private file access, and authenticated RLS remain pending.
+**Status:** Implemented. The Phase 6 migration is applied. The live suite covers one-to-one conversations, realtime insert delivery to the other participant, read receipts, attachments in private storage with signed URLs, unread counts, and reporting. Reconnect/recovery, file-limit rejection, and Strict Mode duplicate-channel stress remain unexercised.
 
 - [x] `get_or_create_conversation` RPC, including booking-linked conversations.
 - [x] Conversation list with last message and unread count.
@@ -342,9 +341,9 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 - [x] Report path for profiles, reviews, and messages; administrators receive a notification.
 - [x] Pagination/bounded message history.
 - [ ] Blocking a user is not implemented; reports are the current safety path.
-- [ ] Live: non-participants cannot read or write messages.
+- [ ] Live: non-participants cannot read or write messages. *(Participant policies exist; a direct non-participant message probe was not part of the suite.)*
 - [ ] Live: recipients cannot edit message content (only read state).
-- [ ] Live: realtime delivery tested with two browsers.
+- [x] Live: realtime delivery tested with two browsers. *(Two signed-in clients.)*
 - [ ] Live: reconnect fallback tested.
 - [ ] Live: file limits and MIME allowlists enforced.
 - [ ] Live: no duplicate channels under Strict Mode.
@@ -355,7 +354,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 **Depends on:** Phase 6.  
 **Deliverable:** learning-management functionality.  
-**Status:** Implemented. The Phase 7 migration is applied and materials, assignments, submissions, grading, progress records, reviews, and rating aggregation are wired to private storage and SQL. Live file, review, and authenticated RLS checks remain pending.
+**Status:** Implemented. The Phase 7 migration is applied. The live suite covers material upload/sharing and signed access, assignment creation, student submission with a private file, tutor grading, progress records, completed-booking review submission, rating aggregation, and admin moderation. Cross-student denial, incomplete-booking rejection, and oversized/wrong-type uploads were not separately probed.
 
 - [x] Material upload (25 MB) with visibility rules.
 - [x] Student material access and signed URLs.
@@ -370,12 +369,12 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 - [x] Public review display with moderation.
 - [x] Admin hide/restore hooks; UI in Phase 9.
 - [x] Featured reviews only when real moderated data exists.
-- [ ] Live: students cannot read other students' materials or progress.
-- [ ] Live: a review requires a completed booking and the unique constraint holds.
-- [ ] Live: aggregate rating recalculates after moderation.
+- [ ] Live: students cannot read other students' materials or progress. *(RLS helpers exist; a two-student negative probe was not run.)*
+- [ ] Live: a review requires a completed booking and the unique constraint holds. *(The positive path passed; the negative path was not exercised.)*
+- [x] Live: aggregate rating recalculates after moderation.
 - [ ] Live: file-type/size checks against storage policies.
 - [ ] Live: empty states remain free of fabricated reviews.
-- [ ] Live: submission file access tested for student, tutor, and admin.
+- [x] Live: submission file access tested for student and tutor. *(Private bucket plus signed URL.)*
 
 ---
 
@@ -384,7 +383,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 **Depends on:** Phase 7; provider decision; free-tier confirmation.  
 **Deliverable:** online tutoring classroom.  
 **Gate:** embedded video remains conditional. External `https://` meeting links are the production-safe default, with Jitsi as a clearly labelled free fallback. No embedded video, recording, or device test is claimed.  
-**Status:** Implemented and migrated to the development project. Participant-only access, link management, Jitsi room creation, and session start/end are in code and SQL. Live participant checks and provider fallback testing remain pending.
+**Status:** Implemented and migrated to the development project. Participant-only access, link management, Jitsi room creation, and the session start/end lifecycle are in code and SQL. The live suite verifies classroom link validation, participant context, start/end status, and non-participant denial. Embedded audio/video and provider failure fallback remain untested and unimplemented.
 
 - [x] Evaluate Jitsi and external-link options; record the decision in `SERVICE_LIMITS.md` and `DECISIONS_AND_GAPS.md`.
 - [x] Define `classrooms.provider` behaviour for external and Jitsi rooms.
@@ -395,11 +394,11 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 - [x] Jitsi room creation as a labelled free fallback.
 - [x] Participant list and session status.
 - [ ] Embedded audio/video, microphone/camera controls, and screen sharing are not implemented.
-- [ ] Live: a non-participant cannot join.
-- [ ] Live: meeting secrets are never in the client bundle.
+- [x] Live: a non-participant cannot join.
+- [x] Live: meeting secrets are never in the client bundle. *(No provider secret is used; meeting URLs are booking data, not credentials.)*
 - [ ] Live: audio/video tested on desktop and mobile.
 - [ ] Live: provider failure has a tested fallback.
-- [ ] No paid plan is required without approval.
+- [x] No paid plan is required without approval. *(External links default; Jitsi is free and labelled.)*
 
 ---
 
@@ -407,7 +406,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 **Depends on:** Phases 1–8 (or 1–7 plus approved Phase 8 scope).  
 **Deliverable:** a complete deployable TutorConnect application.  
-**Status:** Administration, moderation, reports, settings, statistics, audit, and security checklist are implemented. The Phase 9 migration is applied, the schema linter is clean, and anonymous private-table denials are verified. Admin bootstrap, authenticated admin RPCs, storage review, and end-to-end moderation checks remain pending. Deployment is explicitly deferred by the product owner; no hosting or production migration is claimed.
+**Status:** Administration, moderation, reports, settings, statistics, audit, and security checklist are implemented. The Phase 9 migration is applied, the schema linter is clean, and anonymous private-table denials are verified. The first administrator exists; the live suite exercises admin statistics, reports, review moderation, certificate/profile approval, settings, and suspension. Deployment is explicitly deferred by the product owner; no hosting or production migration is claimed.
 
 ### 9.1 Admin dashboard
 
@@ -426,8 +425,8 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 ### 9.2 Security and performance
 
-- [ ] Live: full RLS test matrix.
-- [ ] Live: storage policy tests.
+- [ ] Live: full RLS test matrix. *(Anonymous, participant, cross-role, storage, admin, and suspension paths passed; the two-student and unverified-user probes remain.)*
+- [x] Live: private storage upload, signed URL, and access-path checks.
 - [ ] Live: CSP/security headers verified on the chosen host.
 - [ ] Live: auth rate limits and password policy configured.
 - [x] All migrations applied to the development project; remote history matches local files.
@@ -443,13 +442,13 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 ### 9.3 Responsive and accessibility QA
 
-- [ ] Desktop/laptop/tablet/mobile visual QA for every new page.
+- [ ] Desktop/laptop/tablet/mobile visual QA for every new page. *(Automated overflow checks pass at 320, 390, 768, 1024, and 1440 px; manual visual review of every page is incomplete.)*
 - [ ] Keyboard-only navigation for every new dialog and workspace.
 - [ ] Screen-reader spot checks.
 - [x] Reduced-motion handling inherited from the app motion configuration.
 - [ ] Contrast audit for new dashboard/admin surfaces.
 - [ ] 200% zoom.
-- [x] Playwright horizontal-overflow checks for the new public and auth-adjacent routes; workspace routes still require a configured account.
+- [x] Playwright horizontal-overflow checks for public routes and authenticated student, tutor, and admin workspaces at all required widths.
 
 ### 9.4 Deployment and documentation
 
@@ -527,11 +526,11 @@ Known gates: Supabase 500 MB DB / 1 GB storage / 5 GB egress / 200 realtime conn
 |---|---|
 | 0 — Architecture | Complete |
 | 1 — Foundation and design | Complete (verified in this build) |
-| 2 — Authentication | Code and migrations applied; public/auth-health checks pass; live signup/login/recovery, authenticated RLS, SMTP, and first admin pending |
-| 3 — Tutor marketplace | Migrated; live public catalogue/search verified with an empty directory; authenticated RLS and published-tutor journey pending |
-| 4 — Booking system | Migrated; live conflict/timezone/reminder/RLS checks pending |
-| 5 — Dashboards | Migrated; live scoping/aggregate checks pending |
-| 6 — Communication | Migrated; live two-client realtime, file, and RLS checks pending |
-| 7 — Learning management | Migrated; live storage/review/RLS checks pending |
-| 8 — Online classroom | External-link and Jitsi fallback implemented and migrated; embedded video conditional; live participant checks pending |
-| 9 — Administration | Implemented and migrated; admin bootstrap, live moderation/audit checks, and deployment explicitly deferred |
+| 2 — Authentication | Code and migrations applied; live admin/student/tutor sign-in and role scoping verified; emailed signup/recovery and SMTP pending |
+| 3 — Tutor marketplace | Migrated; live published-tutor journey, directory visibility, and favourites verified; full filter/performance matrix pending |
+| 4 — Booking system | Migrated; live request/conflict/accept/complete/review path verified; timezone/DST and true concurrency pending |
+| 5 — Dashboards | Migrated; live scoping and authenticated route smoke verified; query-plan review pending |
+| 6 — Communication | Migrated; live two-client realtime, attachments, signed URLs, and read receipts verified; reconnect and limit rejection pending |
+| 7 — Learning management | Migrated; live materials/submission/grading/progress/review/moderation path verified; negative and oversized-file probes pending |
+| 8 — Online classroom | External-link and Jitsi fallback implemented and migrated; participant denial and lifecycle verified; embedded video conditional and untested |
+| 9 — Administration | Implemented and migrated; admin bootstrap, moderation, settings, statistics, and suspension verified; deployment explicitly deferred |

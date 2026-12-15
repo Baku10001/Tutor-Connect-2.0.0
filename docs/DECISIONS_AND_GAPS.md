@@ -24,7 +24,7 @@
 | **Conflict** | Phase 8 appears mandatory in the phase list, while Section 15 says the marketplace must not depend on it. |
 | **Impact** | Video provider choice, meeting lifecycle, recording, permissions, and cost. |
 | **Proposed resolution** | Ship the marketplace with external meeting links stored in `bookings.meeting_url` / `classrooms` (`provider = 'external'`). Keep the `classrooms` table and provider abstraction ready. Treat embedded video as a conditional Phase 8 deliverable after a free provider is approved. Do not claim an integrated classroom until it is implemented and tested. |
-| **Status** | Applied in Phases 4 and 8: external `https://` meeting links are the default, Jitsi is a labelled free fallback, and the participant-only classroom/session lifecycle is migrated. Embedded audio/video, recording, and device testing remain conditional and unimplemented; live provider checks are pending. |
+| **Status** | Applied in Phases 4 and 8: external `https://` meeting links are the default, Jitsi is a labelled free fallback, and the participant-only classroom/session lifecycle is migrated. The live suite verifies participant access, non-participant denial, link validation, and start/end status. Embedded audio/video, recording, device testing, and provider-failure fallback remain conditional and unimplemented. |
 
 ### D-02 — Admin role storage and first-admin bootstrap
 
@@ -33,7 +33,7 @@
 | **Spec references** | Section 5.3 and Section 21: admin privileges must be enforced server-side; must not use a user-editable role field. |
 | **Gap** | The spec does not define where roles live or how the first admin is created. |
 | **Proposed resolution** | `public.user_roles` is the only source of truth, with no user write grants. `private.is_admin()` is a `security definer` helper used by RLS/RPCs. The first admin is created by a local secret-key script or a manual SQL action, then audited. Admin UI cannot grant the admin role. |
-| **Status** | Applied in Phase 2: `public.user_roles` + `private.is_admin()` + local `npm run admin:create`. The development project is linked and all migrations are applied; the bootstrap has not been run because `.env.admin` and the first-admin identity are still outstanding. The Phase 9 admin-action audit trail is migrated. |
+| **Status** | Applied in Phase 2: `public.user_roles` + `private.is_admin()` + local `npm run admin:create`. The development project is linked, all migrations are applied, and the first administrator was created and signed in successfully; its live admin RPCs were exercised. The Phase 9 admin-action audit trail is migrated. Production admin identity remains a launch decision. |
 
 ### D-03 — One account, multiple roles
 
@@ -96,7 +96,7 @@
 | **Spec references** | Tutors must complete profiles before appearing in search; admin verifies qualifications; certificates are sensitive. |
 | **Gap** | "Complete", "verified", "published", and "active" are separate states but the spec does not define their precedence. |
 | **Proposed resolution** | A tutor appears in search only when verification is `verified`, `is_published = true`, and the account is `active`. Verification submission requires the core professional fields, publishing requires at least 80% completion, and a published profile is automatically unpublished if its completion later falls below 80%. Certificates are private and readable only by the owner/admin. Rejection reasons are visible to the tutor; admin notes are private. |
-| **Status** | Applied in Phases 3 and 9 and migrated to the development project, including the completion-to-publish guard. Live directory/verification checks with real tutor and admin accounts are pending. |
+| **Status** | Applied in Phases 3 and 9 and migrated to the development project, including the completion-to-publish guard. The live suite completes a tutor profile, obtains certificate and profile approval as admin, confirms directory visibility only after verification/publishing, and confirms suspension hides the profile. |
 
 ### D-10 — Payments are not specified
 
@@ -168,7 +168,7 @@
 | **Spec references** | Admin moderates reported users/reviews; privacy of messages is implied. |
 | **Conflict** | Moderation may require reading reported content, but blanket admin access violates privacy. |
 | **Proposed resolution** | Admins do not get default SELECT on private messages. Reported message content is attached to the report by the reporter (or reviewed through an explicit, audited moderation path). Certificate access is read-only and audited. |
-| **Status** | Applied in Phases 3 and 9: admins have no default `SELECT` on messages; reported content is attached to the report by the reporter; certificate admin reads use the RLS admin policy and certificate verification changes go through the audited `admin_set_certificate_verification()` RPC. Live certificate/report audits are pending. |
+| **Status** | Applied in Phases 3 and 9: admins have no default `SELECT` on messages; reported content is attached to the report by the reporter; certificate admin reads use the RLS admin policy and certificate verification changes go through the audited `admin_set_certificate_verification()` RPC. Live certificate verification and report moderation passed; direct inspection of the resulting audit rows was not part of the suite. |
 
 ### D-18 — SPA SEO and social previews
 
@@ -305,7 +305,7 @@
 1. **Payments:** Is the platform expected to collect money, or is payment settled directly between student and tutor? (D-10 — current implementation assumes offline settlement.)
 2. **Dual roles:** Can one person be both a student and a tutor on one account? (D-03 — current implementation is one role per account.)
 3. **Classroom:** Is Phase 8 mandatory for the final submission, or is an external meeting link acceptable? (D-01 — external links and Jitsi fallback are implemented; embedded video is not.)
-4. **First admin:** Which email/identity should own the admin role? (D-02 — required to run the bootstrap.)
+4. **First admin:** Which identity should own the production admin role? (D-02 — the development admin exists; production bootstrap is still required.)
 5. **Domain/contact:** Will a custom domain and support email be available, or should the launch use `pages.dev` and a documented contact placeholder? (D-23)
 6. **Group classes:** Are group classes required in the final product? (D-04 — current implementation is one student per booking.)
 7. **Booking policy:** Should pending requests expire, and after how long? (D-25 — 48 hours is implemented; confirm the default and the operator schedule.)
@@ -313,4 +313,4 @@
 9. **Verification evidence:** Should a profile photo and at least one certificate become mandatory before verification submission? (D-16 — implemented but not currently required.)
 10. **SMTP:** Which free provider and sender domain should be used for confirmation and recovery email? (D-11)
 
-Until these are answered, the implementation follows the applied defaults above. The development project is linked, all migrations are applied, and the public schema linter is clean. Authenticated RLS, storage, realtime, booking, classroom, and admin workflows remain pending live verification with real accounts.
+Until these are answered, the implementation follows the applied defaults above. The development project is linked, all twelve migrations are applied, and the public schema linter is clean. Authenticated RLS, private storage, realtime delivery, booking/conflict handling, classroom lifecycle, reviews, learning, admin moderation, and suspension have been exercised live with real accounts; email delivery, true concurrency/DST, reconnect behavior, and production hardening remain open.

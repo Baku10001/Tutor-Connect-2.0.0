@@ -1,6 +1,6 @@
 # TutorConnect — Database Schema and Relationships
 
-**Status (2026-12-14):** The Phase 2–9 migrations are applied to the linked development project `tutorconnect-dev`. Remote migration history matches the local files, the public schema linter is clean, and `src/types/database.types.ts` is generated from the live schema. Anonymous catalogue/search reads and private-table grant denials have been verified through REST; authenticated RLS, storage, realtime, booking-conflict, and classroom behaviour remain unverified until real accounts are exercised. Treat those areas as designed and locally reviewed, not live-verified.  
+**Status (2026-12-15):** The Phase 2–9 migrations are applied to the linked development project `tutorconnect-dev`. Remote migration history matches the local files, the public schema linter is clean, and `src/types/database.types.ts` is generated from the live schema. Anonymous catalogue/search reads and private-table grant denials are verified through REST. The authenticated live suite exercises real student, tutor, and admin sessions across RLS, private storage, realtime, bookings/conflicts, classroom lifecycle, reviews, learning, and moderation. Email delivery, reconnect behavior, true concurrency/DST, and production hardening remain open; treat those as designed and locally reviewed, not live-verified.  
 **Database:** Supabase PostgreSQL 17.12 (development project)  
 **Conventions:** UUID primary keys, `timestamptz` in UTC, `numeric(10,2)` money, `text` for flexible content, enums for closed sets, RLS on every table.
 
@@ -1092,7 +1092,7 @@ No fake testimonials. Featured reviews are genuine rows from completed bookings;
 
 ## 10. Migration Order
 
-**Applied status:** the ten migrations implement steps 1–19. The development project has them applied, remote history matches the local files, and `db lint` is clean. Catalog seeds are loaded; the optional demo seed is not. `btree_gist`, booking tables/RPCs, storage buckets, and the realtime publication are present in the applied schema, but authenticated RLS, file access, realtime delivery, and conflict behaviour still require live tests with real accounts.
+**Applied status:** the twelve migrations implement steps 1–19. The development project has them applied, remote history matches the local files, and `db lint` is clean. Catalog seeds are loaded; the optional demo seed is not. `btree_gist`, booking tables/RPCs, storage buckets, and the realtime publication are present in the applied schema. The authenticated live suite exercises RLS allow/deny paths, private file access, realtime delivery, booking conflicts, classroom lifecycle, learning, and moderation with real accounts; email delivery, reconnect behavior, and true concurrency/DST remain unverified.
 
 1. Extensions: `pgcrypto`, `btree_gist`, `pg_trgm`.
 2. Enums.

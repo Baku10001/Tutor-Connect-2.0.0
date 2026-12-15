@@ -68,12 +68,14 @@ export async function createJitsiRoom(bookingId: string) {
 
 export async function startClassroom(bookingId: string) {
   const supabase = getSupabaseClient()
-  const { error } = await supabase.rpc('start_classroom', { p_booking_id: bookingId })
+  const { data, error } = await supabase.rpc('start_classroom', { p_booking_id: bookingId })
   throwIfError(error, 'Could not start the classroom.')
+  return data as ClassroomRow['status']
 }
 
 export async function endClassroom(bookingId: string) {
   const supabase = getSupabaseClient()
-  const { error } = await supabase.rpc('end_classroom', { p_booking_id: bookingId })
+  const { data, error } = await supabase.rpc('end_classroom', { p_booking_id: bookingId })
   throwIfError(error, 'Could not end the classroom.')
+  return data as ClassroomRow['status']
 }

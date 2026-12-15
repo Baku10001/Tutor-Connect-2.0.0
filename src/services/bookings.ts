@@ -271,7 +271,8 @@ export async function fetchNotifications(limit = 50): Promise<Notification[]> {
   await syncUpcomingSessionNotifications()
   const { data, error } = await supabase
     .from('notifications')
-    .select('*')
+    // Column-level grants keep dedupe_key internal, so `select *` is rejected.
+    .select('id, user_id, type, title, body, href, entity_type, entity_id, read_at, created_at')
     .order('created_at', { ascending: false })
     .limit(limit)
   throwIfError(error, 'Could not load notifications.')

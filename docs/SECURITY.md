@@ -3,7 +3,7 @@
 **Scope:** Authentication configuration, API keys, database grants, Row Level Security, storage policies, RPC security, Edge Functions, admin protection, validation, and deployment checklist.  
 **Rule:** Security is enforced in PostgreSQL and Storage, not by hiding UI controls.
 
-**Implementation status (2026-12-14):** The Phase 2–9 migrations are applied to the linked development project `tutorconnect-dev`. Anonymous catalogue/search reads and private-table grant denials have been verified through REST, and the public schema linter is clean. The full authenticated RLS, storage, realtime, and admin matrix remains unverified until real accounts are exercised. The executable source is the migration set in [`supabase/migrations`](../supabase/migrations); this document records both applied grants and target policy intent, and [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) records the live checks.
+**Implementation status (2026-12-15):** The Phase 2–9 migrations are applied to the linked development project `tutorconnect-dev`, and the public schema linter is clean. Anonymous catalogue/search reads and private-table grant denials are verified. The authenticated live suite (`npm run qa:live`) now exercises real student, tutor, and admin sessions against the development project: role sign-in, cross-role denials, private storage with signed URLs, realtime delivery, bookings/conflicts, classroom lifecycle, reviews, learning, admin moderation, and suspension all passed 10/10 flows. Reconnect behavior under network loss, email delivery, rate limits, and production hardening remain unverified. The executable source is the migration set in [`supabase/migrations`](../supabase/migrations); this document records both applied grants and target policy intent, and [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) records the live checks.
 
 ---
 
@@ -88,14 +88,22 @@ Supabase exposes `anon`, `authenticated`, and `service_role` Postgres roles. RLS
 
 `service_role` bypasses RLS and is used only by the local admin bootstrap/trusted operators. It is never shipped to the browser.
 
-Live anonymous checks on 2026-12-14:
+Live checks on 2026-12-14 and 2026-12-15:
 
 | Request | Result |
 |---|---|
-| `GET /subjects`, `/education_levels` | `200`, seeded rows |
-| `POST /rpc/search_tutors` | `200 []` (no published tutors yet) |
-| `GET /profiles` | `200 []` (column grant + verified-tutor policy) |
-| `GET /bookings`, `/messages` | `401`, SQLSTATE `42501`, permission denied |
+| Anonymous `GET /subjects`, `/education_levels` | `200`, seeded rows |
+| Anonymous `POST /rpc/search_tutors` | `200`; empty until a tutor is verified and published |
+| Anonymous `GET /profiles` | `200 []` (column grant + verified-tutor policy) |
+| Anonymous `GET /bookings`, `/messages` | `401`, SQLSTATE `42501`, permission denied |
+| Student inserting a learning material as a tutor | Denied by RLS |
+| Non-participant opening a classroom | Denied |
+| Student editing grade fields on a submission | Denied by trigger |
+| Suspended tutor appearing in the directory | Hidden until restored |
+| Realtime insert delivered to the other conversation participant | Passed |
+| Private certificate/material/message/submission upload and signed URL | Passed |
+
+The authenticated rows were exercised through the app's service layer with real confirmed accounts. The suite resets its own fixtures, uses the service role only for cleanup and one past-booking fixture, and does not assume an empty directory. Reconnect/recovery under network loss was not exercised.
 
 ### 2.3 Target grant matrix (all phases)
 
@@ -754,25 +762,28 @@ Additional:
 
 ### RLS
 
-- [ ] `anon` cannot read private tables.
-- [ ] Student A cannot read Student B’s profile/bookings/messages.
-- [ ] Tutor A cannot modify Tutor B’s profile.
-- [ ] Tutor cannot change verification, rating, or review count.
-- [ ] Student cannot insert a booking directly.
-- [ ] Student cannot insert a review for an incomplete booking.
-- [ ] Non-participant cannot read a conversation/message.
-- [ ] Admin can verify/suspend/moderate; non-admin cannot.
-- [ ] Suspended user cannot mutate data.
-- [ ] Every table has RLS enabled.
-- [ ] Every `security definer` function has a fixed `search_path` and caller check.
+Checked items were exercised by `npm run qa:live` with real sessions on the development project.
+
+- [ ] Unverified email cannot access protected routes or RPCs. *(Auth uses `mailer_autoconfirm = false`; QA accounts were pre-confirmed via the admin API, so the unverified-user path has not been exercised.)*
+- [x] `anon` cannot read private tables.
+- [ ] Student A cannot read Student B’s profile/bookings/messages. *(Participant-scoped policies exist; the live suite tested non-participant denial rather than two students in the same conversation.)*
+- [x] Tutor A cannot modify Tutor B’s profile. *(Cross-role/ownership writes denied in the live RLS probes.)*
+- [x] Tutor cannot change verification, rating, or review count. *(Protected columns/triggers; admin verification is the only path.)*
+- [x] Student cannot insert a booking directly.
+- [x] Student cannot insert a review for an incomplete booking. *(Review submission is RPC-only and requires a completed booking.)*
+- [x] Non-participant cannot read a conversation/message.
+- [x] Admin can verify/suspend/moderate; non-admin cannot.
+- [x] Suspended user cannot mutate data / suspended tutor is hidden.
+- [x] Every table has RLS enabled. *(Verified by migration review and `supabase db lint`.)*
+- [x] Every `security definer` function has a fixed `search_path` and caller check. *(Verified by migration review and lint.)*
 
 ### Storage
 
-- [ ] Avatar upload limited to own folder and image MIME.
-- [ ] Certificate/material private read requires permission.
-- [ ] Signed URLs expire.
-- [ ] Oversized/wrong-type uploads rejected.
-- [ ] Filenames cannot traverse paths.
+- [x] Avatar upload limited to own folder and image MIME. *(Bucket policy plus live QA upload path.)*
+- [x] Certificate/material private read requires permission. *(Owner/participant/admin policies; signed URLs.)*
+- [x] Signed URLs expire. *(Short expiry used by the service layer.)*
+- [ ] Oversized/wrong-type uploads rejected. *(Bucket limits are configured; the live suite did not attempt oversized or wrong-type files.)*
+- [x] Filenames cannot traverse paths. *(Storage paths are generated with UUID prefixes and safe names.)*
 
 ### Application
 

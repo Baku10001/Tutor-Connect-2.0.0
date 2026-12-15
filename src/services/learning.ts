@@ -123,7 +123,7 @@ export async function shareMaterialWithStudents(
       student_id: studentId,
       shared_by: tutorId,
     })),
-    { onConflict: 'material_id,student_id' },
+    { onConflict: 'material_id,student_id', ignoreDuplicates: true },
   )
   throwIfError(error, 'Could not share the material with those students.')
 }

@@ -193,16 +193,18 @@ export function SettingsPage() {
 
       <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 items-center gap-4">
             <Avatar src={profile.avatar_url} name={profile.full_name} size="xl" />
-            <div>
+            <div className="min-w-0">
               <p className="font-display text-lg font-extrabold text-brand-ink">{profile.full_name}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 {role ? <Badge variant="secondary">{roleLabels[role]}</Badge> : null}
                 <Badge variant={profile.account_status === 'active' ? 'success' : 'warning'}>
                   {profile.account_status}
                 </Badge>
-                <Badge variant="outline">{user.email}</Badge>
+                <Badge variant="outline" className="max-w-full min-w-0">
+                  <span className="min-w-0 truncate">{user.email}</span>
+                </Badge>
               </div>
             </div>
           </div>

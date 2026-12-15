@@ -245,8 +245,9 @@ test('does not overflow horizontally on mobile', async ({ page, isMobile }) => {
   }
 })
 
-test('does not overflow horizontally at 320, 768, or 1024 px', async ({ page }, testInfo) => {
+test('does not overflow horizontally at 320, 390, 768, 1024, or 1440 px', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium', 'Breakpoint check runs once')
+  test.setTimeout(180_000)
 
   const check = async () => {
     for (const path of [
@@ -272,7 +273,7 @@ test('does not overflow horizontally at 320, 768, or 1024 px', async ({ page }, 
     }
   }
 
-  for (const width of [320, 768, 1024]) {
+  for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: width < 768 ? 844 : 1000 })
     await check()
   }

@@ -1,6 +1,6 @@
 # Supabase Setup — Authentication through Administration
 
-**Status (2026-12-14):** The development project `tutorconnect-dev` is linked and all Phase 2–9 migrations are applied. The public schema linter passes, the public catalogue and search work anonymously, private tables deny anonymous reads, and the public Playwright suite passes against the configured build. The first administrator, authenticated RLS/storage/realtime checks, custom SMTP, backups, monitoring, and hosting are still pending. Nothing in this document should be read as production verification.
+**Status (2026-12-15):** The development project `tutorconnect-dev` is linked and all twelve migrations are applied. The public schema linter passes. Anonymous catalogue/search reads and private-table denials are verified, the first administrator exists, and the authenticated live QA suite passes 10/10 flows with real student, tutor, and admin accounts. Storage, realtime delivery, bookings, classroom lifecycle, reviews, learning, moderation, and suspension were exercised against the live backend. Custom SMTP/email delivery, backups, monitoring, and hosting are still pending. Nothing in this document should be read as production verification.
 
 The public marketing site runs without Supabase. Without browser-safe env values, data-backed pages show explicit "backend not configured" states and auth forms stay disabled.
 
@@ -18,6 +18,8 @@ The public marketing site runs without Supabase. Without browser-safe env values
 | Confirm email | Required (`mailer_autoconfirm = false`) |
 | Anonymous sign-ins | Disabled |
 | Custom SMTP | Not configured or verified |
+| First administrator | Created locally with `npm run admin:create` |
+| Live QA accounts | Two confirmed student/tutor accounts, local-only `.env.test` |
 | Hosting | Deferred; no host configured |
 
 Do not paste the secret key into chat, tickets, logs, or docs. It belongs only in the local, git-ignored `.env.admin` file used by the first-admin script.
@@ -50,6 +52,8 @@ The migrations are applied in filename order:
 | `20261214000700_phase9_admin.sql` | Admin RPCs, reports, certificate verification, settings, audit |
 | `20261214000800_lint_fixes.sql` | Lint follow-up for reschedule/admin verification functions |
 | `20261214000900_publish_completion_guard.sql` | Auto-unpublish below 80% completion; reject publishing incomplete profiles |
+| `20261214001000_service_role_grants.sql` | Grants required by the local admin bootstrap and service-role QA cleanup |
+| `20261215000100_notifications_dashboard_fix.sql` | Dashboard reads explicit granted notification columns instead of `select *` |
 
 ### CLI path (used for this project)
 
@@ -71,8 +75,8 @@ Paste each migration in filename order into **SQL Editor** and run it once. This
 
 ### Current migration state
 
-- All ten versions above are recorded remotely.
-- `supabase db lint --remote --schema public` reports **no schema errors**.
+- All twelve versions above are recorded remotely and match the local filenames.
+- `supabase db lint --remote --schema public --level warning --fail-on error` reports **no schema errors**.
 - `src/types/database.types.ts` was generated from the linked project with `supabase gen types typescript --linked --schema public`.
 
 ### Verify catalog seeds
@@ -100,7 +104,7 @@ In **Authentication → URL Configuration**, set:
 | Site URL | `http://localhost:5173` |
 | Redirect URLs | `http://localhost:5173/**` |
 
-**Not yet verified.** If the Site URL still points at a different port or the redirect allowlist is empty, confirmation and recovery links will not return to the app. Add the production host and `/**` pattern only when hosting is approved.
+Password sign-in and persistent browser sessions are verified. **Email redirect targets remain unverified**: if the Site URL still points at a different port or the redirect allowlist is empty, confirmation and recovery links will not return to the app. Add the production host and `/**` pattern only when hosting is approved.
 
 In **Authentication → Policies / Settings**, require at least 8 characters with letters and numbers, keep rate limits on, and use a short JWT expiry with refresh-token rotation. The password policy and rate-limit values have not been audited against the client schemas yet.
 
@@ -117,9 +121,9 @@ Reference templates are committed at [`supabase/templates/confirmation.html`](..
 
 **Sign-out scope:** normal sign-out affects only the current browser. A completed password reset calls Supabase's global sign-out and only claims "existing sessions have been revoked" when that call succeeds.
 
-## 5. Create the first administrator
+## 5. First administrator and QA accounts
 
-Admin cannot be self-registered and cannot be granted from browser metadata. The first admin is still pending. Use the local script:
+Admin cannot be self-registered and cannot be granted from browser metadata. **The development administrator has been created locally.** The script remains the supported bootstrap for any new environment:
 
 ```bash
 cp .env.admin.example .env.admin
@@ -136,8 +140,13 @@ The script:
 - Upserts the single role row to `admin`.
 - Verifies the role and prints only the email, user ID, and role.
 - Never prints the password or secret key.
+- Reports the structured Supabase error (code, message, details, hint) instead of only a generic failure.
 
-Use a unique password of at least 12 characters. If the email already exists, the script promotes that account without changing its password. `.env.admin` is git-ignored.
+Use a unique password of at least 12 characters. If the email already exists, the script promotes that account without changing its password. `.env.admin` is git-ignored. The missing `service_role` table privileges that blocked the first run are fixed by `20261214001000_service_role_grants.sql`.
+
+### Development-only QA accounts
+
+`npm run test:users:create` creates or refreshes two confirmed accounts (student and tutor), assigns their roles, and writes `.env.test`. That file is git-ignored and is read only by the live QA suite and the authenticated browser smoke. The accounts use reserved `.test` addresses; no email is sent.
 
 Alternative: create the user in the dashboard, then run the equivalent SQL as a trusted operator:
 
@@ -151,45 +160,90 @@ Never expose this SQL through the client or an unauthenticated endpoint.
 
 ## 6. What has been verified live
 
-Run from the workspace on 2026-12-14:
+Run from the workspace on 2026-12-14 and 2026-12-15.
+
+### Platform and public access
 
 | Check | Result |
 |---|---|
-| Project reachability and auth health | Healthy (`GoTrue v2.199.0`) |
-| Applied migrations | All ten match local history |
+| Project reachability and auth health | Healthy |
+| Applied migrations | All twelve match local history |
 | Public schema lint | No errors |
 | Generated database types | Created at `src/types/database.types.ts` |
 | Anonymous `subjects` / `education_levels` reads | `200` with seeded rows |
-| Anonymous `search_tutors` RPC | `200`, empty result (no tutors yet) |
+| Anonymous `search_tutors` RPC | `200`; empty while no tutor is published |
 | Anonymous `profiles` read | `200 []`; column-filtered grant and verified-tutor policy |
 | Anonymous `bookings` read | `401`, SQLSTATE `42501`, permission denied |
 | Anonymous `messages` read | `401`, SQLSTATE `42501`, permission denied |
-| Public Playwright suite against configured build | 59 passed, 3 intentional mobile-only skips |
+| First administrator bootstrap | Created, signed in, role `admin`, `admin_dashboard_stats` returned all keys |
+| Public Playwright suite | 60 passed, 4 intentional skips (3 mobile-only checks and the duplicate authenticated smoke on mobile) |
+
+### Authenticated live service QA
+
+Command: `npm run qa:live`. The suite uses real confirmed accounts, browser-safe keys for service-layer calls, and the service role only for fixture cleanup and one past-booking fixture. It resets its own artifacts and does not assume an empty directory.
+
+| Flow | Result |
+|---|---|
+| Anonymous catalogue and private-table denials | Passed |
+| Real admin/student/tutor sign-in and roles | Passed |
+| Tutor profile completion, availability, certificate upload, verification request | Passed |
+| Admin certificate verification and tutor approval | Passed |
+| Verified, published tutor appears in the directory with credentials | Passed |
+| Favourites, conversation, realtime insert, read receipts, private attachment and signed URL | Passed |
+| Booking request, duplicate/conflict guard, tutor accept, classroom link and lifecycle, completion | Passed |
+| Review submission, aggregate rating/session stats, notification list | Passed |
+| Material upload/share/signed URL, assignment, student submission file, grading, progress record | Passed |
+| RLS denial when a student inserts a material as a tutor | Passed |
+| Admin reports, user/booking/subject/review screens, moderation, settings | Passed |
+| Suspension hides the tutor and profile restore reactivates it | Passed |
+
+Result: **10/10 tests passed** (25–39 seconds per full run, depending on network latency).
+
+### Authenticated browser smoke
+
+Command: `npm run e2e` (or `npx playwright test e2e/authenticated.spec.ts --project=chromium`).
+
+- Signs in through the real login form as student, tutor, and admin in separate browser contexts.
+- Visits 29 authenticated routes and asserts the expected page heading plus live dashboard markers.
+- Asserts no error panel appears on those routes and no page-level JavaScript error is thrown.
+- Confirms each role is redirected away from another role's workspace.
+- Checks every authenticated route for horizontal overflow at 320 and 390 px, and dense pages at 768, 1024, and 1440 px.
+
+### Defects found by live QA and fixed
+
+| Defect | Fix |
+|---|---|
+| `service_role` had no table privileges, so the admin bootstrap failed with SQLSTATE `42501` | `20261214001000_service_role_grants.sql` |
+| Dashboard RPCs used `select *` on `notifications`, which is column-granted and excludes `dedupe_key`; the app's notification list did the same | `20261215000100_notifications_dashboard_fix.sql` and an explicit column list in `src/services/bookings.ts` |
+| `startClassroom` / `endClassroom` discarded the status returned by the RPC | Services now return `live` / `ended` |
+| Re-sharing a material could conflict with the unique share row | Share upsert is idempotent (`ignoreDuplicates`) |
+| Long submission filenames overflowed at 320 px on student and tutor assignment pages | Strip the storage UUID from the display name and truncate the button text |
+| Long account email overflowed the settings header at 320 px | Constrain the flex child and truncate the email badge |
 
 Still unverified:
 
-- Signup, confirmation email delivery, login, recovery, and global sign-out with real accounts.
-- Authenticated RLS for student, tutor, and admin.
-- Private storage policies and signed URLs.
-- Realtime delivery and reconnect behavior.
-- Concurrent booking prevention, timezone/DST, and reminder dedupe at runtime.
-- Classroom participant checks and session lifecycle.
-- Admin RPC boundaries, certificate review, report lifecycle, and audit writes.
+- Confirmation, recovery, and resend emails: delivery, templates, rate limits, Site URL, and redirect allowlist.
+- Realtime reconnect/recovery under network loss and multiple simultaneous tabs.
+- Load, concurrency, and rate-limit behavior beyond the tested single-user flows.
+- Jitsi availability and embedded audio/video (external `https://` links are the production-safe default).
+- Backups, monitoring, alerting, incident response, and hosting.
 
 ## 7. Authenticated verification checklist
 
-With `npm run dev` running and a confirmed admin account:
+Status after the 2026-12-15 live runs:
 
-1. Run `npm run admin:create`, sign in at `/login`, and confirm `/admin` opens while `/student` and `/tutor` workspace routes reject the admin role.
-2. Create one student and one tutor account. If using the app's registration, confirm the emails; otherwise use the Supabase admin API for development-only confirmed accounts.
-3. Student: complete onboarding, save a tutor, request a booking, cancel or reschedule it, and open the notifications page.
-4. Tutor: complete the workspace, add subjects/services/availability, submit verification, and confirm the profile is not public before approval.
-5. Admin: approve the tutor, inspect qualifications/certificates, publish the profile, and confirm it appears in `/find-tutors` only after approval and publishing.
-6. Student and tutor: accept/decline, reschedule, complete, review, message, attach files, and check read receipts. Use two browsers for realtime.
-7. Tutor: upload a material and an assignment; student submits text plus a file; tutor grades it; student sees the grade and progress.
-8. Both participants: open `/classroom/:bookingId`; a non-participant must be rejected. Open an external meeting link in a new tab; test the Jitsi fallback only as a labelled fallback.
-9. Admin: hide/restore a review, resolve a report, change a non-admin user's status, edit a subject, and confirm the audit log has entries.
-10. Re-run `npm run check`, `npm run e2e`, and the SQL/REST RLS matrix with real sessions.
+1. **Verified:** first admin created; admin sign-in opens `/admin`; role guards redirect other workspaces.
+2. **Verified for development:** confirmed student and tutor accounts exist; direct role sign-in works. Signup and email confirmation delivery remain unverified.
+3. **Verified:** student favourites, booking request, accept/decline, completion, notifications, materials, assignments, and progress are covered by `npm run qa:live`.
+4. **Verified:** tutor onboarding data, services, availability, certificate upload, verification submission, and unpublished-before-approval behavior are covered.
+5. **Verified:** admin certificate verification, tutor approval, and visibility in `/find-tutors` only after verification and publishing.
+6. **Verified:** messaging, realtime insert delivery, private attachment upload and signed URL, read receipts, and booking notifications.
+7. **Verified:** material sharing, student submission file, tutor grading, progress records, and student-visible results.
+8. **Verified:** classroom link validation, participant context, start/end lifecycle, and non-participant denial. External links are the default; Jitsi remains a labelled fallback.
+9. **Verified:** report creation/resolution, review moderation, user/booking/subject screens, settings, and admin statistics.
+10. **Verified:** `npm run check`, `npm run e2e` (60 passed, 4 intentional skips), `npm run qa:live` (10/10), migration parity, and schema lint.
+
+**Still manual:** signup and confirmation-email delivery, recovery link in a real inbox, Site URL/redirect allowlist, custom SMTP, backup restore, monitoring, production hosting, and Jitsi/embedded-video availability.
 
 ## 8. RLS and privilege matrix
 
@@ -231,6 +285,11 @@ Expected behavior:
 | Non-participant reading a booking, message, or classroom | Zero rows / denied |
 | Student editing a submission's grade fields | Denied by protection trigger |
 | Notification duplicate reminder for the same session | Deduplicated |
+| User selecting `*` from `notifications` | Denied, because `dedupe_key` has no column grant; select the public notification columns explicitly |
+| Student inserting a learning material as a tutor | Denied by RLS |
+| Suspended tutor publishing or appearing in the directory | Denied / hidden until restored |
+
+The allow/deny rows above were exercised through the live service layer with real student, tutor, and admin sessions on 2026-12-15. Storage uploads/downloads used private buckets and short-lived signed URLs. Realtime delivery was verified with a second signed-in client; reconnect behavior was not.
 
 Use the dashboard SQL editor with `set role authenticated` and `request.jwt.claims` only for controlled experiments. Real browser sessions are required for the final matrix.
 
@@ -255,26 +314,28 @@ Use the dashboard SQL editor with `set role authenticated` and `request.jwt.clai
 Mark these only after a live project passes them:
 
 - [x] `.env.local` has the project URL and publishable key; no secret key is present.
-- [x] All ten migrations applied cleanly; remote history matches local files.
+- [x] All twelve migrations applied cleanly; remote history matches local files.
 - [x] Public schema lint is clean.
 - [x] Database types generated from the linked project.
 - [x] Anonymous catalogue/search reads and private-table denials verified.
-- [x] Public Playwright suite passes against the configured build.
+- [x] Public and authenticated Playwright suites pass against the configured build (60 passed, 4 documented skips).
+- [x] Authenticated live suite passes 10/10 flows with real student, tutor, and admin accounts.
 - [ ] Email confirmation and custom SMTP configured; test messages delivered.
 - [ ] Site URL and redirect allowlist include localhost and, later, the production host.
-- [ ] Student registration → verification → login → account → logout passes.
-- [ ] Tutor registration with real seeded subjects passes.
+- [ ] Student registration → verification → login → account → logout passes. *(Password sign-in/out is verified; registration and confirmation delivery are not.)*
+- [ ] Tutor registration with real seeded subjects passes. *(The QA tutor was pre-confirmed and its profile completed through the service layer.)*
 - [ ] Recovery link updates the password; the reset signs out other sessions; the old password no longer works.
-- [ ] Protected-route redirect and unverified-user redirect pass with real sessions.
-- [ ] RLS allow/deny checks pass for anon, student, tutor, and admin.
-- [ ] Private storage policies and signed URLs pass for certificates, attachments, materials, and submissions.
-- [ ] Realtime delivery and reconnect fallback pass with two browsers.
-- [ ] First admin created with `npm run admin:create`; role survives sign-out/in.
-- [ ] Admin verification, moderation, reports, settings, and audit writes pass.
-- [ ] Booking conflict, timezone/DST, reschedule, completion, and reminder checks pass.
-- [ ] Classroom participant and session-lifecycle checks pass.
-- [ ] No secret key appears in the bundle, network payloads, logs, or git.
+- [ ] Protected-route redirect and unverified-user redirect pass with real sessions. *(Role redirects pass; the unverified-user path is untested.)*
+- [x] RLS allow/deny checks pass for anon, student, tutor, and admin.
+- [x] Private storage policies and signed URLs pass for certificates, attachments, materials, and submissions.
+- [x] Realtime delivery passes with two signed-in clients.
+- [ ] Realtime reconnect fallback passes under network loss.
+- [x] First admin created with `npm run admin:create`; role survives sign-out/in.
+- [x] Admin verification, moderation, reports, and settings pass. *(Audit-row inspection was not part of the suite.)*
+- [ ] Booking conflict, timezone/DST, reschedule, completion, and reminder checks all pass. *(Conflict, completion, and review passed; the others remain.)*
+- [x] Classroom participant and session-lifecycle checks pass.
+- [x] No secret key appears in the bundle, network payloads, logs, or git.
 - [ ] Backups, monitoring, and incident contacts are configured before launch.
-- [ ] Responsive auth and workspace pages reviewed at 320, 390, 768, 1024, and 1440 px.
+- [ ] Responsive auth and workspace pages visually reviewed at 320, 390, 768, 1024, and 1440 px. *(Automated overflow checks pass at every width; manual review is incomplete.)*
 
 Until this checklist is complete, keep the honest "not live-verified" language in project docs. Hosting and production remain deferred by the product owner.

@@ -308,14 +308,21 @@ export function TutorAssignmentsPage() {
                               type="button"
                               variant="outline"
                               size="sm"
-                              className="mt-2"
+                              className="mt-2 max-w-full"
                               onClick={() =>
                                 void openSubmission(assignment.submission!.attachment_path!)
                               }
                             >
                               <FileText aria-hidden="true" />
-                              {assignment.submission.attachment_path.split('/').pop() ??
-                                'Submission file'}
+                              <span className="min-w-0 truncate">
+                                {assignment.submission.attachment_path
+                                  .split('/')
+                                  .pop()
+                                  ?.replace(
+                                    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-/i,
+                                    '',
+                                  ) ?? 'Submission file'}
+                              </span>
                             </Button>
                           ) : null}
                           {assignment.submission.feedback ? (

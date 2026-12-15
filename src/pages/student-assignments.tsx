@@ -41,7 +41,12 @@ const allowedSubmissionTypes = [
 const maxSubmissionBytes = 20 * 1024 * 1024
 
 function fileName(path: string) {
-  return path.split('/').pop() ?? 'Attachment'
+  const stored = path.split('/').pop() ?? 'Attachment'
+  // Storage paths prefix the original name with a UUID; show the friendly part.
+  return stored.replace(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-/i,
+    '',
+  )
 }
 
 export function StudentAssignmentsPage() {
@@ -248,11 +253,13 @@ export function StudentAssignmentsPage() {
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="mt-2"
+                        className="mt-2 max-w-full"
                         onClick={() => void openAttachment(submission.attachment_path!)}
                       >
                         <Paperclip aria-hidden="true" />
-                        {fileName(submission.attachment_path)}
+                        <span className="min-w-0 truncate">
+                          {fileName(submission.attachment_path)}
+                        </span>
                       </Button>
                     ) : null}
                     {submission.feedback ? (
@@ -349,7 +356,7 @@ export function StudentAssignmentsPage() {
                 {fileError}
               </p>
             ) : (
-              <p className="mt-1 text-[10px] text-muted-foreground">
+              <p className="mt-1 text-[10px] break-words text-muted-foreground">
                 PDF, DOCX, TXT, JPEG, or PNG · up to 20 MB
                 {target?.submission?.attachment_path && !file
                   ? ` · keeping ${fileName(target.submission.attachment_path)}`
