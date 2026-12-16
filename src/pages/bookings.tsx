@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { formatInTimeZone } from 'date-fns-tz'
+import { formatInTimeZone, fromZonedTime } from 'date-fns-tz'
 import {
   CalendarDays,
   CalendarPlus,
@@ -146,7 +146,12 @@ export function BookingsPage({ role }: BookingsPageProps) {
     mutationFn: async () => {
       if (!rescheduleTarget) throw new Error('Choose a booking first.')
       if (!rescheduleDate || !rescheduleTime) throw new Error('Choose the proposed date and time.')
-      const startsAt = new Date(`${rescheduleDate}T${rescheduleTime}:00`)
+      // The dialog states times use the booking timezone; converting with the
+      // browser's local zone would shift the proposed instant.
+      const startsAt = fromZonedTime(
+        `${rescheduleDate}T${rescheduleTime}:00`,
+        rescheduleTarget.timezone || 'UTC',
+      )
       if (Number.isNaN(startsAt.getTime())) throw new Error('Choose a valid date and time.')
       await requestReschedule({
         bookingId: rescheduleTarget.id,
