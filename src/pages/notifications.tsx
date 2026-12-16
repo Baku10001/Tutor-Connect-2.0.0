@@ -9,6 +9,7 @@ import { PageHeading } from '@/components/common/page-heading'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useDocumentMeta } from '@/hooks/use-document-meta'
+import { normalizeNotificationHref } from '@/lib/notifications'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { formatDateTime, toMessage } from '@/lib/supabase/data'
 import { cn } from '@/lib/utils'
@@ -126,7 +127,7 @@ function NotificationRow({
   readPending: boolean
 }) {
   const unread = !notification.read_at
-  const href = notification.href?.startsWith('/') ? notification.href : null
+  const href = normalizeNotificationHref(notification.href)
 
   return (
     <li
