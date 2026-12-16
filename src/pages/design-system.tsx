@@ -71,7 +71,7 @@ export function DesignSystemPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Phase 1 foundation"
+        eyebrow="Design foundation"
         title={
           <>
             The TutorConnect{' '}
@@ -227,7 +227,7 @@ export function DesignSystemPage() {
                 <Badge variant="warning">Review pending</Badge>
                 <Badge variant="destructive">Rejected</Badge>
                 <Badge variant="inverse" className="bg-brand-navy">
-                  Phase 1
+                  Base system
                 </Badge>
               </div>
             </div>
