@@ -14,7 +14,7 @@ const publicRoutes = [
   { path: '/how-it-works', heading: /clear steps/i },
   { path: '/become-a-tutor', heading: /teach what you love/i },
   { path: '/about', heading: /a tutoring marketplace/i },
-  { path: '/contact', heading: /talk to us/i },
+  { path: '/contact', heading: /contact the project/i },
   { path: '/terms', heading: /the rules of the/i },
   { path: '/privacy', heading: /your data/i },
   { path: '/design-system', heading: /the tutorconnect design system/i },

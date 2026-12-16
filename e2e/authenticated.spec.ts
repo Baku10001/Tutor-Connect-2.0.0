@@ -1,5 +1,7 @@
 import { existsSync } from 'node:fs'
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
+import { createClient } from '@supabase/supabase-js'
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 
 // Authenticated browser coverage uses the same local-only QA accounts as the
 // live service suite. In a fresh checkout without .env.test these checks skip,
@@ -324,5 +326,263 @@ test('administrator can open the add-account dialog and generate a temporary pas
     await expect(dialog).toHaveCount(0)
   } finally {
     await context.close()
+  }
+})
+
+test('student books a session, tutor accepts and completes it, then student reviews', async ({
+  browser,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'chromium',
+    'The end-to-end booking journey runs once in Chromium',
+  )
+  test.skip(
+    !process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY,
+    'The isolated browser journey needs the local development service key in .env.admin',
+  )
+  test.setTimeout(300_000)
+
+  const service = createClient(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_SECRET_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } },
+  )
+  const suffix = randomUUID()
+  const studentEmail = `e2e-student-${suffix}@tutorconnect.test`
+  const tutorEmail = `e2e-tutor-${suffix}@tutorconnect.test`
+  const studentPassword = `E2e-${randomUUID()}Aa1!`
+  const tutorPassword = `E2e-${randomUUID()}Aa1!`
+  let studentId: string | null = null
+  let tutorId: string | null = null
+  let bookingId: string | null = null
+  let studentContext: BrowserContext | null = null
+
+  const createAccount = async (email: string, password: string, role: 'student' | 'tutor') => {
+    const { data, error } = await service.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: {
+        full_name: role === 'student' ? `E2E Student ${suffix.slice(0, 8)}` : `E2E Tutor ${suffix.slice(0, 8)}`,
+        requested_role: role,
+      },
+    })
+    if (error || !data.user) throw error ?? new Error(`Could not create the ${role} fixture.`)
+    return data.user.id
+  }
+
+  const cleanup = async () => {
+    if (studentId && tutorId) {
+      const { data: bookings } = await service
+        .from('bookings')
+        .select('id')
+        .or(`student_id.eq.${studentId},tutor_id.eq.${tutorId}`)
+      const bookingIds = (bookings ?? []).map((booking) => booking.id)
+      if (bookingIds.length > 0) {
+        await service.from('bookings').delete().in('id', bookingIds)
+      }
+    } else if (bookingId) {
+      await service.from('bookings').delete().eq('id', bookingId)
+    }
+    if (tutorId) await service.auth.admin.deleteUser(tutorId)
+    if (studentId) await service.auth.admin.deleteUser(studentId)
+    await service.auth.signOut()
+  }
+
+  try {
+    studentId = await createAccount(studentEmail, studentPassword, 'student')
+    tutorId = await createAccount(tutorEmail, tutorPassword, 'tutor')
+
+    const [{ data: subject, error: subjectError }, { data: level, error: levelError }] =
+      await Promise.all([
+        service.from('subjects').select('id').eq('is_active', true).order('name').limit(1).single(),
+        service
+          .from('education_levels')
+          .select('id')
+          .eq('is_active', true)
+          .order('sort_order')
+          .limit(1)
+          .single(),
+      ])
+    if (subjectError || !subject) throw subjectError ?? new Error('No active subject is available.')
+    if (levelError || !level) throw levelError ?? new Error('No active education level is available.')
+
+    const tutorBasics = await service
+      .from('profiles')
+      .update({ city: 'Kathmandu', area: 'E2E test area', timezone: 'UTC' })
+      .eq('id', tutorId)
+    if (tutorBasics.error) throw tutorBasics.error
+
+    const qualification = await service.from('tutor_qualifications').insert({
+      tutor_id: tutorId,
+      institution: 'TutorConnect browser tests',
+      qualification: 'E2E tutor qualification',
+      field_of_study: 'Mathematics',
+      description: 'Disposable qualification fixture for the authenticated browser journey.',
+    })
+    if (qualification.error) throw qualification.error
+
+    const tutorSubject = await service
+      .from('tutor_subjects')
+      .upsert({ tutor_id: tutorId, subject_id: subject.id }, { onConflict: 'tutor_id,subject_id' })
+      .select('id')
+      .single()
+    if (tutorSubject.error || !tutorSubject.data) {
+      throw tutorSubject.error ?? new Error('Could not add the tutor subject fixture.')
+    }
+    const subjectLevel = await service.from('tutor_subject_levels').upsert({
+      tutor_subject_id: tutorSubject.data.id,
+      education_level_id: level.id,
+    })
+    if (subjectLevel.error) throw subjectLevel.error
+
+    const mode = await service.from('teaching_modes').upsert(
+      {
+        tutor_id: tutorId,
+        mode: 'online',
+        is_enabled: true,
+        hourly_rate: 1200,
+        currency: 'NPR',
+        default_duration_minutes: 60,
+        min_duration_minutes: 60,
+        max_duration_minutes: 60,
+        duration_step_minutes: 30,
+        external_meeting_allowed: true,
+      },
+      { onConflict: 'tutor_id,mode' },
+    )
+    if (mode.error) throw mode.error
+
+    const modeRow = await service
+      .from('teaching_modes')
+      .select('id')
+      .eq('tutor_id', tutorId)
+      .eq('mode', 'online')
+      .single()
+    if (modeRow.error || !modeRow.data) throw modeRow.error ?? new Error('Tutor mode is missing.')
+
+    const clearAvailability = await service
+      .from('tutor_availability')
+      .delete()
+      .eq('tutor_id', tutorId)
+    if (clearAvailability.error) throw clearAvailability.error
+    const availability = await service.from('tutor_availability').insert(
+      Array.from({ length: 7 }, (_, day_of_week) => ({
+        tutor_id: tutorId,
+        teaching_mode_id: modeRow.data.id,
+        day_of_week,
+        start_time: '00:00',
+        end_time: '23:59',
+        timezone: 'UTC',
+      })),
+    )
+    if (availability.error) throw availability.error
+
+    const profile = await service
+      .from('tutor_profiles')
+      .update({
+        headline: 'E2E mathematics tutor for focused practice',
+        bio: 'A qualified tutor fixture for validating the complete TutorConnect booking and review journey in a real browser.',
+        teaching_methodology: 'Short explanations, guided examples, and independent practice.',
+        experience_years: 4,
+        profile_completion_pct: 100,
+        verification_status: 'verified',
+        is_published: false,
+      })
+      .eq('user_id', tutorId)
+    if (profile.error) throw profile.error
+    const published = await service
+      .from('tutor_profiles')
+      .update({ is_published: true })
+      .eq('user_id', tutorId)
+    if (published.error) throw published.error
+    const verification = await service.from('tutor_verification').upsert(
+      { tutor_id: tutorId, submitted_at: new Date().toISOString(), verified_at: new Date().toISOString() },
+      { onConflict: 'tutor_id' },
+    )
+    if (verification.error) throw verification.error
+
+    studentContext = await browser.newContext({ viewport: { width: 1280, height: 1000 } })
+    const studentPage = await studentContext.newPage()
+    await signIn(studentPage, { email: studentEmail, password: studentPassword, label: 'student' })
+    await studentPage.goto(`/student/book/${tutorId}`)
+    await expect(studentPage.getByRole('heading', { name: /choose a real availability slot/i })).toBeVisible({
+      timeout: 45_000,
+    })
+
+    const timeChoices = studentPage
+      .getByRole('radiogroup', { name: 'Choose a start time' })
+      .getByRole('radio')
+    await expect(timeChoices.first()).toBeVisible({ timeout: 45_000 })
+    await timeChoices.first().click()
+    await studentPage.getByRole('button', { name: 'Send booking request' }).click()
+    await expect(studentPage.getByRole('heading', { name: 'Request sent' })).toBeVisible({
+      timeout: 45_000,
+    })
+
+    const createdBooking = await service
+      .from('bookings')
+      .select('id')
+      .eq('student_id', studentId)
+      .eq('tutor_id', tutorId)
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .single()
+    if (createdBooking.error || !createdBooking.data) {
+      throw createdBooking.error ?? new Error('The browser request did not create a booking.')
+    }
+    bookingId = createdBooking.data.id
+
+    const tutorContext = await browser.newContext({ viewport: { width: 1280, height: 1000 } })
+    const tutorPage = await tutorContext.newPage()
+    try {
+      await signIn(tutorPage, { email: tutorEmail, password: tutorPassword, label: 'tutor' })
+      await tutorPage.goto('/tutor/bookings')
+      await expect(tutorPage.getByRole('button', { name: 'Accept', exact: true })).toBeVisible({
+        timeout: 45_000,
+      })
+      await tutorPage.getByRole('button', { name: 'Accept', exact: true }).click()
+      await expect(tutorPage.getByText('Booking accepted. The student has been notified.')).toBeVisible({
+        timeout: 15_000,
+      })
+
+      // The workflow is completed immediately in this isolated test fixture.
+      // Move only this accepted QA booking into the past; the accept, complete,
+      // and review actions themselves all run through their browser screens.
+      const start = new Date(Date.now() - 70 * 60_000)
+      const end = new Date(Date.now() - 10 * 60_000)
+      const backdate = await service
+        .from('bookings')
+        .update({ starts_at: start.toISOString(), ends_at: end.toISOString() })
+        .eq('id', bookingId)
+      if (backdate.error) throw backdate.error
+
+      await tutorPage.reload()
+      await tutorPage.getByRole('button', { name: 'Mark complete' }).click()
+      await expect(tutorPage.getByText('Session marked complete. The student can now leave a review.')).toBeVisible({
+        timeout: 15_000,
+      })
+    } finally {
+      await tutorContext.close()
+    }
+
+    await studentPage.goto('/student/bookings')
+    await studentPage.getByRole('button', { name: 'Leave a review' }).click()
+    const reviewDialog = studentPage.getByRole('dialog')
+    await expect(reviewDialog.getByRole('heading', { name: /review e2e tutor/i })).toBeVisible()
+    await reviewDialog.getByLabel('Rating').selectOption('5')
+    await reviewDialog.getByLabel('Review (optional)').fill('Clear explanations and a helpful session.')
+    await reviewDialog.getByRole('button', { name: 'Submit review' }).click()
+    await expect(studentPage.getByText('Review submitted. It is linked to the completed booking.')).toBeVisible({
+      timeout: 15_000,
+    })
+
+    const review = await service.from('reviews').select('id').eq('booking_id', bookingId).single()
+    expect(review.error).toBeNull()
+    expect(review.data?.id).toBeTruthy()
+  } finally {
+    await studentContext?.close()
+    await cleanup()
   }
 })
