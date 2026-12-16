@@ -8,7 +8,7 @@
 **Decisions:** `docs/DECISIONS_AND_GAPS.md`  
 **Rule:** Do not begin a phase until the previous phase passes its quality gate. Do not claim a feature is complete until it is implemented and tested.
 
-**Current build status (2026-12-16):** Core application code and the original twelve migrations are implemented. `tutorconnect-dev` is currently applied through `20261215000100`; review-fix migrations `20261215000200`–`20261215000450` are local and not yet applied/live-verified. `npm run check` passes locally with 75 unit tests and the existing 13 lint warnings. The isolated browser booking → accept → complete → review journey passes against the current development schema, but needs a rerun after the migrations are applied; earlier live QA results predate these fixes. Keep the Cloudflare Workers deployment offline/paused until database changes and the browser journey are verified. Custom SMTP/email, backups, monitoring, rate-limit tuning, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for the actual applied migration boundary.
+**Current build status (2026-12-16):** Core application code and all review migrations through `20261215000450` are applied to `tutorconnect-dev`; the updated `admin-create-account` Edge Function is deployed. The post-migration live QA suite passed 10/10 flows, and the isolated browser booking → accept → complete → review journey passed. `npm run check` passes locally with 75 unit tests; lint reports warnings but no errors. Remote schema lint reports no errors and one unused-variable warning. Keep the Cloudflare Workers deployment offline/paused until a controlled redeployment is approved. Custom SMTP/email, backups, monitoring, rate-limit tuning, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for the actual applied migration boundary and verification notes.
 
 ---
 
@@ -147,7 +147,7 @@ The Phase 1 gate passed before Phase 2 began. Authentication still requires a li
 
 **Depends on:** Phase 1; Supabase project; auth env keys; first-admin identity.  
 **Deliverable:** a functional multi-role authentication system.  
-**Historical verification:** At this checkpoint, the original migrations were applied and live student/tutor/admin sign-in plus role scoping, RLS, storage, realtime, and admin actions were exercised. The linked project is now known to stop at `20261215000100`; the newer review migrations are local and unverified. Signup-to-inbox email confirmation, recovery delivery, custom SMTP, Site URL/redirect allowlist, JWT expiry, password policy, and rate limits remain unverified.
+**Historical verification:** At this checkpoint, the original migrations were applied and live student/tutor/admin sign-in plus role scoping, RLS, storage, realtime, and admin actions were exercised. At that time the linked project stopped at `20261215000100`; it has since been migrated through `20261215000450`, with post-migration live QA and the isolated booking browser journey passing. Signup-to-inbox email confirmation, recovery delivery, custom SMTP, Site URL/redirect allowlist, JWT expiry, password policy, and rate limits remain unverified.
 
 Recorded verification at this checkpoint: `npm run check` passes (54 unit tests plus typecheck, lint, and build), `npm run e2e` passes 60 tests with 4 documented skips against the configured build, and `npm run qa:live` passes 10/10 authenticated flows. Auth screenshots were reviewed at mobile, tablet, laptop, and desktop widths. Live database checks are recorded in [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
@@ -406,7 +406,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 **Depends on:** Phases 1–8 (or 1–7 plus approved Phase 8 scope).  
 **Deliverable:** a complete deployable TutorConnect application.  
-**Status:** Administration, moderation, reports, settings, statistics, audit, and security checklist are implemented, along with audited admin creation of confirmed student/tutor accounts through the deployed `admin-create-account` Edge Function. The original Phase 9 migration is applied, the previous schema linter was clean, and anonymous private-table denials were verified against that schema. Later review migrations are local and pending application. The first administrator exists; the live suite exercises admin statistics, reports, review moderation, certificate/profile approval, settings, and suspension. The Cloudflare Workers development deployment is currently offline/paused while the code-review findings are addressed; production Supabase, production data, custom domain, and production sign-off remain pending. Public self-registration/recovery email delivery remains blocked on custom SMTP configuration.
+**Status:** Administration, moderation, reports, settings, statistics, audit, and security controls are implemented, along with audited admin account creation through the deployed `admin-create-account` Edge Function. All migrations through `20261215000450` are applied to `tutorconnect-dev`; remote schema lint has no errors (one unused-variable warning), and post-migration live QA passed 10/10 flows. The isolated browser booking journey also passed against the migrated schema. The full RLS matrix and several adversarial/edge-case probes remain incomplete. The Cloudflare Workers development deployment remains offline/paused pending controlled redeployment; production Supabase, production data, custom domain, and production sign-off remain pending. Public self-registration/recovery email delivery remains blocked on custom SMTP configuration.
 
 ### 9.1 Admin dashboard
 
@@ -430,7 +430,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 - [ ] Live: CSP/security headers verified on the chosen host.
 - [ ] Live: auth rate limits and password policy configured.
 - [x] Original twelve migrations through `20261215000100` applied to the development project.
-- [ ] Apply and verify local review migrations `20261215000200`–`20261215000450`.
+- [x] Apply and verify review migrations `20261215000200`–`20261215000450` on `tutorconnect-dev`; `db push --dry-run` reports up to date, live QA passes, and the browser booking journey passes.
 - [x] Public schema linter reports no errors (`supabase db lint --remote`).
 - [x] Anonymous private-table denials and public catalogue/search reads verified via REST.
 - [x] Secret scan of the local production bundle; only deliberate client guard strings matched.

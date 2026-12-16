@@ -1,6 +1,6 @@
 # TutorConnect — Database Schema and Relationships
 
-**Status (2026-12-16):** The linked development project `tutorconnect-dev` is currently migrated through `20261215000100`; the original twelve migrations and their prior live checks predate the current review fixes. New migrations `20261215000200`–`20261215000450` are local only and are not represented in the live schema or generated types. The public schema linter and authenticated QA results describe the prior schema only. Do not treat the review fixes below as live-verified until those migrations are applied and tested.
+**Status (2026-12-16):** The linked development project `tutorconnect-dev` is migrated through `20261215000450`. `supabase db push --dry-run` reports the remote is up to date; a direct `migration list` command could not authenticate its temporary database role because `SUPABASE_DB_PASSWORD` is unavailable in this session. The review migrations are applied; remote schema lint reports no errors and one unused-variable warning. Post-migration live QA passed 10/10 flows and the isolated booking browser journey passed. The full RLS matrix and production-like performance checks remain incomplete. Database types have not been regenerated after these migrations.
 **Database:** Supabase PostgreSQL 17.12 (development project)  
 **Conventions:** UUID primary keys, `timestamptz` in UTC, `numeric(10,2)` money, `text` for flexible content, enums for closed sets, RLS on every table.
 
@@ -80,11 +80,11 @@ The rest of this document is the target schema for Phases 3–9. The executable 
 
 Important boundaries:
 
-- The original twelve migrations through `20261215000100` are applied to the development project; local review migrations are not. Applied SQL alone does not prove authenticated RLS or storage behaviour.
+- All migrations through `20261215000450` are applied to the development project; `db push --dry-run` reports up to date. Applied SQL alone does not prove exhaustive authenticated RLS or storage behaviour.
 - `sync_upcoming_session_notifications()` generates 24-hour reminders on demand; no scheduled reminder job is configured.
-- New review-fix migrations after `20261215000100` are in the repository but have not yet been applied to the linked development project.
-- `admin_set_certificate_verification()` is the only path for changing certificate verification; the pending security migration also removes tutor write grants for verification columns.
-- A generated `src/types/database.types.ts` mirrors the live development schema; hand-written domain types remain the application contract until they are reconciled.
+- Review-fix migrations after `20261215000100` are applied and covered by the post-migration live QA suite; broader negative RLS and adversarial tests remain pending.
+- `admin_set_certificate_verification()` is the only path for changing certificate verification; the applied security migration removes tutor write grants for verification columns.
+- `src/types/database.types.ts` predates the review migration push and has not been regenerated from the current remote schema; review RPC additions are represented in the local type file, but regeneration remains a follow-up. Hand-written domain types remain the application contract until they are reconciled.
 
 ## 2. Enumerated Types
 
@@ -1100,7 +1100,7 @@ No fake testimonials. Featured reviews are genuine rows from completed bookings;
 
 ## 10. Migration Order
 
-**Applied status:** the twelve migrations implement steps 1–19. The development project has them applied, remote history matches the local files, and `db lint` is clean. Catalog seeds are loaded; the optional demo seed is not. `btree_gist`, booking tables/RPCs, storage buckets, and the realtime publication are present in the applied schema. The authenticated live suite exercises RLS allow/deny paths, private file access, realtime delivery, booking conflicts, classroom lifecycle, learning, and moderation with real accounts; email delivery, reconnect behavior, and true concurrency/DST remain unverified.
+**Applied status:** all seventeen migrations through `20261215000450` are applied to the development project; `db push --dry-run` reports up to date. A direct migration-list query could not authenticate the CLI temporary database role in this session. Remote `db lint` found no errors and one unused-variable warning. Catalog seeds and the six development demo accounts are present; `btree_gist`, booking tables/RPCs, storage buckets, and the realtime publication are in the applied schema. Post-migration authenticated live QA passed 10/10 flows, and the isolated booking browser journey passed. The full RLS matrix, email delivery, reconnect stress behavior, and true concurrency/DST remain unverified.
 
 1. Extensions: `pgcrypto`, `btree_gist`, `pg_trgm`.
 2. Enums.

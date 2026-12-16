@@ -1,6 +1,6 @@
 # TutorConnect — Technical Architecture
 
-**Status (2026-12-16):** The original application and twelve migrations are implemented; `tutorconnect-dev` is currently migrated through `20261215000100`. Review-fix migrations `20261215000200`–`20261215000450` are committed locally but **not applied to the linked development project**. The previously documented 10/10 live service suite predates these fixes and does not verify them. The public Cloudflare Workers deployment remains offline/paused until the pending migrations and browser journey are verified. Custom SMTP, reconnect behavior, load testing, backups, monitoring, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for environment state.
+**Status (2026-12-16):** The original application and review-fix migrations are implemented; `tutorconnect-dev` is migrated through `20261215000450`, and the updated `admin-create-account` Edge Function is deployed. Post-migration live QA passed 10/10 flows and the isolated booking → accept → complete → review browser journey passed. The public Cloudflare Workers deployment remains offline/paused pending controlled redeployment. Custom SMTP, reconnect stress testing, load testing, backups, monitoring, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for environment state.
 **Source of truth:** `Plan.md` (Project Master Prompt)  
 **Product:** Online and in-person tutoring marketplace  
 **Frontend:** React + Vite + TypeScript + Tailwind CSS + Motion + shadcn/ui  

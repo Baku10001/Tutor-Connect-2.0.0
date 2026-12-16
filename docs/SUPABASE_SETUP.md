@@ -1,6 +1,6 @@
 # Supabase Setup — Authentication through Administration
 
-**Status (2026-12-16):** The development project `tutorconnect-dev` is linked and currently has the original twelve migrations applied through `20261215000100`. Review-fix migrations `20261215000200`–`20261215000450` are local only and have not been applied or live-verified; the previously recorded 10/10 live QA flows predate them. Treat the linked backend as still requiring these safeguards, and keep the Cloudflare Workers deployment offline/paused until they are applied and verified. The prior public schema linter and existing QA tests do not validate the new migrations. The `admin-create-account` Edge Function remains deployed, with six development demo accounts. **Custom SMTP/email delivery is still not configured:** public signup and password-reset email delivery fail until SMTP is configured. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
+**Status (2026-12-16):** `tutorconnect-dev` is migrated through `20261215000450`, and the updated `admin-create-account` Edge Function is deployed. The post-migration live QA suite passed 10/10 flows and the isolated booking → accept → complete → review browser journey passed. Remote schema lint reports no errors and one unused-variable warning. A post-push dry run reports the database is up to date; the direct `migration list` command could not authenticate the CLI temporary database role without `SUPABASE_DB_PASSWORD`. Keep the Cloudflare Workers deployment offline/paused pending a controlled redeployment. The full RLS matrix and production readiness remain incomplete. **Custom SMTP/email delivery is still not configured:** public signup and password-reset email delivery fail until SMTP is configured. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
 
 The public marketing site runs without Supabase. Without browser-safe env values, data-backed pages show explicit "backend not configured" states and auth forms stay disabled.
 
@@ -56,6 +56,11 @@ The migrations are applied in filename order:
 | `20261214000900_publish_completion_guard.sql` | Auto-unpublish below 80% completion; reject publishing incomplete profiles |
 | `20261214001000_service_role_grants.sql` | Grants required by the local admin bootstrap and service-role QA cleanup |
 | `20261215000100_notifications_dashboard_fix.sql` | Dashboard reads explicit granted notification columns instead of `select *` |
+| `20261215000200_admin_verification_detail.sql` | Admin-only full tutor verification profile detail |
+| `20261215000300_security_hardening.sql` | Certificate protections, rereview triggers, conversation/review privacy, active-account guards, settings validation |
+| `20261215000350_storage_mutation_guards.sql` | Active-account checks on storage mutations |
+| `20261215000400_booking_rules_fix.sql` | Lazy expiry, pending cap, timezone-aware availability, reschedule pricing, cancellation guards |
+| `20261215000450_public_tutor_profile_role_gate.sql` | Require current tutor role for public tutor profile RPCs |
 
 ### CLI path (used for this project)
 
@@ -77,9 +82,10 @@ Paste each migration in filename order into **SQL Editor** and run it once. This
 
 ### Current migration state
 
-- All twelve versions above are recorded remotely and match the local filenames.
-- `supabase db lint --remote --schema public --level warning --fail-on error` reports **no schema errors**.
-- `src/types/database.types.ts` was generated from the linked project with `supabase gen types typescript --linked --schema public`.
+- All seventeen migration versions above are applied on `tutorconnect-dev`; after push, `supabase db push --linked --dry-run` reported that the remote database is up to date. A direct `supabase migration list --linked` could not authenticate the CLI temporary database role because `SUPABASE_DB_PASSWORD` was not available in the session.
+- `supabase db lint --linked --schema public --level warning --fail-on error` reports **no schema errors** and one warning for an unused variable (`v_text`) in `admin_update_setting`.
+- Post-migration `npm run qa:live` passed 10/10 flows; the realtime assertion timed out once and passed on retry. The isolated Chromium booking journey also passed against the migrated database.
+- `src/types/database.types.ts` has not been regenerated after the review migrations.
 
 ### Verify catalog seeds
 
@@ -366,14 +372,13 @@ Mark these only after a live project passes them:
 
 - [x] `.env.local` has the project URL and publishable key; no secret key is present.
 - [x] The original twelve migrations through `20261215000100` are applied cleanly to the linked development project.
-- [ ] Apply and verify the review migrations `20261215000200`–`20261215000450`; remote history currently does not include them.
+- [x] Apply and verify review migrations `20261215000200`–`20261215000450`; post-push dry run reports up to date, and live QA/browser checks pass.
 - [x] Public schema lint is clean.
 - [x] Database types generated from the linked project.
 - [x] Anonymous catalogue/search reads and private-table denials verified.
 - [x] Admin account creation works without email: `admin-create-account` Edge Function verifies active admin, creates confirmed student/tutor, writes audit row; non-admin and duplicate requests denied.
 - [x] The previously recorded public/authenticated Playwright smoke suite passed (62 passed, 6 documented skips) before the review journey was added.
-- [x] Isolated browser booking → accept → complete → review journey passes against the current pre-review development schema.
-- [ ] Rerun the browser journey after applying and verifying the review migrations.
+- [x] Isolated browser booking → accept → complete → review journey passes against the migrated development schema.
 - [x] Signed-in header/footer show role-aware workspace navigation instead of public marketing/guest links.
 - [x] Demo seed creates six confirmed accounts and publishes three verified demo tutors with zero invented metrics; `.env.demo` is git-ignored.
 - [ ] Cloudflare Workers development deployment serves the live SPA build from `wrangler.jsonc` *(previously verified; currently offline/paused while review findings are addressed).*
@@ -396,4 +401,4 @@ Mark these only after a live project passes them:
 - [ ] Backups, monitoring, and incident contacts are configured before launch.
 - [ ] Responsive auth and workspace pages visually reviewed at 320, 390, 768, 1024, and 1440 px. *(Automated overflow checks pass at every width; manual review is incomplete.)*
 
-Until this checklist is complete, keep the honest "not live-verified" language in project docs. The Cloudflare Workers development deployment is currently offline/paused while the code-review findings are addressed; production Supabase, production admin/data, custom domain, and production hardening remain deferred by the product owner.
+The review migrations and the specified post-migration live/browser checks are complete on `tutorconnect-dev`; do not describe them as pending or unverified. Keep the Cloudflare Workers development deployment offline/paused pending controlled redeployment. The full RLS matrix, production Supabase, production admin/data, custom domain, and production hardening remain deferred or incomplete.
