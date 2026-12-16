@@ -41,7 +41,7 @@ const studentNav: NavItem[] = [
   { label: 'Overview', href: '/student', icon: LayoutDashboard, end: true },
   { label: 'My bookings', href: '/student/bookings', icon: CalendarDays },
   { label: 'Saved tutors', href: '/student/favourites', icon: Heart },
-  { label: 'Find tutors', href: '/find-tutors', icon: Search },
+  { label: 'Find tutors', href: '/student/find-tutors', icon: Search },
   { label: 'Messages', href: '/messages', icon: MessageSquare },
   { label: 'Materials', href: '/student/materials', icon: FolderOpen },
   { label: 'Assignments', href: '/student/assignments', icon: ClipboardList },
@@ -79,9 +79,9 @@ function DashboardNav({ role }: { role: AppRole }) {
           end={end}
           className={({ isActive }) =>
             cn(
-              'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none',
+              'focus-visible:ring-ring/40 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:ring-[3px] focus-visible:outline-none',
               isActive
-                ? 'bg-brand-navy text-white shadow-soft'
+                ? 'bg-brand-navy shadow-soft text-white'
                 : 'text-brand-ink/70 hover:bg-secondary hover:text-brand-violet',
             )
           }
@@ -108,37 +108,37 @@ export function DashboardLayout() {
     <div className="flex min-h-svh flex-col">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-brand-navy focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lift"
+        className="focus:bg-brand-navy focus:shadow-lift sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
       >
         Skip to content
       </a>
       <SiteHeader />
       <main id="main-content" className="min-w-0 flex-1 py-8 sm:py-10">
-        <Container>
-          <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
+        <Container className="max-w-none">
+          <div className="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-5">
             <aside className="hidden lg:block">
               <div className="sticky top-24 space-y-4">
-                <div className="rounded-2xl border border-border/80 bg-white p-4 shadow-soft">
+                <div className="border-border/80 shadow-soft rounded-2xl border bg-white p-4">
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="secondary">{roleCopy[role].label}</Badge>
                     <ShieldCheck className="size-4 text-green-600" aria-hidden="true" />
                   </div>
-                  <p className="mt-2.5 truncate font-display text-sm font-bold text-brand-ink">
+                  <p className="font-display text-brand-ink mt-2.5 truncate text-sm font-bold">
                     {profile?.full_name ?? 'Your account'}
                   </p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="text-muted-foreground mt-1 text-[11px] leading-relaxed">
                     {roleCopy[role].description}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-border/80 bg-white p-3 shadow-soft">
+                <div className="border-border/80 shadow-soft rounded-2xl border bg-white p-3">
                   <DashboardNav role={role} />
                 </div>
               </div>
             </aside>
 
             <div className="min-w-0">
-              <div className="mb-5 rounded-2xl border border-border/80 bg-white p-2.5 shadow-soft lg:hidden">
-                <p className="px-2 pb-2 text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
+              <div className="border-border/80 shadow-soft mb-5 rounded-2xl border bg-white p-2.5 lg:hidden">
+                <p className="text-muted-foreground px-2 pb-2 text-[10px] font-bold tracking-[0.16em] uppercase">
                   {roleCopy[role].label}
                 </p>
                 <nav
@@ -159,7 +159,9 @@ export function DashboardLayout() {
                         { label: 'Audit', href: '/admin/audit', icon: ScrollText },
                         { label: 'Security', href: '/admin/security', icon: ClipboardCheck },
                       ]
-                    : (role === 'tutor' ? tutorNav : studentNav)
+                    : role === 'tutor'
+                      ? tutorNav
+                      : studentNav
                   ).map(({ label, href, icon: Icon, end }) => (
                     <NavLink
                       key={href}

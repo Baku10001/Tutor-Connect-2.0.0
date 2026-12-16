@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { AlertCircle, GraduationCap, Search, Sparkles, UsersRound } from 'lucide-react'
 import { useMemo } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { CompareTray } from '@/components/tutors/compare-tray'
 import { DirectoryFiltersPanel } from '@/components/tutors/directory-filters'
 import { TutorCard } from '@/components/tutors/tutor-card'
-import { Container } from '@/components/common/container'
 import { EmptyState } from '@/components/common/empty-state'
 import { ErrorPanel, SkeletonCards } from '@/components/common/data-states'
 import { PageIntro } from '@/components/common/page-intro'
@@ -46,6 +45,7 @@ export function FindTutorsPage() {
   const navigate = useNavigate()
   const filters = useMemo(() => parseDirectoryFilters(searchParams), [searchParams])
   const { user, role } = useAuth()
+  const isStudentWorkspace = role === 'student' && Boolean(user)
   const favourites = useFavourites()
   const compareIds = useCompareStore((state) => state.ids)
   const toggleCompare = useCompareStore((state) => state.toggle)
@@ -97,77 +97,88 @@ export function FindTutorsPage() {
   const tutors = directoryQuery.data?.tutors ?? []
   const total = directoryQuery.data?.total ?? 0
 
+  if (isStudentWorkspace && location.pathname === '/find-tutors') {
+    return <Navigate to={`/student/find-tutors${location.search}`} replace />
+  }
+
   return (
     <>
-      <PageIntro
-        eyebrow="Find your tutor"
-        title={
-          <>
-            The right tutor,{' '}
-            <span className="block text-gradient">one clear search away.</span>
-          </>
-        }
-        description="Every published profile is manually verified. Search by subject, level, mode, rate, experience, rating, availability, and city — then compare the shortlist that fits how you learn."
-        actions={
-          <>
-            <Button asChild variant="gradient">
-              <Link to="/register/student">
-                Create a student account
-                <Sparkles aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link to="/become-a-tutor">Apply as a tutor</Link>
-            </Button>
-          </>
-        }
-      >
-        <div className="grid gap-3 sm:grid-cols-3">
-          {[
-            {
-              icon: UsersRound,
-              title: 'Verified profiles',
-              description: 'Only tutors who passed the manual review appear in results.',
-            },
-            {
-              icon: GraduationCap,
-              title: 'Subject and level filters',
-              description: 'Match the exact curriculum and stage you are studying.',
-            },
-            {
-              icon: AlertCircle,
-              title: 'Real availability',
-              description: 'Request a time from the tutor’s recurring weekly schedule.',
-            },
-          ].map(({ icon: Icon, title, description }) => (
-            <div
-              key={title}
-              className="flex gap-3 rounded-2xl border border-white/70 bg-white/65 p-4 backdrop-blur-sm"
-            >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-violet">
-                <Icon className="size-4" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="font-display text-sm font-bold text-brand-ink">{title}</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{description}</p>
+      {!isStudentWorkspace ? (
+        <PageIntro
+          eyebrow="Find your tutor"
+          title={
+            <>
+              The right tutor, <span className="text-gradient block">one clear search away.</span>
+            </>
+          }
+          description="Every published profile is manually verified. Search by subject, level, mode, rate, experience, rating, availability, and city — then compare the shortlist that fits how you learn."
+          actions={
+            <>
+              <Button asChild variant="gradient">
+                <Link to="/register/student">
+                  Create a student account
+                  <Sparkles aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link to="/become-a-tutor">Apply as a tutor</Link>
+              </Button>
+            </>
+          }
+        >
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              {
+                icon: UsersRound,
+                title: 'Verified profiles',
+                description: 'Only tutors who passed the manual review appear in results.',
+              },
+              {
+                icon: GraduationCap,
+                title: 'Subject and level filters',
+                description: 'Match the exact curriculum and stage you are studying.',
+              },
+              {
+                icon: AlertCircle,
+                title: 'Real availability',
+                description: 'Request a time from the tutor’s recurring weekly schedule.',
+              },
+            ].map(({ icon: Icon, title, description }) => (
+              <div
+                key={title}
+                className="flex gap-3 rounded-2xl border border-white/70 bg-white/65 p-4 backdrop-blur-sm"
+              >
+                <span className="bg-secondary text-brand-violet flex size-9 shrink-0 items-center justify-center rounded-xl">
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="font-display text-brand-ink text-sm font-bold">{title}</p>
+                  <p className="text-muted-foreground mt-1 text-[11px] leading-relaxed">
+                    {description}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </PageIntro>
+            ))}
+          </div>
+        </PageIntro>
+      ) : null}
 
-      <section className="py-12 sm:py-16 lg:py-20">
-        <Container>
+      <section className={isStudentWorkspace ? 'py-0' : 'py-12 sm:py-16 lg:py-20'}>
+        <div
+          className={
+            isStudentWorkspace ? 'w-full' : 'mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8'
+          }
+        >
           {!isSupabaseConfigured ? (
             <StatusNote
               tone="warning"
               title="The tutor directory is not connected in this build"
               className="mb-8"
             >
-              Tutor profiles, search, and favourites need a configured Supabase project. The
-              filters below stay disabled so this page never shows invented tutors or pretends to
-              run a search. Once the project is linked and tutor verification is live, real
-              published profiles appear here automatically.
+              Tutor profiles, search, and favourites need a configured Supabase project. The filters
+              below stay disabled so this page never shows invented tutors or pretends to run a
+              search. Once the project is linked and tutor verification is live, real published
+              profiles appear here automatically.
             </StatusNote>
           ) : null}
 
@@ -183,23 +194,23 @@ export function FindTutorsPage() {
             />
 
             <div className="min-w-0">
-              <div className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-white/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="border-border/70 flex flex-col gap-3 rounded-2xl border bg-white/70 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="font-display text-sm font-bold text-brand-ink">
+                  <p className="font-display text-brand-ink text-sm font-bold">
                     {isSupabaseConfigured
                       ? directoryQuery.isLoading
                         ? 'Searching the directory…'
                         : `${plural(total, 'tutor')} found`
                       : 'Directory unavailable'}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="text-muted-foreground mt-0.5 text-[11px]">
                     {activeCount > 0
                       ? `${activeCount} filter${activeCount === 1 ? '' : 's'} applied · they stay in the address bar so you can share this search.`
                       : 'Filters stay in the address bar so a search can be revisited or shared.'}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <label htmlFor="directory-sort" className="text-xs font-semibold text-brand-ink">
+                  <label htmlFor="directory-sort" className="text-brand-ink text-xs font-semibold">
                     Sort
                   </label>
                   <Select
@@ -229,7 +240,7 @@ export function FindTutorsPage() {
                   <Badge variant="cyan">
                     {filters.mode === 'online' ? 'Online learning' : 'In-person learning'}
                   </Badge>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-muted-foreground text-[11px]">
                     Showing tutors who offer this teaching mode at a configured rate.
                   </p>
                 </div>
@@ -256,7 +267,10 @@ export function FindTutorsPage() {
                   <SkeletonCards count={6} />
                 ) : directoryQuery.isError ? (
                   <ErrorPanel
-                    message={toMessage(directoryQuery.error, 'The tutor directory could not be loaded.')}
+                    message={toMessage(
+                      directoryQuery.error,
+                      'The tutor directory could not be loaded.',
+                    )}
                     onRetry={() => void directoryQuery.refetch()}
                     retrying={directoryQuery.isFetching}
                   />
@@ -310,7 +324,7 @@ export function FindTutorsPage() {
               ) : null}
             </div>
           </div>
-        </Container>
+        </div>
       </section>
 
       <CompareTray />

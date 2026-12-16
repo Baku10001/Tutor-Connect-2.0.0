@@ -124,6 +124,7 @@ export const router = createBrowserRouter([
                 element: <RequireRole allow={['student']} />,
                 children: [
                   { index: true, element: <StudentDashboardPage /> },
+                  { path: 'find-tutors', element: <FindTutorsPage /> },
                   { path: 'onboarding', element: <StudentOnboardingPage /> },
                   { path: 'book/:tutorId', element: <BookTutorPage /> },
                   { path: 'bookings', element: <StudentBookingsPage /> },

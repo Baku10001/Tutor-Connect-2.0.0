@@ -1,6 +1,6 @@
-import { ArrowUpRight, LogOut, Menu } from 'lucide-react'
+import { ArrowUpRight, LogOut, Menu, Search } from 'lucide-react'
 import { useEffect } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { Logo } from '@/components/brand/logo'
@@ -40,7 +40,7 @@ function DesktopNavLink({ item }: { item: NavItem }) {
           {item.label}
           {isActive ? (
             <span
-              className="absolute -bottom-2 left-1/2 size-1 -translate-x-1/2 rounded-full bg-brand-violet"
+              className="bg-brand-violet absolute -bottom-2 left-1/2 size-1 -translate-x-1/2 rounded-full"
               aria-hidden="true"
             />
           ) : null}
@@ -52,6 +52,7 @@ function DesktopNavLink({ item }: { item: NavItem }) {
 
 export function SiteHeader() {
   const location = useLocation()
+  const navigate = useNavigate()
   const mobileNavOpen = useUiStore((state) => state.mobileNavOpen)
   const setMobileNavOpen = useUiStore((state) => state.setMobileNavOpen)
   const { status, isEmailVerified, signOut, role } = useAuth()
@@ -82,22 +83,53 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-gradient-to-b from-brand-paper via-brand-paper/85 to-transparent pt-3 pb-3 sm:pt-4">
+    <header className="from-brand-paper via-brand-paper/85 sticky top-0 z-50 bg-gradient-to-b to-transparent pt-3 pb-3 sm:pt-4">
       <Container>
-        <div className="flex h-16 items-center justify-between gap-3 rounded-full border border-white/80 bg-white/80 px-3 shadow-soft backdrop-blur-xl backdrop-saturate-150 sm:px-4 lg:px-5">
+        <div className="shadow-soft flex h-16 items-center justify-between gap-3 rounded-full border border-white/80 bg-white/80 px-3 backdrop-blur-xl backdrop-saturate-150 sm:px-4 lg:px-5">
           <Link
             to={signedIn ? accountHref : '/'}
             aria-label={signedIn ? 'TutorConnect dashboard' : 'TutorConnect home'}
-            className="rounded-full focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45"
+            className="focus-visible:ring-ring/45 rounded-full focus-visible:ring-[3px] focus-visible:outline-none"
           >
             <Logo />
           </Link>
 
-          <nav className="hidden items-center gap-0.5 lg:flex" aria-label={desktopNavLabel}>
-            {navItems.map((item) => (
-              <DesktopNavLink key={item.href} item={item} />
-            ))}
-          </nav>
+          {signedIn && role === 'student' ? (
+            <form
+              className="mx-auto flex max-w-xl min-w-0 flex-1 items-center gap-2"
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault()
+                const formData = new FormData(event.currentTarget)
+                const query = String(formData.get('tutor-search') ?? '').trim()
+                navigate(
+                  query
+                    ? `/student/find-tutors?q=${encodeURIComponent(query)}`
+                    : '/student/find-tutors',
+                )
+              }}
+            >
+              <label className="sr-only" htmlFor="workspace-tutor-search">
+                Search tutors by name or subject
+              </label>
+              <input
+                id="workspace-tutor-search"
+                name="tutor-search"
+                type="search"
+                placeholder="Search tutors by name or subject"
+                className="border-border/70 bg-secondary/45 text-brand-ink focus-visible:ring-ring/40 h-10 min-w-0 flex-1 rounded-full border px-4 text-sm transition outline-none focus-visible:ring-[3px]"
+              />
+              <Button type="submit" variant="default" size="icon" aria-label="Search tutors">
+                <Search aria-hidden="true" />
+              </Button>
+            </form>
+          ) : (
+            <nav className="hidden items-center gap-0.5 lg:flex" aria-label={desktopNavLabel}>
+              {navItems.map((item) => (
+                <DesktopNavLink key={item.href} item={item} />
+              ))}
+            </nav>
+          )}
 
           <div className="hidden items-center gap-2 lg:flex">
             {authLoading ? null : signedIn ? (
@@ -160,13 +192,13 @@ export function SiteHeader() {
                     onClick={() => setMobileNavOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center justify-between border-b border-border/60 py-4 font-display text-lg font-bold tracking-tight transition-colors',
+                        'border-border/60 font-display flex items-center justify-between border-b py-4 text-lg font-bold tracking-tight transition-colors',
                         isActive ? 'text-brand-violet' : 'text-brand-ink hover:text-brand-violet',
                       )
                     }
                   >
                     {item.label}
-                    <ArrowUpRight className="size-4 text-muted-foreground" aria-hidden="true" />
+                    <ArrowUpRight className="text-muted-foreground size-4" aria-hidden="true" />
                   </NavLink>
                 ))}
               </nav>
@@ -206,7 +238,7 @@ export function SiteHeader() {
                     </Button>
                   </>
                 )}
-                <p className="pt-2 text-center text-xs leading-relaxed text-muted-foreground">
+                <p className="text-muted-foreground pt-2 text-center text-xs leading-relaxed">
                   {isSupabaseConfigured
                     ? 'Secure accounts powered by Supabase Auth.'
                     : 'Authentication backend not configured in this build.'}
