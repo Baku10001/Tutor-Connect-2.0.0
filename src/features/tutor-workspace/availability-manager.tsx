@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz'
 import { CalendarOff, CalendarPlus, Loader2, Trash2 } from 'lucide-react'
+import { useEffect } from 'react'
 import { useForm, type Resolver } from 'react-hook-form'
 import { toast } from 'sonner'
 
@@ -47,6 +48,18 @@ export function AvailabilityManager({ workspace, onSaved, showHeading = false }:
       end_time: '12:00',
     },
   })
+
+  const selectedModeId = availabilityForm.watch('teaching_mode_id')
+
+  useEffect(() => {
+    if (!defaultModeId) return
+    if (!selectedModeId || !modes.some((mode) => mode.id === selectedModeId)) {
+      availabilityForm.setValue('teaching_mode_id', defaultModeId, {
+        shouldValidate: true,
+        shouldDirty: false,
+      })
+    }
+  }, [availabilityForm, defaultModeId, modes, selectedModeId])
 
   const unavailabilityForm = useForm<UnavailabilityValues>({
     resolver: zodResolver(unavailabilitySchema) as Resolver<UnavailabilityValues>,
