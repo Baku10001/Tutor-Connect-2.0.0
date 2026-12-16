@@ -376,16 +376,35 @@ export type TutorReviewRecord = {
 
 export async function fetchTutorReviewRecords(tutorId: string): Promise<TutorReviewRecord[]> {
   const supabase = getSupabaseClient()
-  const { data, error } = await supabase
-    .from('reviews')
-    .select('id, booking_id, student_id, tutor_id, rating, review_text, moderation_status, is_featured, created_at, student:profiles!reviews_student_id_fkey(full_name, avatar_url)')
-    .eq('tutor_id', tutorId)
-    .order('created_at', { ascending: false })
+  const { data, error } = await supabase.rpc('get_tutor_review_records', {
+    p_tutor_id: tutorId,
+  })
   throwIfError(error, 'Could not load reviews.')
-  return ((data ?? []) as unknown as TutorReviewRecord[]).map((row) => ({
-    ...row,
+  return ((data ?? []) as unknown as Array<{
+    id: string
+    booking_id: string
+    student_id: string
+    tutor_id: string
+    rating: number | string
+    review_text: string | null
+    moderation_status: TutorReviewRecord['moderation_status']
+    is_featured: boolean
+    created_at: string
+    student_name: string | null
+    student_avatar_url: string | null
+  }>).map((row) => ({
+    id: row.id,
+    booking_id: row.booking_id,
+    student_id: row.student_id,
+    tutor_id: row.tutor_id,
     rating: Number(row.rating),
-    student: nestedOne(row.student),
+    review_text: row.review_text,
+    moderation_status: row.moderation_status,
+    is_featured: row.is_featured,
+    created_at: row.created_at,
+    student: row.student_name
+      ? { full_name: row.student_name, avatar_url: row.student_avatar_url }
+      : null,
   }))
 }
 

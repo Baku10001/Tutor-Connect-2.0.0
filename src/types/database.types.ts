@@ -2292,6 +2292,22 @@ export type Database = {
       }
       get_tutor_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       get_tutor_profile: { Args: { p_tutor_id: string }; Returns: Json }
+      get_tutor_review_records: {
+        Args: { p_tutor_id: string }
+        Returns: {
+          id: string
+          booking_id: string
+          student_id: string
+          tutor_id: string
+          rating: number
+          review_text: string | null
+          moderation_status: Database['public']['Enums']['moderation_status']
+          is_featured: boolean
+          created_at: string
+          student_name: string
+          student_avatar_url: string | null
+        }[]
+      }
       get_tutor_reviews: {
         Args: { p_page?: number; p_page_size?: number; p_tutor_id: string }
         Returns: {
