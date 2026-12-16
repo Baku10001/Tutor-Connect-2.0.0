@@ -144,7 +144,7 @@ export function BookTutorPage() {
       return createBooking({
         tutorId,
         teachingModeId: selectedMode.id,
-        subjectId: selectedSubject.id,
+        subjectId: selectedSubject.subject_id,
         educationLevelId: levelId || null,
         startsAt: new Date(startsAt).toISOString(),
         durationMinutes: duration,
@@ -305,7 +305,7 @@ export function BookTutorPage() {
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <form
-          className="space-y-5"
+          className="min-w-0 space-y-5"
           onSubmit={(event) => {
             event.preventDefault()
             bookingMutation.mutate()
