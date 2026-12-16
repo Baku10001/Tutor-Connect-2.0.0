@@ -2,8 +2,8 @@
 
 A verification-first tutoring marketplace for **online and in-person learning**, built with React, TypeScript, Tailwind CSS, and Supabase.
 
-> **Current status (2026-12-15): Phases 1–9 implemented; dev backend linked, migrated, and live-QA verified; dev site deployed on Cloudflare Workers; custom SMTP still pending.**
-> The public marketplace, tutor onboarding, booking requests, dashboards, messaging, learning management, the external-link/Jitsi classroom, and administration are implemented. The `tutorconnect-dev` Supabase project has all twelve migrations applied, the database linter is clean, and the public catalogue/search work anonymously. A dedicated authenticated live suite passes 10/10 flows across student, tutor, and admin accounts, including RLS denials, storage, realtime, bookings, classroom lifecycle, reviews, learning, moderation, and suspension. The development administrator, local-only QA accounts, and six confirmed development demo accounts (three students, three published tutors) exist; their credentials live only in git-ignored local env files. The `admin-create-account` Edge Function is deployed so an administrator can create confirmed student or tutor accounts without email. Playwright passes 62 checks with 6 documented skips, including authenticated browser smoke at all required widths. The development build is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev`. Custom SMTP/email delivery, a production Supabase project, backups, monitoring, and a custom domain remain pending, so public self-registration and password-reset email delivery still fail with an honest error until SMTP is configured.
+> **Current status (2026-12-16): Phases 1–9 implemented; dev backend linked, migrated, and live-QA verified; public Cloudflare Workers deployment offline/paused pending review fixes; custom SMTP still pending.**
+> The public marketplace, tutor onboarding, booking requests, dashboards, messaging, learning management, the external-link/Jitsi classroom, and administration are implemented. The `tutorconnect-dev` Supabase project has all twelve migrations applied, the database linter is clean, and the public catalogue/search work anonymously. A dedicated authenticated live suite passes 10/10 flows across student, tutor, and admin accounts, including RLS denials, storage, realtime, bookings, classroom lifecycle, reviews, learning, moderation, and suspension. The development administrator, local-only QA accounts, and six confirmed development demo accounts (three students, three published tutors) exist; their credentials live only in git-ignored local env files. The `admin-create-account` Edge Function is deployed so an administrator can create confirmed student or tutor accounts without email. Playwright passes 62 checks with 6 documented skips, including authenticated browser smoke at all required widths. The public development Worker deployment is currently offline/paused while the code-review findings are addressed. Custom SMTP/email delivery, a production Supabase project, backups, monitoring, and a custom domain remain pending, so public self-registration and password-reset email delivery still fail with an honest error until SMTP is configured.
 
 ---
 
@@ -70,9 +70,9 @@ Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belon
 - Embedded audio/video, recording, screen sharing, and device testing; external meeting links and the labelled Jitsi fallback remain the documented classroom path. Jitsi availability is not guaranteed.
 - Payments (not specified; settlement is between student and tutor).
 - User blocking and group classes (not specified for this MVP; reports are the current safety path).
-- A production Supabase project, production admin bootstrap, production migration application, backup/restore drill, monitoring/alerting, rate-limit tuning, custom domain, and production sign-off. The development build is deployed on Cloudflare Workers static assets (`https://tutor-connect-2-0-0.dip-nep123.workers.dev`), with auto-deploy on pushes to `main`; no production data or production SLA is claimed.
+- A production Supabase project, production admin bootstrap, production migration application, backup/restore drill, monitoring/alerting, rate-limit tuning, custom domain, and production sign-off. The public development Cloudflare Workers deployment is currently offline/paused while the code-review findings are addressed; `wrangler.jsonc` is retained for a later controlled re-deploy, and no production data or production SLA is claimed.
 
-The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). Authenticated business flows are covered by the live service suite; the authenticated Playwright check is a browser/route/responsive smoke. Email delivery and hosting still require operator input and external accounts.
+The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). Authenticated business flows are covered by the live service suite; the authenticated Playwright check is a browser/route/responsive smoke. Email delivery still requires SMTP configuration, and public hosting remains paused while the code-review fixes are addressed.
 
 ---
 
@@ -194,18 +194,18 @@ Read:
 
 ## Deployment target
 
-**Development deployment:** Cloudflare Workers static assets, Worker `tutor-connect-2-0-0`, at `https://tutor-connect-2-0-0.dip-nep123.workers.dev`. The repo root `wrangler.jsonc` serves `./dist` with `not_found_handling: "single-page-application"` for SPA routes. Pushes to `main` auto-deploy through the Cloudflare Git integration; production Supabase, a custom domain, and CI gates for production are still pending.
+**Development deployment (paused):** The Cloudflare Workers static-assets Worker `tutor-connect-2-0-0` (previously `https://tutor-connect-2-0-0.dip-nep123.workers.dev`) is currently offline/paused while the code-review findings are addressed. Keep the public route disabled until the security and booking fixes are verified and a controlled re-deploy is approved. The repo root `wrangler.jsonc` is retained for a future deploy and serves `./dist` with `not_found_handling: "single-page-application"` for SPA routes. Production Supabase, a custom domain, and CI gates for production are still pending.
 
-Cloudflare Worker build settings:
+Cloudflare Worker build settings (for a future controlled re-deploy):
 
 | Setting | Value |
 |---|---|
 | Build command | `npm run build` |
 | Build output directory | `dist` |
 | Node version | `22` or newer |
-| Build-time environment variables | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_APP_URL=https://tutor-connect-2-0-0.dip-nep123.workers.dev` |
+| Build-time environment variables | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_APP_URL=https://tutor-connect-2-0-0.dip-nep123.workers.dev` (when re-enabled) |
 
-The Worker config supplies the SPA fallback. Because this is a client-rendered SPA, SEO metadata is applied at runtime; prerendering or static generation is a documented follow-up in the architecture plan.
+The retained Worker config supplies the SPA fallback. Because this is a client-rendered SPA, SEO metadata is applied at runtime; prerendering or static generation is a documented follow-up in the architecture plan.
 
 The admin bootstrap, demo seed, and QA scripts run locally only. Do not add `SUPABASE_SECRET_KEY` or `.env.admin` to hosting environment variables, CI logs, or any `VITE_` variable. The `admin-create-account` Edge Function runs server-side on Supabase with its own runtime-provided service-role credentials; it is not bundled into the client.
 

@@ -1,11 +1,11 @@
 # TutorConnect — Technical Architecture
 
-**Status (2026-12-15):** Phases 1–9 are implemented and the development backend is linked and migrated. Anonymous checks pass, and the authenticated live suite passes 10/10 flows covering RLS, storage, realtime, bookings, classroom lifecycle, reviews, learning, moderation, and suspension, with real student/tutor/admin accounts. The `admin-create-account` Edge Function, signed-in role-aware navigation, admin Add-account UI, and six confirmed demo accounts are live-verified on development. Email delivery (custom SMTP still unconfigured), reconnect behavior, load testing, backups, monitoring, production Supabase, and a custom domain remain pending. Details and the verification log are in [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).  
+**Status (2026-12-16):** Phases 1–9 are implemented and the development backend is linked and migrated. Anonymous checks pass, and the authenticated live suite passes 10/10 flows covering RLS, storage, realtime, bookings, classroom lifecycle, reviews, learning, moderation, and suspension, with real student/tutor/admin accounts. The `admin-create-account` Edge Function, signed-in role-aware navigation, admin Add-account UI, and six confirmed demo accounts are live-verified on development. The public Cloudflare Workers development deployment is currently offline/paused while the code-review findings are addressed. Email delivery (custom SMTP still unconfigured), reconnect behavior, load testing, backups, monitoring, production Supabase, and a custom domain remain pending. Details and the verification log are in [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).  
 **Source of truth:** `Plan.md` (Project Master Prompt)  
 **Product:** Online and in-person tutoring marketplace  
 **Frontend:** React + Vite + TypeScript + Tailwind CSS + Motion + shadcn/ui  
 **Backend:** Supabase (Auth, PostgreSQL, Realtime, Storage, Edge Functions)  
-**Hosting:** Cloudflare Workers static assets for the development build at `https://tutor-connect-2-0-0.dip-nep123.workers.dev`; production Supabase/domain pending  
+**Hosting:** Cloudflare Workers static assets (`tutor-connect-2-0-0`) are currently offline/paused while review findings are addressed; production Supabase/domain pending  
 **Constraint:** Free-tier first; no mandatory paid services during initial development
 
 ---

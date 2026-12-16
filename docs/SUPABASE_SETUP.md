@@ -1,6 +1,6 @@
 # Supabase Setup — Authentication through Administration
 
-**Status (2026-12-15):** The development project `tutorconnect-dev` is linked and all twelve migrations are applied. The public schema linter passes. Anonymous catalogue/search reads and private-table denials are verified, the first administrator exists, and the authenticated live QA suite passes 10/10 flows with real student, tutor, and admin accounts. Storage, realtime delivery, bookings, classroom lifecycle, reviews, learning, moderation, and suspension were exercised against the live backend. The `admin-create-account` Edge Function is deployed, the development build is live on Cloudflare Workers static assets, and six confirmed development demo accounts (three students, three published demo tutors) were seeded for local use. **Custom SMTP/email delivery is still not configured:** public signup and password-reset email delivery fail with `Error sending confirmation email` / `Error sending recovery email` until SMTP is configured, while administrator-created and seeded accounts work because they are pre-confirmed. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
+**Status (2026-12-16):** The development project `tutorconnect-dev` is linked and all twelve migrations are applied. The public schema linter passes. Anonymous catalogue/search reads and private-table denials are verified, the first administrator exists, and the authenticated live QA suite passes 10/10 flows with real student, tutor, and admin accounts. Storage, realtime delivery, bookings, classroom lifecycle, reviews, learning, moderation, and suspension were exercised against the live backend. The `admin-create-account` Edge Function is deployed, the Cloudflare Workers development deployment is currently offline/paused while the code-review findings are addressed, and six confirmed development demo accounts (three students, three published demo tutors) were seeded for local use. **Custom SMTP/email delivery is still not configured:** public signup and password-reset email delivery fail with `Error sending confirmation email` / `Error sending recovery email` until SMTP is configured, while administrator-created and seeded accounts work because they are pre-confirmed. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
 
 The public marketing site runs without Supabase. Without browser-safe env values, data-backed pages show explicit "backend not configured" states and auth forms stay disabled.
 
@@ -22,7 +22,7 @@ The public marketing site runs without Supabase. Without browser-safe env values
 | Live QA accounts | Two confirmed student/tutor accounts, local-only `.env.test` |
 | Demo accounts | Three confirmed students and three published verified demo tutors, local-only `.env.demo` |
 | Edge Functions | `admin-create-account` deployed with `--use-api` (no Docker required) |
-| Hosting | Cloudflare Workers static assets (`tutor-connect-2-0-0`), dev build only |
+| Hosting | Cloudflare Workers static assets (`tutor-connect-2-0-0`), currently offline/paused pending review fixes |
 
 Do not paste the secret key into chat, tickets, logs, or docs. It belongs only in the local, git-ignored `.env.admin` file used by the first-admin script.
 
@@ -220,7 +220,7 @@ Run from the workspace on 2026-12-14 and 2026-12-15.
 | Demo seed (`npm run demo:seed`) | Six confirmed accounts sign in, repeated run is idempotent, three demo tutors at 100% completion, verified and published in `search_tutors`, zero rating/review/session stats |
 | Signed-in navigation browser check | Student/tutor/admin desktop and mobile header show workspace links, not marketing links; footer replaces guest account links with Workspace links |
 | Admin add-account browser check | Dialog opens from `/admin/users`, role select offers only Student/Tutor, Generate produces a policy-compliant temporary password |
-| Workers dev deployment | `https://tutor-connect-2-0-0.dip-nep123.workers.dev` serves the SPA shell, routes, security headers, and bundled browser-safe env values; auto-deploy on `main` |
+| Workers dev deployment | `https://tutor-connect-2-0-0.dip-nep123.workers.dev` previously served the SPA shell, routes, security headers, and bundled browser-safe env values; currently offline/paused while review findings are addressed |
 | Public Playwright suite | 62 passed, 6 intentional skips (mobile-only checks on chromium and desktop-only authenticated checks duplicated on mobile) |
 
 ### Authenticated live service QA
@@ -373,7 +373,7 @@ Mark these only after a live project passes them:
 - [x] Public and authenticated Playwright suites pass against the configured build (62 passed, 6 documented skips).
 - [x] Signed-in header/footer show role-aware workspace navigation instead of public marketing/guest links.
 - [x] Demo seed creates six confirmed accounts and publishes three verified demo tutors with zero invented metrics; `.env.demo` is git-ignored.
-- [x] Cloudflare Workers development deployment serves the live SPA build from `wrangler.jsonc` (auto-deploy on `main`).
+- [ ] Cloudflare Workers development deployment serves the live SPA build from `wrangler.jsonc` *(previously verified; currently offline/paused while review findings are addressed).*
 - [x] Authenticated live suite passes 10/10 flows with real student, tutor, and admin accounts.
 - [ ] Email confirmation and custom SMTP configured; test messages delivered.
 - [ ] Site URL and redirect allowlist include localhost and, later, the production host.
@@ -393,4 +393,4 @@ Mark these only after a live project passes them:
 - [ ] Backups, monitoring, and incident contacts are configured before launch.
 - [ ] Responsive auth and workspace pages visually reviewed at 320, 390, 768, 1024, and 1440 px. *(Automated overflow checks pass at every width; manual review is incomplete.)*
 
-Until this checklist is complete, keep the honest "not live-verified" language in project docs. Development hosting exists on Cloudflare Workers; production Supabase, production admin/data, custom domain, and production hardening remain deferred by the product owner.
+Until this checklist is complete, keep the honest "not live-verified" language in project docs. The Cloudflare Workers development deployment is currently offline/paused while the code-review findings are addressed; production Supabase, production admin/data, custom domain, and production hardening remain deferred by the product owner.
