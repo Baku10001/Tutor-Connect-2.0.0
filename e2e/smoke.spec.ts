@@ -249,7 +249,7 @@ test('does not overflow horizontally at 320, 390, 768, 1024, or 1440 px', async 
   test.skip(testInfo.project.name !== 'chromium', 'Breakpoint check runs once')
   test.setTimeout(180_000)
 
-  const check = async () => {
+  const check = async (width: number) => {
     for (const path of [
       '/',
       '/find-tutors',
@@ -265,16 +265,36 @@ test('does not overflow horizontally at 320, 390, 768, 1024, or 1440 px', async 
       await page.goto(path)
       await page.getByRole('heading', { level: 1 }).waitFor()
 
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      )
+      const { overflow, offenders } = await page.evaluate(() => {
+        const width = document.documentElement.clientWidth
+        return {
+          overflow: document.documentElement.scrollWidth - width,
+          offenders: Array.from(document.querySelectorAll<HTMLElement>('body *'))
+            .map((element) => {
+              const rect = element.getBoundingClientRect()
+              return {
+                tag: element.tagName.toLowerCase(),
+                className: typeof element.className === 'string' ? element.className : '',
+                right: Math.round(rect.right),
+                width: Math.round(rect.width),
+                scrollWidth: element.scrollWidth,
+                clientWidth: element.clientWidth,
+              }
+            })
+            .filter((element) => element.right > width + 1 || element.scrollWidth > element.clientWidth + 1)
+            .slice(0, 8),
+        }
+      })
 
-      expect(overflow, `${path} should not overflow at this width`).toBeLessThanOrEqual(0)
+      expect(
+        overflow,
+        `${path} should not overflow at ${width}px; offenders: ${JSON.stringify(offenders)}`,
+      ).toBeLessThanOrEqual(0)
     }
   }
 
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: width < 768 ? 844 : 1000 })
-    await check()
+    await check(width)
   }
 })
