@@ -22,17 +22,26 @@ const passwordAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456
 const letterAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
 const digitAlphabet = '23456789'
 
+function randomIndex(max: number) {
+  const limit = Math.floor(0x1_0000_0000 / max) * max
+  const buffer = new Uint32Array(1)
+  let value = 0
+  do {
+    globalThis.crypto.getRandomValues(buffer)
+    value = buffer[0] ?? 0
+  } while (value >= limit)
+  return value % max
+}
+
 export function generateTemporaryPassword(length = 16) {
   const size = Math.max(8, Math.min(length, 64))
-  const bytes = new Uint32Array(size)
-  globalThis.crypto.getRandomValues(bytes)
-  const value = Array.from(bytes, (byte) => passwordAlphabet[byte % passwordAlphabet.length])
+  const value = Array.from({ length: size }, () => passwordAlphabet[randomIndex(passwordAlphabet.length)]!)
 
   if (!value.some((character) => /[A-Za-z]/.test(character))) {
-    value[0] = letterAlphabet[bytes[0] % letterAlphabet.length]
+    value[0] = letterAlphabet[randomIndex(letterAlphabet.length)]!
   }
   if (!value.some((character) => /[0-9]/.test(character))) {
-    value[1] = digitAlphabet[bytes[1] % digitAlphabet.length]
+    value[1] = digitAlphabet[randomIndex(digitAlphabet.length)]!
   }
 
   return value.join('')
