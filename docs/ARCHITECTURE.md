@@ -1,6 +1,6 @@
 # TutorConnect — Technical Architecture
 
-**Status (2026-12-16):** The original application and review-fix migrations are implemented; `tutorconnect-dev` is migrated through `20261215000450`, and the updated `admin-create-account` Edge Function is deployed. Post-migration live QA passed 10/10 flows and the isolated booking → accept → complete → review browser journey passed. The public Cloudflare Workers deployment remains offline/paused pending controlled redeployment. Custom SMTP, reconnect stress testing, load testing, backups, monitoring, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for environment state.
+**Status (2026-12-16):** The application and review-fix migrations are implemented; `tutorconnect-dev` is migrated through `20261215000450`, and the updated `admin-create-account` Edge Function is deployed. Post-migration live QA passed 10/10 flows and the isolated booking → accept → complete → review browser journey passed. Student discovery is available at `/student/find-tutors` inside the dashboard shell, with a top-bar keyword search and workspace sidebar; `/find-tutors` remains the public directory. The owner reports the Brevo SMTP IP-block issue is resolved, but email delivery still needs a post-fix end-to-end test. The public Cloudflare Workers deployment remains offline/paused pending controlled redeployment. Reconnect stress testing, load testing, backups, monitoring, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for environment state.
 **Source of truth:** `Plan.md` (Project Master Prompt)  
 **Product:** Online and in-person tutoring marketplace  
 **Frontend:** React + Vite + TypeScript + Tailwind CSS + Motion + shadcn/ui  
@@ -157,42 +157,29 @@ Rules:
 | Route | Access | Phase |
 |---|---|---|
 | `/` | Public | 1 |
-| `/find-tutors` | Public browsing; auth required to book/favourite | 1 shell, 3 data |
+| `/find-tutors` | Public directory; signed-in students are redirected to their workspace directory | 3 |
+| `/student/find-tutors` | Student; dashboard shell, sidebar, and top-bar tutor search | 3, 5 |
 | `/tutors/:tutorId` | Public for verified tutors | 3 |
-| `/how-it-works` | Public | 1 |
-| `/become-a-tutor` | Public | 1 |
-| `/about` | Public | 1 |
-| `/terms`, `/privacy` | Public | 1 |
-| `/login` | Public | 2 |
-| `/register` | Public | 2 |
-| `/register/student`, `/register/tutor` | Public | 2 |
-| `/forgot-password`, `/reset-password` | Public | 2 |
-| `/verify-email` | Public | 2 |
-| `/onboarding/student` | Student | 2 |
-| `/onboarding/tutor` | Tutor | 2 |
-| `/student` | Student | 5 |
-| `/student/bookings` | Student | 4–5 |
-| `/student/favourites` | Student | 5 |
-| `/student/messages` | Student | 6 |
-| `/student/progress` | Student | 7 |
-| `/student/settings` | Student | 5 |
-| `/tutor` | Tutor | 5 |
-| `/tutor/bookings` | Tutor | 4–5 |
-| `/tutor/availability` | Tutor | 4 |
-| `/tutor/services` | Tutor | 3–5 |
-| `/tutor/students` | Tutor | 5 |
-| `/tutor/materials` | Tutor | 7 |
-| `/tutor/reviews` | Tutor | 7 |
-| `/tutor/settings` | Tutor | 5 |
-| `/admin` | Admin | 9 |
-| `/admin/tutors` | Admin | 9 |
-| `/admin/users` | Admin | 9 |
-| `/admin/subjects` | Admin | 9 |
-| `/admin/bookings` | Admin | 9 |
-| `/admin/reviews` | Admin | 9 |
-| `/admin/reports` | Admin | 9 |
-| `/admin/settings` | Admin | 9 |
-| `/unauthorized` | Authenticated | 2 |
+| `/how-it-works`, `/become-a-tutor`, `/about`, `/contact` | Public | 1 |
+| `/terms`, `/privacy`, `/design-system` | Public | 1 |
+| `/account` | Authenticated | 2 |
+| `/login`, `/register`, `/register/student`, `/register/tutor` | Guest-only | 2 |
+| `/forgot-password`, `/reset-password`, `/verify-email` | Public auth flows | 2 |
+| `/student` | Student dashboard | 5 |
+| `/student/onboarding` | Student | 2 |
+| `/student/book/:tutorId` | Student | 4 |
+| `/student/bookings`, `/student/favourites` | Student | 4–5 |
+| `/student/materials`, `/student/assignments`, `/student/progress` | Student | 5–7 |
+| `/tutor` | Tutor dashboard | 5 |
+| `/tutor/onboarding`, `/tutor/profile` | Tutor | 2–3 |
+| `/tutor/availability`, `/tutor/bookings`, `/tutor/students` | Tutor | 4–5 |
+| `/tutor/materials`, `/tutor/assignments`, `/tutor/progress`, `/tutor/reviews` | Tutor | 6–7 |
+| `/tutor/payments` | Tutor; informational payout guidance only | 5 |
+| `/admin` | Admin dashboard | 9 |
+| `/admin/verifications`, `/admin/users`, `/admin/subjects`, `/admin/bookings` | Admin | 9 |
+| `/admin/reviews`, `/admin/reports`, `/admin/stats`, `/admin/settings`, `/admin/audit`, `/admin/security` | Admin | 9 |
+| `/messages`, `/notifications`, `/settings` | Authenticated workspace | 5–6 |
+| `/classroom/:bookingId` | Authenticated booking participant | 8 |
 | `*` | Public 404 | 1 |
 
 ### 4.4 Authentication and route guards

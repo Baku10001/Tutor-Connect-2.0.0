@@ -1,6 +1,6 @@
 # Supabase Setup — Authentication through Administration
 
-**Status (2026-12-16):** `tutorconnect-dev` is migrated through `20261215000450`, and the updated `admin-create-account` Edge Function is deployed. The post-migration live QA suite passed 10/10 flows and the isolated booking → accept → complete → review browser journey passed. Remote schema lint reports no errors and one unused-variable warning. A post-push dry run reports the database is up to date; the direct `migration list` command could not authenticate the CLI temporary database role without `SUPABASE_DB_PASSWORD`. Keep the Cloudflare Workers deployment offline/paused pending a controlled redeployment. The full RLS matrix and production readiness remain incomplete. **Custom SMTP/email delivery is still not configured:** public signup and password-reset email delivery fail until SMTP is configured. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
+**Status (2026-12-16):** `tutorconnect-dev` is migrated through `20261215000450`, and the updated `admin-create-account` Edge Function is deployed. The post-migration live QA suite passed 10/10 flows and the isolated booking → accept → complete → review browser journey passed. Remote schema lint reports no errors and one unused-variable warning. A post-push dry run reports the database is up to date; the direct `migration list` command could not authenticate the CLI temporary database role without `SUPABASE_DB_PASSWORD`. Keep the Cloudflare Workers deployment offline/paused pending a controlled redeployment. The full RLS matrix and production readiness remain incomplete. **Email delivery is not yet verified end-to-end:** the owner reports that Brevo SMTP IP blocking has been resolved, but no post-fix signup, confirmation, resend, or recovery test has been recorded. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
 
 The public marketing site runs without Supabase. Without browser-safe env values, data-backed pages show explicit "backend not configured" states and auth forms stay disabled.
 
@@ -17,7 +17,7 @@ The public marketing site runs without Supabase. Without browser-safe env values
 | Auth email provider | Enabled |
 | Confirm email | Required (`mailer_autoconfirm = false`) |
 | Anonymous sign-ins | Disabled |
-| Custom SMTP | Not configured or verified |
+| Custom SMTP | Brevo IP-block issue reported resolved; post-fix email delivery not verified |
 | First administrator | Created locally with `npm run admin:create` |
 | Live QA accounts | Two confirmed student/tutor accounts, local-only `.env.test` |
 | Demo accounts | Three confirmed students and three published verified demo tutors, local-only `.env.demo` |
@@ -118,9 +118,9 @@ In **Authentication → Policies / Settings**, require at least 8 characters wit
 
 ### Email delivery
 
-The project currently uses Supabase's built-in email sender, which is heavily rate-limited and not suitable for production volume. On `tutorconnect-dev`, a public `signUp` probe with confirmation enabled returned `Error sending confirmation email` (HTTP 500) and created no auth user (`HAS_USER: false`). Until custom SMTP is configured, public self-registration and password-recovery emails fail; the UI maps those failures to an honest message pointing users to an administrator. **Do not disable email confirmation or blindly push local auth config** to work around this; `supabase/config.jsonc` contains local defaults (`enable_confirmations: false`) and pushing it could overwrite remote Site URL/redirect/SMTP settings. Use the admin account-creation flow or `npm run demo:seed` for development accounts in the meantime.
+The owner reports that Brevo SMTP IP blocking has been resolved since the last documented public `signUp` probe. That earlier probe, run before the resolution, returned `Error sending confirmation email` (HTTP 500) and created no auth user (`HAS_USER: false`). No signup, confirmation, resend, or recovery flow has been retested afterward, so delivery must remain marked unverified; the app maps email-send failures to guidance to use an administrator. **Do not disable email confirmation or blindly push local auth config** to work around this; `supabase/config.jsonc` contains local defaults (`enable_confirmations: false`) and pushing it could overwrite remote Site URL/redirect/SMTP settings. Until an end-to-end test passes, use the admin account-creation flow or `npm run demo:seed` for development accounts.
 
-Before relying on verification or recovery, configure a free SMTP provider (for example Resend or Brevo), send test messages, and confirm the templates. Brevo with a personal sender address is suitable only for testing until an owned domain is verified.
+Brevo SMTP has been set up per the owner, and its SMTP-key IP-block issue is reported resolved. Before relying on verification or recovery, send and verify test messages for signup, confirmation, resend, and recovery, and confirm the templates. A personal sender address is suitable only for testing until an owned domain is verified.
 
 Reference templates are committed at [`supabase/templates/confirmation.html`](../supabase/templates/confirmation.html) and [`supabase/templates/recovery.html`](../supabase/templates/recovery.html). Suggested subjects:
 
@@ -224,7 +224,7 @@ Run from the workspace on 2026-12-14 and 2026-12-15.
 | First administrator bootstrap | Created, signed in, role `admin`, `admin_dashboard_stats` returned all keys |
 | `admin-create-account` Edge Function deployed | Created student and tutor via admin, confirmed email, role/profile/audit rows present; duplicate `409`; non-admin `403`; probe users cleaned up |
 | Demo seed (`npm run demo:seed`) | Six confirmed accounts sign in, repeated run is idempotent, three demo tutors at 100% completion, verified and published in `search_tutors`, zero rating/review/session stats |
-| Signed-in navigation browser check | Student/tutor/admin desktop and mobile header show workspace links, not marketing links; footer replaces guest account links with Workspace links |
+| Signed-in navigation browser check | Earlier check verified role-aware workspace navigation. Current student implementation uses a tutor-search field in the top bar and keeps workspace links in the dashboard sidebar/mobile navigation; tutors/admins retain role-aware header navigation. The latest student directory routing/UI change passed local typecheck, unit tests, and build; a dedicated authenticated browser rerun is still pending. |
 | Admin add-account browser check | Dialog opens from `/admin/users`, role select offers only Student/Tutor, Generate produces a policy-compliant temporary password |
 | Workers dev deployment | `https://tutor-connect-2-0-0.dip-nep123.workers.dev` previously served the SPA shell, routes, security headers, and bundled browser-safe env values; currently offline/paused while review findings are addressed |
 | Public Playwright suite | 62 passed, 6 intentional skips (mobile-only checks on chromium and desktop-only authenticated checks duplicated on mobile) |
@@ -271,12 +271,12 @@ Command: `npm run e2e` (or `npx playwright test e2e/authenticated.spec.ts --proj
 | Long submission filenames overflowed at 320 px on student and tutor assignment pages | Strip the storage UUID from the display name and truncate the button text |
 | Long account email overflowed the settings header at 320 px | Constrain the flex child and truncate the email badge |
 | Signed-in users still saw the public marketing nav and guest footer account links | Role-aware `workspaceNav` in the header and Workspace links in the footer; signed-out `Primary navigation` / `Mobile navigation` labels preserved |
-| No working account-creation path while SMTP is unconfigured | Deployed audited `admin-create-account` Edge Function and Add-account dialog; mapped `Error sending confirmation/recovery email` to honest SMTP guidance |
+| No working account-creation path during the earlier SMTP delivery failure | Deployed audited `admin-create-account` Edge Function and Add-account dialog; mapped `Error sending confirmation/recovery email` to honest delivery guidance |
 | Live QA assumed anonymous `profiles` was always empty | Seed published demo tutors exposed a stale test assumption; test now asserts anonymous reads contain only verified, published, active tutors and hidden accounts remain hidden |
 
 Still unverified:
 
-- Confirmation, recovery, and resend emails: SMTP is unconfigured on `tutorconnect-dev`; public signup returns `Error sending confirmation email`, and delivery, templates, rate limits, Site URL, and redirect allowlist in real inboxes remain unverified. Admin-created/seeded confirmed accounts work without email.
+- Confirmation, recovery, and resend emails: the owner reports that Brevo SMTP IP blocking is resolved. The last public signup probe failed before that fix; there has been no post-fix email test. Delivery, templates, rate limits, Site URL, and redirect allowlist in real inboxes remain unverified. Admin-created/seeded confirmed accounts work without email.
 - Realtime reconnect/recovery under network loss and multiple simultaneous tabs.
 - Load, concurrency, and rate-limit behavior beyond the tested single-user flows.
 - Jitsi availability and embedded audio/video (external `https://` links are the production-safe default).
@@ -295,9 +295,9 @@ Status after the 2026-12-15 live runs:
 7. **Verified:** material sharing, student submission file, tutor grading, progress records, and student-visible results.
 8. **Verified:** classroom link validation, participant context, start/end lifecycle, and non-participant denial. External links are the default; Jitsi remains a labelled fallback.
 9. **Verified:** report creation/resolution, review moderation, user/booking/subject screens, settings, and admin statistics.
-10. **Verified:** `npm run check`, `npm run e2e` (62 passed, 6 intentional skips), `npm run qa:live` (10/10), migration parity, schema lint, `admin-create-account` Edge Function, signed-in role navigation, admin Add-account browser flow, and demo seed login/directory visibility.
+10. **Verified:** `npm run check`, `npm run e2e` (62 passed, 6 intentional skips), `npm run qa:live` (10/10), migration parity, schema lint, `admin-create-account` Edge Function, admin Add-account browser flow, and demo seed login/directory visibility. The earlier signed-in navigation browser check predates the student top-bar search/sidebar routing update; the latest code passed `npm run check`, but that UI change has not had a dedicated authenticated browser rerun.
 
-**Still manual:** signup and confirmation-email delivery (blocked on SMTP), recovery link in a real inbox, Site URL/redirect allowlist verification in inbox, custom SMTP, backup/restore drill, monitoring, production Supabase/domain, and Jitsi/embedded-video availability.
+**Still manual:** signup/confirmation/resend/recovery delivery after the owner-reported Brevo IP-block resolution, recovery-link handling in a real inbox, Site URL/redirect allowlist verification, backups/restore, monitoring, production Supabase/domain, and Jitsi/embedded-video availability.
 
 ## 8. RLS and privilege matrix
 
@@ -379,13 +379,13 @@ Mark these only after a live project passes them:
 - [x] Admin account creation works without email: `admin-create-account` Edge Function verifies active admin, creates confirmed student/tutor, writes audit row; non-admin and duplicate requests denied.
 - [x] The previously recorded public/authenticated Playwright smoke suite passed (62 passed, 6 documented skips) before the review journey was added.
 - [x] Isolated browser booking → accept → complete → review journey passes against the migrated development schema.
-- [x] Signed-in header/footer show role-aware workspace navigation instead of public marketing/guest links.
+- [x] Signed-in header/footer navigation is role-aware. The current student header shows tutor search and the dashboard keeps its sidebar/mobile navigation; tutors and admins retain header links. This latest student UI change passed `npm run check` but has not had a dedicated authenticated browser rerun.
 - [x] Demo seed creates six confirmed accounts and publishes three verified demo tutors with zero invented metrics; `.env.demo` is git-ignored.
 - [ ] Cloudflare Workers development deployment serves the live SPA build from `wrangler.jsonc` *(previously verified; currently offline/paused while review findings are addressed).*
 - [x] Authenticated live suite passes 10/10 flows with real student, tutor, and admin accounts.
-- [ ] Email confirmation and custom SMTP configured; test messages delivered.
+- [ ] Confirm signup, verification, resend, and recovery messages are delivered after the owner-reported Brevo IP-block resolution.
 - [ ] Site URL and redirect allowlist include localhost and, later, the production host.
-- [ ] Student registration → verification → login → account → logout passes. *(Password sign-in/out is verified; registration and confirmation delivery are not.)*
+- [ ] Student registration → verification → login → account → logout passes. *(Password sign-in/out is verified; registration and confirmation delivery have not been retested after the reported SMTP IP-block resolution.)*
 - [ ] Tutor registration with real seeded subjects passes. *(The QA tutor was pre-confirmed and its profile completed through the service layer.)*
 - [ ] Recovery link updates the password; the reset signs out other sessions; the old password no longer works.
 - [ ] Protected-route redirect and unverified-user redirect pass with real sessions. *(Role redirects pass; the unverified-user path is untested.)*

@@ -1100,7 +1100,7 @@ No fake testimonials. Featured reviews are genuine rows from completed bookings;
 
 ## 10. Migration Order
 
-**Applied status:** all seventeen migrations through `20261215000450` are applied to the development project; `db push --dry-run` reports up to date. A direct migration-list query could not authenticate the CLI temporary database role in this session. Remote `db lint` found no errors and one unused-variable warning. Catalog seeds and the six development demo accounts are present; `btree_gist`, booking tables/RPCs, storage buckets, and the realtime publication are in the applied schema. Post-migration authenticated live QA passed 10/10 flows, and the isolated booking browser journey passed. The full RLS matrix, email delivery, reconnect stress behavior, and true concurrency/DST remain unverified.
+**Applied status:** all seventeen migrations through `20261215000450` are applied to the development project; `db push --dry-run` reports up to date. A direct migration-list query could not authenticate the CLI temporary database role in this session. Remote `db lint` found no errors and one unused-variable warning. Catalog seeds and the six development demo accounts are present; `btree_gist`, booking tables/RPCs, storage buckets, and the realtime publication are in the applied schema. Post-migration authenticated live QA passed 10/10 flows, and the isolated booking browser journey passed. The full RLS matrix, post-IP-fix email delivery, reconnect stress behavior, and true concurrency/DST remain unverified. The owner reports that Brevo SMTP IP blocking is resolved; no end-to-end email test has been recorded since.
 
 1. Extensions: `pgcrypto`, `btree_gist`, `pg_trgm`.
 2. Enums.

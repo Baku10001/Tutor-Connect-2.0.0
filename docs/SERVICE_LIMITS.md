@@ -87,7 +87,7 @@ Supabase Auth sends verification and password-recovery emails. The default servi
 | Gmail SMTP | Free but not for bulk/transactional | Avoid for production; deliverability/terms risk |
 | Cloudflare Email Routing | Free forwarding | Receiving only; not transactional sending |
 
-**Recommendation:** Configure Resend or Brevo free SMTP in Supabase Auth. If limits are exceeded, email verification/recovery is the first feature to degrade. Do not add a paid email plan without approval.
+**Current development path:** The owner reports using Brevo SMTP and resolving its SMTP-key IP-block issue. Verify signup, confirmation, resend, recovery, and sender authentication end-to-end before treating email as launch-ready. If limits are exceeded, email verification/recovery is the first feature to degrade. Do not add a paid email plan without approval.
 
 ---
 
@@ -217,7 +217,7 @@ The master spec says the integrated classroom must not block the initial marketp
 | 2026-12-12 | Supabase Free + Cloudflare Pages Free | Master spec free-tier rule | Pending |
 | 2026-12-12 | No paid maps; city/area filters | No geocoding requirement; avoid billing | Pending |
 | 2026-12-12 | External meeting links for MVP | Classroom explicitly non-blocking | Pending |
-| 2026-12-12 | Resend/Brevo free SMTP | Reliable verification/recovery | Pending |
+| 2026-12-16 | Brevo SMTP for development auth; IP-block issue reported resolved, delivery still unverified | Use configured free-tier sender; confirm inbox delivery and domain authentication before launch | Product owner (development) |
 | 2026-12-12 | Scheduled `pg_dump` exports | Free tier has no backups | Pending |
 
 Update this log whenever a paid service is proposed.

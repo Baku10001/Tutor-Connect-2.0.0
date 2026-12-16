@@ -8,7 +8,7 @@
 **Decisions:** `docs/DECISIONS_AND_GAPS.md`  
 **Rule:** Do not begin a phase until the previous phase passes its quality gate. Do not claim a feature is complete until it is implemented and tested.
 
-**Current build status (2026-12-16):** Core application code and all review migrations through `20261215000450` are applied to `tutorconnect-dev`; the updated `admin-create-account` Edge Function is deployed. The post-migration live QA suite passed 10/10 flows, and the isolated browser booking → accept → complete → review journey passed. `npm run check` passes locally with 75 unit tests; lint reports warnings but no errors. Remote schema lint reports no errors and one unused-variable warning. Keep the Cloudflare Workers deployment offline/paused until a controlled redeployment is approved. Custom SMTP/email, backups, monitoring, rate-limit tuning, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for the actual applied migration boundary and verification notes.
+**Current build status (2026-12-16):** Core application code and all review migrations through `20261215000450` are applied to `tutorconnect-dev`; the updated `admin-create-account` Edge Function is deployed. The post-migration live QA suite passed 10/10 flows, and the isolated browser booking → accept → complete → review journey passed. `npm run check` passes locally with 75 unit tests; lint reports warnings but no errors. Remote schema lint reports no errors and one unused-variable warning. Student tutor discovery now has a dedicated `/student/find-tutors` workspace route with a sidebar and top-bar search; `/find-tutors` remains public. The owner reports the Brevo SMTP IP-block issue is resolved, but confirmation/recovery delivery still needs a post-fix end-to-end test. Keep the Cloudflare Workers deployment offline/paused until a controlled redeployment is approved. Backups, monitoring, rate-limit tuning, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for the actual applied migration boundary and verification notes.
 
 ---
 
@@ -116,7 +116,7 @@
 
 ### 1.6 Public foundation pages
 
-- [x] `/find-tutors` — marketplace preview and planned capabilities, clearly phase-labelled; teaching-mode intent from the landing page is shown without pretending results were filtered.
+- [x] `/find-tutors` — public tutor directory with real search, filters, sorting, pagination, comparison, and honest data states (implemented in Phase 3). Students use `/student/find-tutors` inside the dashboard shell; it omits the public marketing hero and provides workspace navigation plus top-bar keyword search.
 - [x] `/how-it-works` — full student/tutor journeys, booking lifecycle, FAQ.
 - [x] `/become-a-tutor` — value proposition, joining steps, requirements, FAQ.
 - [x] `/about` — mission, principles, trust, online/in-person model.
@@ -173,7 +173,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 - [x] Email provider and confirmation enabled; anonymous sign-ins disabled (verified via `/auth/v1/settings`).
 - [ ] Configure and verify Site URL, redirect allowlist, JWT expiry, password policy, and rate limits. *(Password sign-in works; the redirect/email path and tuning are unverified.)*
-- [ ] Configure free SMTP (Resend/Brevo) and branded templates; delivery is unverified.
+- [ ] Verify custom SMTP delivery and branded templates end-to-end. *(The owner reports the Brevo SMTP IP-block issue is resolved; signup, confirmation, resend, and recovery have not been retested afterward.)*
 - [x] Student registration form (RHF + Zod) with full name, email, password, optional phone, education level.
 - [x] Tutor registration form with full name, email, password, phone, profile summary, live seeded subjects.
 - [x] Login, logout, session persistence, and token refresh code.
@@ -209,7 +209,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 ### 2.4 Known gaps at this checkpoint
 
 - Registration email confirmation, recovery delivery, and the redirect/Site URL path are unverified; only password sign-in/out and authenticated sessions have run.
-- Custom SMTP, password policy, JWT expiry, and rate limits are not verified.
+- Email delivery after the reported Brevo SMTP IP-block resolution, password policy, JWT expiry, and rate limits are not verified.
 - The default Supabase email sender is rate-limited and unsuitable for production.
 - Realtime reconnect under network loss, load/concurrency, backups, monitoring, and hosting remain open.
 - Production sign-off is deferred.
@@ -406,7 +406,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 **Depends on:** Phases 1–8 (or 1–7 plus approved Phase 8 scope).  
 **Deliverable:** a complete deployable TutorConnect application.  
-**Status:** Administration, moderation, reports, settings, statistics, audit, and security controls are implemented, along with audited admin account creation through the deployed `admin-create-account` Edge Function. All migrations through `20261215000450` are applied to `tutorconnect-dev`; remote schema lint has no errors (one unused-variable warning), and post-migration live QA passed 10/10 flows. The isolated browser booking journey also passed against the migrated schema. The full RLS matrix and several adversarial/edge-case probes remain incomplete. The Cloudflare Workers development deployment remains offline/paused pending controlled redeployment; production Supabase, production data, custom domain, and production sign-off remain pending. Public self-registration/recovery email delivery remains blocked on custom SMTP configuration.
+**Status:** Administration, moderation, reports, settings, statistics, audit, and security controls are implemented, along with audited admin account creation through the deployed `admin-create-account` Edge Function. All migrations through `20261215000450` are applied to `tutorconnect-dev`; remote schema lint has no errors (one unused-variable warning), and post-migration live QA passed 10/10 flows. The isolated browser booking journey also passed against the migrated schema. The full RLS matrix and several adversarial/edge-case probes remain incomplete. The Cloudflare Workers development deployment remains offline/paused pending controlled redeployment; production Supabase, production data, custom domain, and production sign-off remain pending. Public self-registration/recovery email delivery remains unverified after the owner-reported Brevo SMTP IP-block resolution.
 
 ### 9.1 Admin dashboard
 
@@ -527,7 +527,7 @@ Known gates: Supabase 500 MB DB / 1 GB storage / 5 GB egress / 200 realtime conn
 |---|---|
 | 0 — Architecture | Complete |
 | 1 — Foundation and design | Complete (verified in this build) |
-| 2 — Authentication | Code and migrations applied; live admin/student/tutor sign-in and role scoping verified; emailed signup/recovery and SMTP pending |
+| 2 — Authentication | Code and migrations applied; live admin/student/tutor sign-in and role scoping verified; post-IP-fix email delivery verification pending |
 | 3 — Tutor marketplace | Migrated; live published-tutor journey, directory visibility, and favourites verified; full filter/performance matrix pending |
 | 4 — Booking system | Migrated; live request/conflict/accept/complete/review path verified; timezone/DST and true concurrency pending |
 | 5 — Dashboards | Migrated; live scoping and authenticated route smoke verified; query-plan review pending |

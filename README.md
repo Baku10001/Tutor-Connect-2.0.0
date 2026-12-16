@@ -2,13 +2,13 @@
 
 A verification-first tutoring marketplace for **online and in-person learning**, built with React, TypeScript, Tailwind CSS, and Supabase.
 
-> **Current status (2026-12-16):** Core application workflows and review fixes are implemented. The linked `tutorconnect-dev` project is migrated through `20261215000450`; the updated `admin-create-account` Edge Function is deployed. Post-migration live QA passed 10/10 flows and the isolated booking → accept → complete → review browser journey passed. `npm run check` passes locally (75 tests; lint warnings remain). The Cloudflare Workers development deployment remains offline/paused pending a controlled redeployment. Custom SMTP, production infrastructure, backups, monitoring, and a custom domain remain pending; public signup and recovery emails still fail until SMTP is configured.
+> **Current status (2026-12-16):** Core application workflows and review fixes are implemented. The linked `tutorconnect-dev` project is migrated through `20261215000450`; the updated `admin-create-account` Edge Function is deployed. Post-migration live QA passed 10/10 flows and the isolated booking → accept → complete → review browser journey passed. `npm run check` passes locally (75 tests; lint warnings remain). The Cloudflare Workers development deployment remains offline/paused pending a controlled redeployment. The owner reports that the Brevo SMTP IP-block issue is resolved; confirmation/recovery delivery still needs a fresh end-to-end test. Production infrastructure, backups, monitoring, and a custom domain remain pending.
 
 ---
 
 ## Quick start
 
-**Requirements:** Node.js `>=22.12.0`, npm.
+**Requirements:** Node.js `>=22.22.2`, npm.
 
 ```bash
 npm install
@@ -31,7 +31,7 @@ VITE_APP_URL=http://localhost:5173
 
 Then follow [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) for the migration order, email settings, Edge Function deployment, and first-administrator bootstrap. The linked development project has migrations `20261213000100` through `20261215000450` applied, and the updated `admin-create-account` Edge Function is deployed. The review migrations and browser journey have been verified on development; keep the public Worker paused until a controlled redeployment is approved. To create the first administrator, copy `.env.admin.example` to `.env.admin`, fill in the project URL, secret key, and admin identity, and run `npm run admin:create`. That file is local and git-ignored. To create or refresh the two confirmed QA accounts used by the live suites, run `npm run test:users:create`; it writes `.env.test`, also git-ignored. To create or refresh the six confirmed demo student/tutor accounts (demo-marked names and profiles, three published verified tutors with zero review/session statistics), run `npm run demo:seed`; it writes `.env.demo`, also git-ignored. Demo credentials are never hard-coded in `src/`.
 
-Signed-in administrators can also create confirmed student or tutor accounts from **Admin → Users → Add account**. That flow calls the `admin-create-account` Edge Function, which verifies the caller is an active administrator, creates the auth user with the service role, writes an `admin_actions` audit row, and returns the created user ID. The browser never receives a service-role key. A temporary password is shown once in the dialog so the administrator can share it privately. Because custom SMTP is not configured on `tutorconnect-dev`, public self-registration and password-recovery emails fail with an honest message until SMTP is configured.
+Signed-in administrators can also create confirmed student or tutor accounts from **Admin → Users → Add account**. That flow calls the `admin-create-account` Edge Function, which verifies the caller is an active administrator, creates the auth user with the service role, writes an `admin_actions` audit row, and returns the created user ID. The browser never receives a service-role key. A temporary password is shown once in the dialog so the administrator can share it privately. The owner reports that the Brevo SMTP IP-block issue has been resolved. Public self-registration and password-recovery delivery have not yet been retested after that change, so use this admin flow or `npm run demo:seed` for development accounts until inbox delivery is confirmed.
 
 Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belong in Edge Function secrets or the local, git-ignored `.env.admin` file used by `npm run admin:create`.
 
@@ -41,10 +41,10 @@ Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belon
 
 ### Implemented
 
-- Responsive marketing site with a sticky header, keyboard-accessible mobile sheet navigation, footer, skip link, and page transitions. Signed-in visitors see role-aware workspace links in the header and workspace links in the footer instead of the public marketing navigation and guest account links; signed-out visitors keep the marketing navigation.
+- Responsive marketing site with a sticky header, keyboard-accessible mobile sheet navigation, footer, skip link, and page transitions. Signed-in students get a tutor search in the top bar and role-specific workspace navigation in the dashboard sidebar/mobile navigation; tutors and admins retain role-aware header navigation. Signed-out visitors see the public marketing navigation.
 - Landing page in specification order: hero, teaching methods, how it works, featured tutors, benefits, become-a-tutor, testimonials, with honest empty states until real data exists.
 - Announced lazy-route loading state, branded route error recovery, 404 page, scroll restoration, and cross-route hash navigation.
-- Public marketplace at `/find-tutors` with URL-synced filters, sorting, pagination, compare tray, favourites, and empty/loading/error/unconfigured states.
+- Tutor discovery at `/find-tutors` for public visitors and `/student/find-tutors` inside the student workspace. The student route uses the workspace shell/sidebar without the public marketing hero; the top-bar search submits a keyword. Both routes use URL-synced filters, sorting, pagination, compare tray, favourites, and honest empty/loading/error/unconfigured states.
 - Public tutor profiles with verified qualifications, certificates, services and rates, service areas, availability, and moderated reviews.
 - Tutor workspace: profile basics, avatar, subjects and levels, online/in-person services, pricing and durations, service areas, qualifications, certificate uploads, weekly availability, and blocked periods.
 - Student onboarding, favourites, and a booking request flow with server-priced modes, subjects, levels, durations, locations, and real availability.
@@ -54,7 +54,7 @@ Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belon
 - Learning management: materials, assignments, submissions with files, grading and feedback, progress records, and student progress timelines.
 - Participant-only classroom with an external `https://` meeting link, a labelled Jitsi fallback, session start/end lifecycle, and honest provider limits.
 - Administration: verification queue with credential and certificate review, user status and role management, admin account creation for confirmed student/tutor accounts (without email), subjects/categories, booking monitoring, review moderation, reports, settings, statistics, audit log, and security checklist.
-- Auth UI and session handling: login, role-specific registration, email verification, password recovery, PKCE, protected and guest-only route guards, and safe redirect-after-login. Public registration and recovery forms map the live `Error sending confirmation/recovery email` failure to an honest SMTP-not-configured message.
+- Auth UI and session handling: login, role-specific registration, email verification, password recovery, PKCE, protected and guest-only route guards, and safe redirect-after-login. Registration and recovery forms show guidance when email delivery fails; the last documented signup failure predates the reported resolution of Brevo's SMTP IP block, and post-fix delivery remains unverified.
 - Server-side account creation: the `admin-create-account` Supabase Edge Function validates the caller's active admin role from `user_roles`/`profiles`, calls `auth.admin.createUser({ email_confirm: true })` with the service-role key, permits only `student`/`tutor`, repairs missing trigger rows defensively, and writes an `admin_actions` audit row. Verified live for admin create (student and tutor), duplicate `409`, non-admin `403`, sign-in with confirmed email, audit row insertion, and cleanup.
 - The original twelve Supabase migrations cover identity through administration, RLS, private storage, realtime, booking constraints, audit trails, and dashboard fixes. Additional timestamped review-fix migrations harden certificates, conversations, active-account writes, and booking rules; they are applied and live-checked on `tutorconnect-dev`. Regenerate database types if future schema changes alter the API contract.
 - Server-side first-admin bootstrap script (`npm run admin:create`) using a local, git-ignored secret; admin is never obtainable from signup metadata. The development administrator was created and its live admin RPCs were exercised.
@@ -64,14 +64,14 @@ Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belon
 
 ### Pending live verification and out of scope
 
-- Custom SMTP and real email delivery. Confirmation, recovery, and resend links are implemented and the accounts used for QA and demo seeding were pre-confirmed through the admin API, but inbox delivery has not been exercised end-to-end. On `tutorconnect-dev` (confirmation required, no custom SMTP), public `signUp` currently returns `Error sending confirmation email` and creates no auth user; until SMTP is configured, use **Admin → Users → Add account** or `npm run demo:seed` for development accounts. Do not disable email confirmation to work around this.
+- Confirmation, recovery, and resend links are implemented, and QA/demo accounts were pre-confirmed through the admin API. The owner reports that Brevo SMTP IP blocking is resolved, but no post-fix signup, confirmation, resend, or recovery flow has been verified end-to-end. The last documented signup probe, before that resolution, returned `Error sending confirmation email` and created no auth user. Until a fresh test passes, use **Admin → Users → Add account** or `npm run demo:seed` for development accounts. Do not disable email confirmation to work around this.
 - Realtime reconnect and multi-tab behavior under network loss. A single live insert was delivered to a second client and the private attachment flow passed.
 - Embedded audio/video, recording, screen sharing, and device testing; external meeting links and the labelled Jitsi fallback remain the documented classroom path. Jitsi availability is not guaranteed.
 - Payments (not specified; settlement is between student and tutor).
 - User blocking and group classes (not specified for this MVP; reports are the current safety path).
 - A production Supabase project, production admin bootstrap, production migration application, backup/restore drill, monitoring/alerting, rate-limit tuning, custom domain, and production sign-off. The public development Cloudflare Workers deployment is currently offline/paused while the code-review findings are addressed; `wrangler.jsonc` is retained for a later controlled re-deploy, and no production data or production SLA is claimed.
 
-The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). The isolated browser booking → accept → complete → review journey passes against the current development schema; it must be rerun after the pending database migrations are applied. The prior authenticated service suite predates those migrations. Email delivery still requires SMTP configuration, and public hosting remains paused.
+The full sequence, dependencies, and quality gates are in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). The review migrations through `20261215000450` are applied to the development project; post-migration live QA passed 10/10 flows and the isolated browser booking → accept → complete → review journey passed. Email delivery still needs a fresh post-IP-fix end-to-end test, and public hosting remains paused.
 
 ---
 
@@ -202,7 +202,7 @@ Cloudflare Worker build settings (for a future controlled re-deploy):
 |---|---|
 | Build command | `npm run build` |
 | Build output directory | `dist` |
-| Node version | `22` or newer |
+| Node version | `22.22.2` or newer |
 | Build-time environment variables | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_APP_URL=https://tutor-connect-2-0-0.dip-nep123.workers.dev` (when re-enabled) |
 
 The retained Worker config supplies the SPA fallback. Because this is a client-rendered SPA, SEO metadata is applied at runtime; prerendering or static generation is a documented follow-up in the architecture plan.

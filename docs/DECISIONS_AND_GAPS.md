@@ -114,7 +114,7 @@
 | **Spec references** | Notifications required; in-app notifications are implied; email/push are not explicitly scoped. |
 | **Gap** | Delivery channels, templates, and quotas are undefined. |
 | **Proposed resolution** | In-app notifications are the MVP. Supabase Auth handles verification/recovery email. Optional transactional email uses a free SMTP provider (Resend/Brevo free tier). Push notifications are deferred until a free web-push implementation is approved. In-app rows are deduped and paginated. |
-| **Status** | Partially applied: in-app notifications, dedupe, pagination, and reminder generation are migrated; Supabase Auth email is enabled with confirmation required. A custom SMTP provider and domain remain pending before production auth. |
+| **Status** | Partially applied: in-app notifications, dedupe, pagination, and reminder generation are migrated; Supabase Auth email is enabled with confirmation required. The owner reports Brevo SMTP IP blocking is resolved, but email delivery has not been retested end-to-end; a domain-authenticated sender remains a production-readiness item. |
 
 ### D-12 — Featured tutors and testimonials
 
@@ -291,7 +291,7 @@
 | Booking pricing | Server-calculated base total with 2-decimal rounding plus one travel fee for in-person bookings |
 | Booking conflicts | Exclusion constraints plus RPC slot validation; reschedule requests are one-pending-per-booking |
 | Pending expiry | `expires_at` from `pending_booking_expiry_hours` (default 48); local pending migration lazily expires affected users' stale requests before mutations; service-role maintenance RPC remains available; no cron schedule |
-| Notifications | In-app rows with dedupe and 24-hour reminder generation; no push or transactional email provider yet |
+| Notifications | In-app rows with dedupe and 24-hour reminder generation; no push/optional notification-email provider; Supabase Auth email delivery remains unverified after the reported SMTP IP-block resolution |
 | Messaging | One-to-one conversations, participant-only RLS, realtime inserts, read receipts, private attachments, report path |
 | Learning | Materials, assignments, submissions, grading, progress, and moderated reviews with private storage |
 | Classroom | External `https://` meeting links by default; Jitsi as a labelled free fallback; embedded video conditional |
@@ -311,6 +311,6 @@
 7. **Booking policy:** Should pending requests expire, and after how long? (D-25 — 48 hours is the current default; confirm whether to change it. Lazy expiry is applied and live booking checks pass; no cron schedule is configured.)
 8. **Design reference:** Can the sneaker reference video/screenshots be supplied for a fidelity pass? (D-20)
 9. **Verification evidence:** Should a profile photo and at least one certificate become mandatory before verification submission? (D-16 — implemented but not currently required.)
-10. **SMTP:** Which free provider and sender domain should be used for confirmation and recovery email? (D-11)
+10. **Email sender:** Which domain-authenticated sender should be used for production confirmation and recovery email? The owner reports the Brevo SMTP IP-block issue is resolved, but delivery still needs an end-to-end test. (D-11)
 
-Until these are answered, the implementation follows the applied defaults above. The linked development project is migrated through `20261215000450`; post-migration live QA passed 10/10 flows and the isolated booking browser journey passed. The full RLS matrix, email delivery, true concurrency/DST, reconnect stress behavior, and production hardening remain open.
+Until these are answered, the implementation follows the applied defaults above. The linked development project is migrated through `20261215000450`; post-migration live QA passed 10/10 flows and the isolated booking browser journey passed. The full RLS matrix, post-IP-fix email delivery verification, true concurrency/DST, reconnect stress behavior, and production hardening remain open.
