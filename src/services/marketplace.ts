@@ -430,14 +430,13 @@ export async function saveContact(
   values: { phone: string | null; alternateEmail: string | null },
 ) {
   const supabase = getSupabaseClient()
-  const { error } = await supabase.from('profile_contacts').upsert(
-    {
-      user_id: userId,
-      phone: values.phone,
-      alternate_email: values.alternateEmail,
-    },
-    { onConflict: 'user_id' },
-  )
+  // The signup trigger creates the single profile_contacts row; authenticated
+  // users only have column-level UPDATE privileges on it, so upserting (which
+  // requires INSERT) always failed.
+  const { error } = await supabase
+    .from('profile_contacts')
+    .update({ phone: values.phone, alternate_email: values.alternateEmail })
+    .eq('user_id', userId)
   throwIfError(error, 'Could not save your contact details.')
 }
 
