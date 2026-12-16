@@ -1,14 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { mockInvoke } = vi.hoisted(() => ({
+const { mockInvoke, mockRpc } = vi.hoisted(() => ({
   mockInvoke: vi.fn(),
+  mockRpc: vi.fn(),
 }))
 
 vi.mock('@/lib/supabase/client', () => ({
-  getSupabaseClient: () => ({ functions: { invoke: mockInvoke } }),
+  getSupabaseClient: () => ({ functions: { invoke: mockInvoke }, rpc: mockRpc }),
 }))
 
-import { createAdminUser } from '@/services/admin'
+import { createAdminUser, fetchAdminTutorDetail } from '@/services/admin'
 
 const input = {
   fullName: 'Sita Rai',
@@ -22,6 +23,7 @@ const input = {
 describe('createAdminUser', () => {
   beforeEach(() => {
     mockInvoke.mockReset()
+    mockRpc.mockReset()
   })
 
   it('invokes the account function with normalized values and returns the created user', async () => {
@@ -146,6 +148,85 @@ describe('createAdminUser', () => {
 
     await expect(createAdminUser(input)).rejects.toThrow(
       'The account was created but no details were returned. Refresh the user list.',
+    )
+  })
+})
+
+describe('fetchAdminTutorDetail', () => {
+  beforeEach(() => {
+    mockRpc.mockReset()
+  })
+
+  it('calls the admin detail RPC and normalizes numeric fields and missing arrays', async () => {
+    mockRpc.mockResolvedValue({
+      data: {
+        tutor_id: '11111111-1111-4111-8111-111111111111',
+        full_name: 'Pending Tutor',
+        experience_years: '4',
+        profile_completion_pct: '80',
+        average_rating: '0',
+        review_count: '0',
+        completed_sessions: '0',
+        total_students: '0',
+        certificates: [
+          {
+            id: 'cert-1',
+            title: 'Degree',
+            storage_path: 'tutor/certificate.pdf',
+            is_verified: false,
+          },
+        ],
+        modes: [
+          {
+            id: 'mode-1',
+            mode: 'online',
+            hourly_rate: '1500.00',
+            currency: 'NPR',
+            travel_fee: '0',
+            max_travel_km: null,
+            default_duration_minutes: '60',
+            min_duration_minutes: '30',
+            max_duration_minutes: '120',
+            duration_step_minutes: '30',
+            max_students_per_session: '1',
+          },
+        ],
+        subjects: [{ id: 'subject-row-1', subject_id: 'subject-1', name: 'Maths' }],
+      },
+      error: null,
+    })
+
+    const detail = await fetchAdminTutorDetail('11111111-1111-4111-8111-111111111111')
+
+    expect(mockRpc).toHaveBeenCalledWith('admin_get_tutor_verification_detail', {
+      p_tutor_id: '11111111-1111-4111-8111-111111111111',
+    })
+    expect(detail.experience_years).toBe(4)
+    expect(detail.profile_completion_pct).toBe(80)
+    expect(detail.qualifications).toEqual([])
+    expect(detail.certificates[0]).toMatchObject({
+      title: 'Degree',
+      size_bytes: 0,
+      is_verified: false,
+    })
+    expect(detail.modes[0]).toMatchObject({
+      hourly_rate: 1500,
+      max_travel_km: null,
+      max_students_per_session: 1,
+    })
+    expect(detail.subjects[0].levels).toEqual([])
+    expect(detail.service_areas).toEqual([])
+    expect(detail.availability).toEqual([])
+  })
+
+  it('surfaces RPC errors with the admin detail fallback message', async () => {
+    mockRpc.mockResolvedValue({
+      data: null,
+      error: { message: 'Administrator access is required.' },
+    })
+
+    await expect(fetchAdminTutorDetail('missing')).rejects.toThrow(
+      'Administrator access is required.',
     )
   })
 })

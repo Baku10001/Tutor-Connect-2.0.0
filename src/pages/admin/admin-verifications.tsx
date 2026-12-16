@@ -27,6 +27,7 @@ import { formatDate, toMessage } from '@/lib/supabase/data'
 import { fetchAdminVerifications, reviewTutorVerification } from '@/services/admin'
 import type { AdminTutorVerification } from '@/types/admin'
 import { AdminCredentialsDialog } from '@/pages/admin/admin-credentials-dialog'
+import { AdminTutorProfileDialog } from '@/pages/admin/admin-tutor-profile-dialog'
 
 const pageSize = 20
 
@@ -41,6 +42,7 @@ export function AdminVerificationsPage() {
     decision: 'approve' | 'reject' | 'reset'
   } | null>(null)
   const [credentialsTarget, setCredentialsTarget] = useState<AdminTutorVerification | null>(null)
+  const [profileTarget, setProfileTarget] = useState<AdminTutorVerification | null>(null)
   const [reason, setReason] = useState('')
 
   useDocumentMeta({
@@ -209,8 +211,13 @@ export function AdminVerificationsPage() {
                   </div>
 
                   <div className="flex shrink-0 flex-wrap gap-1.5">
-                    <Button asChild variant="outline" size="sm">
-                      <Link to={`/tutors/${tutor.tutor_id}`}>View profile</Link>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setProfileTarget(tutor)}
+                    >
+                      View profile
                     </Button>
                     <Button
                       type="button"
@@ -344,6 +351,13 @@ export function AdminVerificationsPage() {
         tutor={credentialsTarget}
         onOpenChange={(open) => {
           if (!open) setCredentialsTarget(null)
+        }}
+      />
+
+      <AdminTutorProfileDialog
+        tutor={profileTarget}
+        onOpenChange={(open) => {
+          if (!open) setProfileTarget(null)
         }}
       />
     </div>

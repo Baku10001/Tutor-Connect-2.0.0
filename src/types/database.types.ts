@@ -2100,6 +2100,10 @@ export type Database = {
           tutor_count: number
         }[]
       }
+      admin_get_tutor_verification_detail: {
+        Args: { p_tutor_id: string }
+        Returns: Json
+      }
       admin_list_tutor_verifications: {
         Args: {
           p_page?: number

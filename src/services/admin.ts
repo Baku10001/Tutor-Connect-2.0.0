@@ -5,6 +5,7 @@ import type {
   AdminReview,
   AdminSubject,
   AdminTutorVerification,
+  AdminTutorVerificationDetail,
   AdminUser,
   ContentReport,
   PlatformSetting,
@@ -47,6 +48,69 @@ export async function fetchAdminVerifications(options: {
       total_count: Number(row.total_count),
     })),
     total: rows[0]?.total_count ?? 0,
+  }
+}
+
+export async function fetchAdminTutorDetail(
+  tutorId: string,
+): Promise<AdminTutorVerificationDetail> {
+  const supabase = getSupabaseClient()
+  const { data, error } = await supabase.rpc('admin_get_tutor_verification_detail', {
+    p_tutor_id: tutorId,
+  })
+  throwIfError(error, 'Could not load the tutor profile.')
+  if (!data) throw new Error('Tutor profile not found.')
+  const row = data as Record<string, unknown>
+  return {
+    ...(row as unknown as AdminTutorVerificationDetail),
+    experience_years: Number(row.experience_years ?? 0),
+    profile_completion_pct: Number(row.profile_completion_pct ?? 0),
+    average_rating: Number(row.average_rating ?? 0),
+    review_count: Number(row.review_count ?? 0),
+    completed_sessions: Number(row.completed_sessions ?? 0),
+    total_students: Number(row.total_students ?? 0),
+    qualifications: (row.qualifications as AdminTutorVerificationDetail['qualifications']) ?? [],
+    certificates: (
+      (row.certificates as AdminTutorVerificationDetail['certificates']) ?? []
+    ).map((certificate) => ({
+      ...certificate,
+      size_bytes: Number(certificate.size_bytes ?? 0),
+    })),
+    subjects: ((row.subjects as AdminTutorVerificationDetail['subjects']) ?? []).map(
+      (subject) => ({
+        ...subject,
+        levels: subject.levels ?? [],
+      }),
+    ),
+    modes: ((row.modes as AdminTutorVerificationDetail['modes']) ?? []).map((mode) => ({
+      ...mode,
+      hourly_rate: mode.hourly_rate === null || mode.hourly_rate === undefined
+        ? null
+        : Number(mode.hourly_rate),
+      max_travel_km:
+        mode.max_travel_km === null || mode.max_travel_km === undefined
+          ? null
+          : Number(mode.max_travel_km),
+      travel_fee: Number(mode.travel_fee ?? 0),
+      default_duration_minutes: Number(mode.default_duration_minutes ?? 0),
+      min_duration_minutes: Number(mode.min_duration_minutes ?? 0),
+      max_duration_minutes: Number(mode.max_duration_minutes ?? 0),
+      duration_step_minutes: Number(mode.duration_step_minutes ?? 0),
+      max_students_per_session: Number(mode.max_students_per_session ?? 0),
+    })),
+    service_areas: (
+      (row.service_areas as AdminTutorVerificationDetail['service_areas']) ?? []
+    ).map((area) => ({
+      ...area,
+      travel_fee: Number(area.travel_fee ?? 0),
+      radius_km: area.radius_km === null || area.radius_km === undefined ? null : Number(area.radius_km),
+    })),
+    availability: (
+      (row.availability as AdminTutorVerificationDetail['availability']) ?? []
+    ).map((slot) => ({
+      ...slot,
+      day_of_week: Number(slot.day_of_week),
+    })),
   }
 }
 
