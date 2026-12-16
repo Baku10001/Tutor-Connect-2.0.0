@@ -122,7 +122,7 @@ Supabase provides managed services; no npm backend framework is required.
 | Realtime | Supabase Realtime | 200 concurrent connections; 2M messages/month |
 | Files | Supabase Storage | 1 GB; 50 MB max upload; no image transformations |
 | Server logic | Edge Functions | 500,000 invocations/month |
-| Scheduling | pg_cron | Verify availability in the project; fallback to Cloudflare Cron/GitHub Actions |
+| Scheduling | None currently configured | Booking RPCs lazily expire stale requests; optional scheduled maintenance may be added after operational review |
 | Search | PostgreSQL `pg_trgm`/FTS | Included; no external search service |
 | Backups | None on Free | Scheduled `pg_dump` to free object storage |
 

@@ -1,6 +1,6 @@
 # TutorConnect — Database Schema and Relationships
 
-**Status (2026-12-15):** The Phase 2–9 migrations are applied to the linked development project `tutorconnect-dev`. Remote migration history matches the local files, the public schema linter is clean, and `src/types/database.types.ts` is generated from the live schema. Anonymous catalogue/search reads and private-table grant denials are verified through REST. The authenticated live suite exercises real student, tutor, and admin sessions across RLS, private storage, realtime, bookings/conflicts, classroom lifecycle, reviews, learning, and moderation. Email delivery, reconnect behavior, true concurrency/DST, and production hardening remain open; treat those as designed and locally reviewed, not live-verified.  
+**Status (2026-12-16):** The linked development project `tutorconnect-dev` is currently migrated through `20261215000100`; the original twelve migrations and their prior live checks predate the current review fixes. New migrations `20261215000200`–`20261215000450` are local only and are not represented in the live schema or generated types. The public schema linter and authenticated QA results describe the prior schema only. Do not treat the review fixes below as live-verified until those migrations are applied and tested.
 **Database:** Supabase PostgreSQL 17.12 (development project)  
 **Conventions:** UUID primary keys, `timestamptz` in UTC, `numeric(10,2)` money, `text` for flexible content, enums for closed sets, RLS on every table.
 
@@ -73,9 +73,10 @@ The rest of this document is the target schema for Phases 3–9. The executable 
 
 Important boundaries:
 
-- The migrations are applied to the development project, but applied SQL alone does not prove authenticated RLS or storage behaviour.
-- `sync_upcoming_session_notifications()` generates 24-hour reminders on demand; a pg_cron schedule is optional and not configured.
-- `admin_set_certificate_verification()` is the only path for changing certificate verification; tutors cannot set `is_verified` themselves.
+- The original twelve migrations through `20261215000100` are applied to the development project; local review migrations are not. Applied SQL alone does not prove authenticated RLS or storage behaviour.
+- `sync_upcoming_session_notifications()` generates 24-hour reminders on demand; no scheduled reminder job is configured.
+- New review-fix migrations after `20261215000100` are in the repository but have not yet been applied to the linked development project.
+- `admin_set_certificate_verification()` is the only path for changing certificate verification; the pending security migration also removes tutor write grants for verification columns.
 - A generated `src/types/database.types.ts` mirrors the live development schema; hand-written domain types remain the application contract until they are reconciled.
 
 ## 2. Enumerated Types
@@ -928,7 +929,7 @@ Rules:
 - Student and tutor can cancel pending/accepted/rescheduled.
 - A reschedule request must be accepted by the other participant. Accepting updates the booking time, writes `booking_events`, and notifies both parties.
 - A booking can have at most one visible review, and only after `completed`.
-- Expired pending bookings are cancelled by `pg_cron`; the exclusion constraint releases the slot.
+- Booking creation, rescheduling, and tutor response lazily cancel expired pending bookings before conflict checks; the exclusion constraint then releases the slot. There is no configured cron schedule.
 - Direct `UPDATE` on `bookings` is revoked from `authenticated`; only RPCs mutate status.
 
 ---
@@ -974,7 +975,7 @@ Database size is 500 MB on Free. Trigram indexes on long bios can grow; monitor 
 
 ### 7.1 Helper functions (`private` schema)
 
-Implemented in the Phase 2 migration: `set_updated_at`, `is_admin`, `is_active`, `is_student`, `is_tutor`, `is_email_verified`, `protect_profile_fields`, `protect_tutor_fields`, and `handle_new_user`. The remaining functions are Phase 3+ proposals.
+The original Phase 2 migration defines `set_updated_at`, `is_admin`, `is_active`, `is_student`, `is_tutor`, `is_email_verified`, `protect_profile_fields`, `protect_tutor_fields`, and `handle_new_user`. Later migration files add the marketplace, booking, messaging, learning, classroom, and administration helpers listed below.
 
 | Function | Purpose |
 |---|---|
@@ -989,11 +990,11 @@ Implemented in the Phase 2 migration: `set_updated_at`, `is_admin`, `is_active`,
 | `private.handle_new_user()` | Creates profile, role, contact, and student/tutor profile |
 | `private.protect_profile_fields()` | Prevents non-admin changes to protected columns |
 | `private.recalc_tutor_stats()` | Recalculates average rating, review count, sessions, students |
-| `private.sync_conversation_last_message()` | Updates last message/preview on insert |
-| `private.notify_booking_event()` | Creates deduped notifications |
-| `private.validate_booking_transition()` | Guards allowed status transitions |
-| `private.expire_pending_bookings()` | Cron job; cancels expired pending requests |
-| `private.queue_upcoming_session_reminders()` | Cron job; inserts 24-hour reminders |
+| `private.handle_new_message()` | Checks sender participation, updates last message/preview, and creates a deduped notification |
+| `private.notify_user(...)` | Creates deduplicated notification rows for booking, messaging, and review events |
+| `private.protect_submission_fields()` | Resets student-controlled submission/grade fields on insert or update |
+| `public.expire_pending_bookings()` | Service-role-only maintenance RPC; no cron schedule is configured. Booking RPCs also lazily expire affected users' stale requests. |
+| `public.sync_upcoming_session_notifications()` | Generates deduplicated 24-hour reminders on demand for the signed-in user |
 
 ### 7.2 Public RPCs
 

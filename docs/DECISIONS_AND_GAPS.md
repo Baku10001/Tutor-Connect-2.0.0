@@ -33,7 +33,7 @@
 | **Spec references** | Section 5.3 and Section 21: admin privileges must be enforced server-side; must not use a user-editable role field. |
 | **Gap** | The spec does not define where roles live or how the first admin is created. |
 | **Proposed resolution** | `public.user_roles` is the only source of truth, with no user write grants. `private.is_admin()` is a `security definer` helper used by RLS/RPCs. The first admin is created by a local secret-key script or a manual SQL action, then audited. Admin UI cannot grant the admin role. |
-| **Status** | Applied in Phase 2: `public.user_roles` + `private.is_admin()` + local `npm run admin:create`. The development project is linked, all migrations are applied, and the first administrator was created and signed in successfully; its live admin RPCs were exercised. The Phase 9 admin-action audit trail is migrated. Production admin identity remains a launch decision. |
+| **Status** | Applied in Phase 2: `public.user_roles` + `private.is_admin()` + local `npm run admin:create`. The development project is linked through migration `20261215000100`, and the first administrator was created and signed in successfully; its live admin RPCs were exercised. The Phase 9 admin-action audit trail is migrated. Review migrations after that point are local and not live-verified. Production admin identity remains a launch decision. |
 
 ### D-03 — One account, multiple roles
 
@@ -240,7 +240,7 @@
 | **Spec references** | Booking requests need a response, but no expiry is specified. |
 | **Gap** | Pending requests can block tutor slots indefinitely. |
 | **Proposed resolution** | Pending requests expire after 48 hours (stored in `platform_settings`), then move to `cancelled` with an `expired` event and release the slot. Tutors can still respond before expiry. |
-| **Status** | Applied in Phase 4: pending bookings store `expires_at` from the `pending_booking_expiry_hours` setting (default 48), and `expire_pending_bookings()` cancels expired requests with an `expired` event. The function is granted to `service_role` only and needs an operator schedule; a cron job is not configured. |
+| **Status** | The linked development schema stores `expires_at` and has a service-role-only maintenance RPC, but did not yet lazily expire rows before mutations. The local review migration adds lazy expiry before booking conflict checks and excludes stale pending rows from busy-slot reads. These local changes are not applied to the linked development project; no cron schedule is configured. |
 
 ---
 
@@ -290,7 +290,7 @@
 | Location | City/area and tutor service-area text filters; no geocoding, maps, or distance calculation |
 | Booking pricing | Server-calculated base total with 2-decimal rounding plus one travel fee for in-person bookings |
 | Booking conflicts | Exclusion constraints plus RPC slot validation; reschedule requests are one-pending-per-booking |
-| Pending expiry | `expires_at` from `pending_booking_expiry_hours` (default 48); `expire_pending_bookings()` is `service_role`-only and requires an operator schedule |
+| Pending expiry | `expires_at` from `pending_booking_expiry_hours` (default 48); local pending migration lazily expires affected users' stale requests before mutations; service-role maintenance RPC remains available; no cron schedule |
 | Notifications | In-app rows with dedupe and 24-hour reminder generation; no push or transactional email provider yet |
 | Messaging | One-to-one conversations, participant-only RLS, realtime inserts, read receipts, private attachments, report path |
 | Learning | Materials, assignments, submissions, grading, progress, and moderated reviews with private storage |
@@ -308,9 +308,9 @@
 4. **First admin:** Which identity should own the production admin role? (D-02 — the development admin exists; production bootstrap is still required.)
 5. **Domain/contact:** Will a custom domain and support email be available, or should the launch use `pages.dev` and a documented contact placeholder? (D-23)
 6. **Group classes:** Are group classes required in the final product? (D-04 — current implementation is one student per booking.)
-7. **Booking policy:** Should pending requests expire, and after how long? (D-25 — 48 hours is implemented; confirm the default and the operator schedule.)
+7. **Booking policy:** Should pending requests expire, and after how long? (D-25 — 48 hours is the current default; confirm whether to change it. Lazy expiry is implemented locally, while no cron schedule is configured.)
 8. **Design reference:** Can the sneaker reference video/screenshots be supplied for a fidelity pass? (D-20)
 9. **Verification evidence:** Should a profile photo and at least one certificate become mandatory before verification submission? (D-16 — implemented but not currently required.)
 10. **SMTP:** Which free provider and sender domain should be used for confirmation and recovery email? (D-11)
 
-Until these are answered, the implementation follows the applied defaults above. The development project is linked, all twelve migrations are applied, and the public schema linter is clean. Authenticated RLS, private storage, realtime delivery, booking/conflict handling, classroom lifecycle, reviews, learning, admin moderation, and suspension have been exercised live with real accounts; email delivery, true concurrency/DST, reconnect behavior, and production hardening remain open.
+Until these are answered, the implementation follows the applied defaults above. The linked development project remains at migration `20261215000100`; new review migrations are local and unverified. The previously documented authenticated RLS, private storage, realtime, booking, classroom, reviews, learning, moderation, and suspension checks describe the pre-review schema. Email delivery, true concurrency/DST, reconnect behavior, and production hardening remain open.

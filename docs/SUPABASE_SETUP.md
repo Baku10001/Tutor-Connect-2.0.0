@@ -1,6 +1,6 @@
 # Supabase Setup — Authentication through Administration
 
-**Status (2026-12-16):** The development project `tutorconnect-dev` is linked and all twelve migrations are applied. The public schema linter passes. Anonymous catalogue/search reads and private-table denials are verified, the first administrator exists, and the authenticated live QA suite passes 10/10 flows with real student, tutor, and admin accounts. Storage, realtime delivery, bookings, classroom lifecycle, reviews, learning, moderation, and suspension were exercised against the live backend. The `admin-create-account` Edge Function is deployed, the Cloudflare Workers development deployment is currently offline/paused while the code-review findings are addressed, and six confirmed development demo accounts (three students, three published demo tutors) were seeded for local use. **Custom SMTP/email delivery is still not configured:** public signup and password-reset email delivery fail with `Error sending confirmation email` / `Error sending recovery email` until SMTP is configured, while administrator-created and seeded accounts work because they are pre-confirmed. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
+**Status (2026-12-16):** The development project `tutorconnect-dev` is linked and currently has the original twelve migrations applied through `20261215000100`. Review-fix migrations `20261215000200`–`20261215000450` are local only and have not been applied or live-verified; the previously recorded 10/10 live QA flows predate them. Treat the linked backend as still requiring these safeguards, and keep the Cloudflare Workers deployment offline/paused until they are applied and verified. The prior public schema linter and existing QA tests do not validate the new migrations. The `admin-create-account` Edge Function remains deployed, with six development demo accounts. **Custom SMTP/email delivery is still not configured:** public signup and password-reset email delivery fail until SMTP is configured. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
 
 The public marketing site runs without Supabase. Without browser-safe env values, data-backed pages show explicit "backend not configured" states and auth forms stay disabled.
 
@@ -365,12 +365,15 @@ Use the dashboard SQL editor with `set role authenticated` and `request.jwt.clai
 Mark these only after a live project passes them:
 
 - [x] `.env.local` has the project URL and publishable key; no secret key is present.
-- [x] All twelve migrations applied cleanly; remote history matches local files.
+- [x] The original twelve migrations through `20261215000100` are applied cleanly to the linked development project.
+- [ ] Apply and verify the review migrations `20261215000200`–`20261215000450`; remote history currently does not include them.
 - [x] Public schema lint is clean.
 - [x] Database types generated from the linked project.
 - [x] Anonymous catalogue/search reads and private-table denials verified.
 - [x] Admin account creation works without email: `admin-create-account` Edge Function verifies active admin, creates confirmed student/tutor, writes audit row; non-admin and duplicate requests denied.
-- [x] Public and authenticated Playwright suites pass against the configured build (62 passed, 6 documented skips).
+- [x] The previously recorded public/authenticated Playwright smoke suite passed (62 passed, 6 documented skips) before the review journey was added.
+- [x] Isolated browser booking → accept → complete → review journey passes against the current pre-review development schema.
+- [ ] Rerun the browser journey after applying and verifying the review migrations.
 - [x] Signed-in header/footer show role-aware workspace navigation instead of public marketing/guest links.
 - [x] Demo seed creates six confirmed accounts and publishes three verified demo tutors with zero invented metrics; `.env.demo` is git-ignored.
 - [ ] Cloudflare Workers development deployment serves the live SPA build from `wrangler.jsonc` *(previously verified; currently offline/paused while review findings are addressed).*
