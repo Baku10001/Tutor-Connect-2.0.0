@@ -63,9 +63,9 @@ export function LegalDocument({
 
             <div className="min-w-0">
               <PhaseNotice phase="Pre-launch" title="Project-stage summary, not a final legal policy">
-                TutorConnect is in its foundation phase. This document describes the intended
-                product rules in plain language. A reviewed policy will be published before public
-                registration opens, and material changes will be announced in the product.
+                This is a plain-language development summary, not a final legal policy. Formal
+                privacy and legal review is still pending. Material changes will be announced in the
+                product where practical.
               </PhaseNotice>
 
               <div className="mt-10 space-y-10">

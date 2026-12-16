@@ -32,7 +32,7 @@ const roles = [
       'Full name, email, and phone',
       'Teaching summary and subjects',
       'Email verification',
-      'Professional onboarding in Phase 3',
+      'Complete your tutor profile and verification review',
     ],
   },
 ]

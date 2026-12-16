@@ -18,7 +18,6 @@ import { Link } from 'react-router-dom'
 
 import { Container } from '@/components/common/container'
 import { PageIntro } from '@/components/common/page-intro'
-import { PhaseNotice } from '@/components/common/phase-notice'
 import { Reveal } from '@/components/common/motion'
 import { SectionHeading } from '@/components/common/section-heading'
 import {
@@ -169,11 +168,15 @@ export function BecomeTutorPage() {
                 ))}
               </ul>
 
-              <div className="mt-8">
-                <PhaseNotice phase="Phase 3" title="Tutor applications open with onboarding">
-                  Tutor registration is implemented. The professional application, certificate
-                  upload, and verification workflow arrive in Phase 3.
-                </PhaseNotice>
+              <div className="mt-8 rounded-2xl border border-brand-blue/20 bg-blue-50/75 p-5 text-sm leading-relaxed text-blue-950/80">
+                <h3 className="font-display font-bold text-blue-950">Apply through your tutor workspace</h3>
+                <p className="mt-1.5">
+                  Create a tutor account, complete your profile and credentials, then submit it for
+                  manual review. Approval is required before your profile can be published.
+                </p>
+                <Button asChild variant="outline" size="sm" className="mt-4">
+                  <Link to="/register/tutor">Create a tutor account</Link>
+                </Button>
               </div>
             </Reveal>
 

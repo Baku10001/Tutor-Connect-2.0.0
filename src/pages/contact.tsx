@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 
 import { Container } from '@/components/common/container'
 import { PageIntro } from '@/components/common/page-intro'
-import { PhaseNotice } from '@/components/common/phase-notice'
 import { Reveal } from '@/components/common/motion'
 import { SectionHeading } from '@/components/common/section-heading'
 import { Button } from '@/components/ui/button'
@@ -21,13 +20,13 @@ const supportTopics = [
     icon: ShieldCheck,
     title: 'Safety & verification',
     description:
-      'Report a profile concern or ask how documents are stored. Safety reports will have a dedicated, private channel before profiles go live.',
+      'Use the in-product reporting controls for profile or content concerns. A monitored support email is not published yet.',
   },
   {
     icon: MessageSquareText,
     title: 'Partnerships & feedback',
     description:
-      'Suggestions about the marketplace, accessibility feedback, or collaboration enquiries. A monitored inbox is being set up.',
+      'Suggestions about the marketplace, accessibility feedback, or collaboration enquiries. No monitored inbox is currently published.',
   },
 ]
 
@@ -35,7 +34,7 @@ export function ContactPage() {
   useDocumentMeta({
     title: 'Contact',
     description:
-      'Contact TutorConnect about the product, verification, safety, or feedback. A monitored support inbox is being established before public registration opens.',
+      'Contact TutorConnect about the product, verification, safety, or feedback. No monitored support inbox is currently published.',
   })
 
   return (
@@ -44,11 +43,11 @@ export function ContactPage() {
         eyebrow="Contact"
         title={
           <>
-            Talk to us.{' '}
-            <span className="block text-gradient">Honestly, once we can answer.</span>
+            Contact the project.{' '}
+            <span className="block text-gradient">Know what is monitored.</span>
           </>
         }
-        description="TutorConnect is in its foundation phase. A monitored support inbox and formal response expectations will be published before accounts open — this page explains what is available now."
+        description="The product has in-app reporting, but a monitored support inbox and formal response expectations are not published yet."
       />
 
       <section className="py-16 sm:py-20 lg:py-24">
@@ -85,8 +84,8 @@ export function ContactPage() {
                   <Mail className="mt-0.5 size-4 shrink-0 text-amber-700" aria-hidden="true" />
                   <p className="text-xs leading-relaxed text-amber-900/80">
                     <strong className="font-semibold">No support email is published yet.</strong> A
-                    working inbox and response target will be added before registration opens. We
-                    will not display an address that nobody monitors.
+                    working inbox and response target have not been published. We will not display
+                    an address that nobody monitors.
                   </p>
                 </div>
               </div>
@@ -183,12 +182,12 @@ export function ContactPage() {
             </Reveal>
           </div>
 
-          <div className="mt-12">
-            <PhaseNotice phase="Phase 2" title="Support channel still being connected">
-              Account registration is implemented, but this form remains a layout preview and no
-              monitored support email is published. Use the FAQ for product questions and keep
-              sensitive documents out of email until a monitored channel exists.
-            </PhaseNotice>
+          <div className="mt-12 rounded-2xl border border-brand-blue/20 bg-blue-50/75 p-5 text-sm leading-relaxed text-blue-950/80">
+            <h2 className="font-display font-bold text-blue-950">Support status</h2>
+            <p className="mt-1.5">
+              The form above is a non-submitting preview. No support email is monitored. Use in-app
+              reporting for safety or content concerns, and do not send sensitive documents by email.
+            </p>
           </div>
 
           <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-border/80 bg-brand-paper p-6 sm:flex-row sm:items-center">

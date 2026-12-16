@@ -15,7 +15,6 @@ import { Link } from 'react-router-dom'
 
 import { Container } from '@/components/common/container'
 import { PageIntro } from '@/components/common/page-intro'
-import { PhaseNotice } from '@/components/common/phase-notice'
 import { Reveal } from '@/components/common/motion'
 import { SectionHeading } from '@/components/common/section-heading'
 import { Badge } from '@/components/ui/badge'
@@ -62,17 +61,17 @@ const principles = [
 ]
 
 const builtToday = [
-  'A responsive design system with accessible components and reduced-motion support.',
-  'Public marketing pages that explain the real product scope.',
-  'A documented architecture, database schema, security model, and phase plan.',
-  'Typed validation primitives and a Supabase client that fails honestly when unconfigured.',
+  'Student and tutor accounts with role-aware workspaces and settings.',
+  'Verified tutor profiles, public search, favourites, and manual credential review.',
+  'Booking requests, rescheduling, messaging, reviews, and learning tools.',
+  'Administrative workflows for verification, moderation, reports, and account management.',
 ]
 
 export function AboutPage() {
   useDocumentMeta({
     title: 'About',
     description:
-      'TutorConnect is a verification-first tutoring marketplace for online and in-person learning. Read the principles behind the product and what is built today.',
+      'TutorConnect is a verification-first tutoring marketplace for online and in-person learning. Read the principles behind the product and its development status.',
   })
 
   return (
@@ -85,7 +84,7 @@ export function AboutPage() {
             <span className="block text-gradient">built on trust.</span>
           </>
         }
-        description="TutorConnect exists to make finding a qualified tutor clearer — whether learning happens over a video call or across a table. The product is intentionally verification-first, privacy-conscious, and honest about what is not built yet."
+        description="TutorConnect helps students find and work with tutors for online or in-person learning. The product is verification-first, privacy-conscious, and still in development."
         actions={
           <>
             <Button asChild variant="gradient">
@@ -204,8 +203,8 @@ export function AboutPage() {
               <div>
                 <SectionHeading
                   eyebrow="Project status"
-                  title="A foundation, not a finished marketplace."
-                  description="TutorConnect is being built in reviewed phases. Phase 1 established the design system and public shell; Phase 2 adds the student and tutor account system."
+                  title="A working product in development."
+                  description="The application includes account, tutor discovery, booking, messaging, learning, and administration workflows. This development deployment is paused from public promotion while security and booking changes are rolled out; legal and support readiness also remain in progress."
                 />
                 <ul className="mt-8 space-y-3">
                   {builtToday.map((item) => (
@@ -223,12 +222,15 @@ export function AboutPage() {
 
             <Reveal delay={0.08}>
               <div className="space-y-4">
-                <PhaseNotice phase="Phase 2" title="The account system is implemented">
-                  Student and tutor account flows are in place, pending a connected Supabase
-                  project. Tutor profiles, search, booking, messaging, and dashboards are specified
-                  but not yet implemented. Pages that depend on them show explicit previews instead
-                  of simulated data.
-                </PhaseNotice>
+                <div className="rounded-2xl border border-brand-blue/20 bg-blue-50/75 p-5 text-sm leading-relaxed text-blue-950/80">
+                  <h3 className="font-display font-bold text-blue-950">Development deployment status</h3>
+                  <p className="mt-1.5">
+                    Core product flows are implemented in the application. Public promotion and
+                    redeployment remain paused until the new database safeguards are applied and
+                    verified. This is not a production service, and the legal and support details
+                    still need review.
+                  </p>
+                </div>
 
                 <div className="rounded-2xl border border-border/80 bg-white p-6 shadow-soft">
                   <div className="flex items-center gap-3">

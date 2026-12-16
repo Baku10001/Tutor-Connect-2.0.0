@@ -19,7 +19,7 @@ export function StudentRegisterPage() {
           <span className="block text-gradient">your way.</span>
         </>
       }
-      description="A student account is the first step. Tutor discovery, booking requests, messages, and your learning history follow in later phases."
+      description="Create your account to discover verified tutors, request sessions, message tutors, and keep your learning activity together."
       bullets={[
         'One account works across desktop, tablet, and mobile.',
         'Your education level helps tutors prepare for the right stage.',

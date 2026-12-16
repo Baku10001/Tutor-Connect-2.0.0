@@ -30,7 +30,7 @@ export function TutorRegisterPage() {
         title="Create a tutor account"
         description="Start with the details that identify you and the subjects you teach."
         badge="Tutor"
-        notice="Registration does not grant verification or publish a profile. Tutor onboarding and document upload arrive in Phase 3."
+        notice="Registration creates a draft tutor profile. Complete your professional details and submit them for manual review before publishing."
       >
         <TutorRegisterForm />
       </AuthCard>

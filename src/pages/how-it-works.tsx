@@ -17,7 +17,6 @@ import { Link } from 'react-router-dom'
 
 import { Container } from '@/components/common/container'
 import { PageIntro } from '@/components/common/page-intro'
-import { PhaseNotice } from '@/components/common/phase-notice'
 import { Reveal } from '@/components/common/motion'
 import { SectionHeading } from '@/components/common/section-heading'
 import {
@@ -230,13 +229,6 @@ export function HowItWorksPage() {
             ))}
           </div>
 
-          <div className="mt-8">
-            <PhaseNotice phase="Phase 5–6" title="Booking tools arrive after onboarding">
-              The booking workflow is designed and specified, but the interactive calendar,
-              messaging, and session management are built in later phases. Until then, nothing is
-              simulated on this site.
-            </PhaseNotice>
-          </div>
         </Container>
       </section>
 

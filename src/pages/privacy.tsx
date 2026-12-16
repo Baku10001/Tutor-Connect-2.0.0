@@ -11,8 +11,8 @@ const sections: LegalSection[] = [
       <>
         <p>
           This policy explains how TutorConnect handles personal information across the public site,
-          the account features that are implemented, and the tutoring and verification features
-          that are still being built.
+          account, tutor, booking, messaging, learning, and verification features available in the
+          development build.
         </p>
         <p>
           This is a project-stage summary. It does not yet name the operating entity, data regions,
@@ -46,16 +46,12 @@ const sections: LegalSection[] = [
           </li>
         </ul>
         <p>
-          <strong>Planned for later phases:</strong>
+          <strong>Additional data collected when you use product features:</strong>
         </p>
         <ul>
-          <li>Learning preferences, school name, and saved tutors.</li>
-          <li>
-            Tutor biography, photo, qualifications, experience, teaching modes, rates, availability,
-            and service areas.
-          </li>
-          <li>Certificate files, verification review notes, and verification status.</li>
-          <li>Booking requests, messages, reviews, and uploaded learning materials.</li>
+          <li>Profile photos and details, tutor qualifications, services, rates, availability, and saved tutors.</li>
+          <li>Private certificate files and administrator verification notes.</li>
+          <li>Booking requests, messages, reviews, assignments, submissions, and shared learning materials.</li>
         </ul>
         <p>
           We do not intentionally collect payment card details because TutorConnect does not process
@@ -72,9 +68,9 @@ const sections: LegalSection[] = [
       <>
         <ul>
           <li>To create and secure accounts and keep sessions persistent.</li>
-          <li>As later phases launch, to publish tutor profiles and let students search, compare, and book.</li>
-          <li>As later phases launch, to review qualifications and protect the verification process.</li>
-          <li>As later phases launch, to deliver messages, manage schedules, and keep accurate booking records.</li>
+          <li>To publish tutor profiles and let students search, compare, and request bookings.</li>
+          <li>To review qualifications and protect the verification process.</li>
+          <li>To deliver messages, manage schedules, and keep accurate booking and learning records.</li>
           <li>To moderate reviews, respond to abuse or safety reports, and enforce platform rules.</li>
           <li>To diagnose failures, prevent fraud, and protect the service.</li>
         </ul>
@@ -92,10 +88,9 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Tutor profiles are not public yet. When they launch, they are designed to be publicly
-          readable so students can compare before registering. Public fields will include name,
-          photo, biography, subjects, levels, teaching modes, rates, availability, service areas, and
-          verification status.
+          Published tutor profiles are publicly readable so students can compare before registering.
+          Public fields include name, photo, biography, subjects, levels, teaching modes, rates,
+          availability, service areas, and verification status.
         </p>
         <p>Account data and these fields stay private today:</p>
         <ul>
@@ -118,10 +113,10 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          The application is designed around Supabase for authentication, PostgreSQL, file storage,
-          and realtime features, and Cloudflare for web hosting. The current development build uses
-          Supabase Auth and PostgreSQL when the project is configured; file storage, realtime
-          features, and production hosting arrive as later phases ship.
+          The application uses Supabase for authentication, PostgreSQL, file storage, and realtime
+          features, with Cloudflare Workers for static web hosting. Public redeployment is paused
+          while database security and booking changes are being rolled out. The linked development
+          backend has not received those new migrations yet.
         </p>
         <ul>
           <li>Database access is protected by row-level security and least-privilege policies.</li>
@@ -131,7 +126,7 @@ const sections: LegalSection[] = [
         </ul>
         <p>
           No system is perfectly secure. Providers’ data regions, subprocessors, and contractual
-          details will be documented before launch.
+          details still need to be documented and reviewed before a production launch.
         </p>
       </>
     ),
@@ -182,8 +177,7 @@ const sections: LegalSection[] = [
           is not published yet and will be added before public launch.
         </p>
         <p>
-          Account settings are still being built. Verification documents, when they exist, will
-          require a support process to replace or remove safely.
+          Account settings allow some profile and contact updates. Tutors can remove unverified certificate uploads; verified documents cannot be changed by tutors. A monitored support channel for removal requests is not currently published.
         </p>
       </>
     ),
@@ -251,8 +245,7 @@ export function PrivacyPage() {
             <Link to="/contact">contact page</Link> for the current support status.
           </p>
           <p className="mt-3 text-xs">
-            Last updated: Phase 2 development preview · The account system is implemented; the
-            reviewed policy is still pending.
+            Development preview · This summary has not received formal privacy or legal review.
           </p>
         </>
       }

@@ -97,8 +97,8 @@ export function SiteFooter() {
           <p className="flex items-center gap-2">
             <span className="size-1.5 rounded-full bg-brand-cyan" aria-hidden="true" />
             {isSupabaseConfigured
-              ? 'Phase 2 · Secure accounts connected'
-              : 'Phase 2 · Account backend not configured'}
+              ? 'Development backend connected'
+              : 'Supabase backend not configured'}
           </p>
         </div>
       </Container>

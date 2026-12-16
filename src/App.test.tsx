@@ -22,8 +22,8 @@ describe('application shell', () => {
       expect(
         screen.getByText(
           isSupabaseConfigured
-            ? /phase 2 · secure accounts connected/i
-            : /phase 2 · account backend not configured/i,
+            ? /development backend connected/i
+            : /supabase backend not configured/i,
         ),
       ).toBeInTheDocument()
     },

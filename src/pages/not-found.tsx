@@ -33,7 +33,7 @@ export function NotFoundPage() {
             This page does not exist.
           </h1>
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
-            The link may be outdated, or the page may belong to a phase that has not been built yet.
+            The link may be outdated, or the page may no longer be available.
             No imaginary content will be served in its place.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
