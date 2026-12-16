@@ -180,9 +180,20 @@ async function readFunctionErrorMessage(error: unknown) {
  * `admin-create-account` Edge Function. The server verifies that the caller is
  * an active administrator; the browser never receives a service-role key.
  */
-export async function createAdminUser(input: CreateAdminUserInput): Promise<CreatedAdminUser> {
+export type CreateAdminUserResult = {
+  user: CreatedAdminUser
+  partial: boolean
+  warning: string | null
+}
+
+export async function createAdminUser(input: CreateAdminUserInput): Promise<CreateAdminUserResult> {
   const supabase = getSupabaseClient()
-  const { data, error } = await supabase.functions.invoke<{ user?: CreatedAdminUser }>(
+  const { data, error } = await supabase.functions.invoke<{
+    user?: CreatedAdminUser
+    status?: string
+    warning?: string
+    issues?: string[]
+  }>(
     'admin-create-account',
     {
       body: {
@@ -211,7 +222,15 @@ export async function createAdminUser(input: CreateAdminUserInput): Promise<Crea
   if (!user?.id) {
     throw new Error('The account was created but no details were returned. Refresh the user list.')
   }
-  return user
+  const warning = typeof data?.warning === 'string' && data.warning.trim() ? data.warning.trim() : null
+  const partial = data?.status === 'partial' || Boolean(warning)
+  return {
+    user,
+    partial,
+    warning: partial
+      ? (warning ?? 'Account created, but some setup could not be completed. Review the account before sharing credentials.')
+      : null,
+  }
 }
 
 export async function fetchAdminSubjects(options: { search?: string; page?: number; pageSize?: number }) {

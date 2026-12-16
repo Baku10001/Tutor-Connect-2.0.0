@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Loader2, Sparkles, UserPlus } from 'lucide-react'
+import { AlertTriangle, Loader2, Sparkles, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -35,7 +35,7 @@ const defaultValues: CreateAccountValues = {
   city: '',
 }
 
-type CreatedAccount = CreatedAdminUser & { password: string }
+type CreatedAccount = CreatedAdminUser & { password: string; warning: string | null }
 
 type CreateAccountDialogProps = {
   open: boolean
@@ -67,9 +67,19 @@ export function CreateAccountDialog({ open, onOpenChange }: CreateAccountDialogP
         phone: values.phone || undefined,
         city: values.city || undefined,
       }),
-    onSuccess: (user, values) => {
-      setCreated({ ...user, password: values.password })
-      toast.success('Account created and confirmed without email.')
+    onSuccess: (result, values) => {
+      setCreated({
+        ...result.user,
+        password: values.password,
+        warning: result.warning,
+      })
+      if (result.partial) {
+        toast.warning(
+          result.warning ?? 'Account created, but some setup needs attention.',
+        )
+      } else {
+        toast.success('Account created and confirmed without email.')
+      }
       void queryClient.invalidateQueries({ queryKey: ['admin-users'] })
       void queryClient.invalidateQueries({ queryKey: ['admin-stats'] })
       void queryClient.invalidateQueries({ queryKey: ['admin-audit'] })
@@ -106,13 +116,28 @@ export function CreateAccountDialog({ open, onOpenChange }: CreateAccountDialogP
         {created ? (
           <>
             <DialogHeader>
-              <DialogTitle>Account created</DialogTitle>
+              <DialogTitle>
+                {created.warning ? 'Account created with warnings' : 'Account created'}
+              </DialogTitle>
               <DialogDescription>
                 {created.full_name} can sign in immediately as a{' '}
                 {roleLabels[created.role].toLowerCase()}. No email was sent, so share these
                 credentials privately.
               </DialogDescription>
             </DialogHeader>
+
+            {created.warning ? (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950"
+              >
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold">Some setup did not finish</p>
+                  <p className="mt-1">{created.warning}</p>
+                </div>
+              </div>
+            ) : null}
 
             <dl className="border-border/80 bg-brand-paper/50 space-y-3 rounded-2xl border p-4 text-sm">
               <div>

@@ -56,11 +56,60 @@ describe('createAdminUser', () => {
       },
     })
     expect(created).toEqual({
-      id: '3f5e23db-1c42-44be-8bf0-99ed48b6a900',
-      email: 'sita@example.com',
-      full_name: 'Sita Rai',
-      role: 'tutor',
+      user: {
+        id: '3f5e23db-1c42-44be-8bf0-99ed48b6a900',
+        email: 'sita@example.com',
+        full_name: 'Sita Rai',
+        role: 'tutor',
+      },
+      partial: false,
+      warning: null,
     })
+  })
+
+  it('surfaces a partial setup warning instead of reporting unqualified success', async () => {
+    mockInvoke.mockResolvedValue({
+      data: {
+        status: 'partial',
+        user: {
+          id: '3f5e23db-1c42-44be-8bf0-99ed48b6a900',
+          email: 'sita@example.com',
+          full_name: 'Sita Rai',
+          role: 'tutor',
+        },
+        warning: 'Account created, but the following could not be completed: admin audit trail.',
+        issues: ['audit'],
+      },
+      error: null,
+    })
+
+    const created = await createAdminUser(input)
+
+    expect(created.partial).toBe(true)
+    expect(created.warning).toContain('admin audit trail')
+    expect(created.user.id).toBe('3f5e23db-1c42-44be-8bf0-99ed48b6a900')
+  })
+
+  it('treats a legacy warning response without status as partial', async () => {
+    mockInvoke.mockResolvedValue({
+      data: {
+        user: {
+          id: '3f5e23db-1c42-44be-8bf0-99ed48b6a900',
+          email: 'sita@example.com',
+          full_name: 'Sita Rai',
+          role: 'tutor',
+        },
+        warning: 'Account created, but some optional setup could not be completed.',
+      },
+      error: null,
+    })
+
+    const created = await createAdminUser(input)
+
+    expect(created.partial).toBe(true)
+    expect(created.warning).toBe(
+      'Account created, but some optional setup could not be completed.',
+    )
   })
 
   it('surfaces the server error message returned by the Edge Function', async () => {

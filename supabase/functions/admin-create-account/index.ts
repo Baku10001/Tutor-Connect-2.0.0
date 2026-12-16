@@ -1,100 +1,62 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-supabase-api-version',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
+import { buildPartialWarning, parsePayload, resolveCors, type SetupIssue } from './logic.ts'
 
-function json(body: Record<string, unknown>, status = 200) {
+type SupabaseAdmin = ReturnType<typeof createClient>
+
+function json(
+  body: Record<string, unknown>,
+  status: number,
+  headers: Record<string, string>,
+) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    headers: { ...headers, 'Content-Type': 'application/json' },
   })
 }
 
-const fullNamePattern = /^[\p{L}\p{M}\s'.-]+$/u
-const phonePattern = /^\+?[\d\s().-]{7,20}$/
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-type CreateAccountPayload = {
-  fullName: string
-  email: string
-  password: string
-  role: 'student' | 'tutor'
-  phone: string | null
-  city: string | null
-}
-
-function parsePayload(
-  body: unknown,
-): { ok: true; value: CreateAccountPayload } | { ok: false; error: string } {
-  if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    return { ok: false, error: 'Send a valid account request.' }
+async function repairRoleProfile(
+  admin: SupabaseAdmin,
+  userId: string,
+  role: 'student' | 'tutor',
+  issues: SetupIssue[],
+) {
+  const table = role === 'tutor' ? 'tutor_profiles' : 'student_profiles'
+  const { data: existing, error: checkError } = await admin
+    .from(table)
+    .select('user_id')
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (checkError) {
+    console.error(`admin-create-account could not check ${table}`, checkError)
+    issues.push('role_profile')
+    return
   }
+  if (existing) return
 
-  const record = body as Record<string, unknown>
-  const fullName = typeof record.fullName === 'string' ? record.fullName.trim() : ''
-  if (fullName.length < 2 || fullName.length > 120 || !fullNamePattern.test(fullName)) {
-    return {
-      ok: false,
-      error: 'Enter a full name using letters, spaces, apostrophes, periods, or hyphens.',
-    }
-  }
-
-  const email = typeof record.email === 'string' ? record.email.trim().toLowerCase() : ''
-  if (!email || email.length > 254 || !emailPattern.test(email)) {
-    return { ok: false, error: 'Enter a valid email address.' }
-  }
-
-  const password = typeof record.password === 'string' ? record.password : ''
-  if (
-    password.length < 8 ||
-    password.length > 72 ||
-    !/[A-Za-z]/.test(password) ||
-    !/[0-9]/.test(password)
-  ) {
-    return {
-      ok: false,
-      error: 'Choose a password with at least 8 characters, including a letter and a number.',
-    }
-  }
-
-  const role = record.role
-  if (role !== 'student' && role !== 'tutor') {
-    return { ok: false, error: 'Only student and tutor accounts can be created here.' }
-  }
-
-  const rawPhone = typeof record.phone === 'string' ? record.phone.trim() : ''
-  if (rawPhone && (rawPhone.length > 20 || !phonePattern.test(rawPhone))) {
-    return { ok: false, error: 'Enter a valid phone number.' }
-  }
-
-  const rawCity = typeof record.city === 'string' ? record.city.trim() : ''
-  if (rawCity.length > 120) {
-    return { ok: false, error: 'City cannot exceed 120 characters.' }
-  }
-
-  return {
-    ok: true,
-    value: {
-      fullName,
-      email,
-      password,
-      role,
-      phone: rawPhone || null,
-      city: rawCity || null,
-    },
+  const { error: insertError } = await admin
+    .from(table)
+    .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true })
+  if (insertError) {
+    console.error(`admin-create-account could not repair ${table}`, insertError)
+    issues.push('role_profile')
   }
 }
 
 Deno.serve(async (request) => {
+  const cors = resolveCors(
+    request.headers.get('Origin'),
+    Deno.env.get('ALLOWED_ORIGINS'),
+  )
+  if (!cors.allowed) {
+    return json({ error: 'Origin not allowed.' }, 403, cors.headers)
+  }
+
   if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: corsHeaders })
+    return new Response(null, { status: 204, headers: cors.headers })
   }
   if (request.method !== 'POST') {
-    return json({ error: 'Method not allowed.' }, 405)
+    return json({ error: 'Method not allowed.' }, 405, cors.headers)
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
@@ -102,13 +64,17 @@ Deno.serve(async (request) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SECRET_KEY')
   if (!supabaseUrl || !serviceKey) {
     console.error('admin-create-account is missing Supabase server credentials.')
-    return json({ error: 'Account creation is not configured on the server.' }, 500)
+    return json({ error: 'Account creation is not configured on the server.' }, 500, cors.headers)
   }
 
   const authorization = request.headers.get('Authorization') ?? ''
   const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1]?.trim()
   if (!token) {
-    return json({ error: 'Sign in as an administrator to create accounts.' }, 401)
+    return json(
+      { error: 'Sign in as an administrator to create accounts.' },
+      401,
+      cors.headers,
+    )
   }
 
   const admin = createClient(supabaseUrl, serviceKey, {
@@ -117,7 +83,7 @@ Deno.serve(async (request) => {
 
   const { data: callerData, error: callerError } = await admin.auth.getUser(token)
   if (callerError || !callerData.user) {
-    return json({ error: 'Your session is not valid. Sign in again.' }, 401)
+    return json({ error: 'Your session is not valid. Sign in again.' }, 401, cors.headers)
   }
   const callerId = callerData.user.id
 
@@ -132,21 +98,21 @@ Deno.serve(async (request) => {
       roleError,
       profileError,
     )
-    return json({ error: 'Could not verify administrator access.' }, 500)
+    return json({ error: 'Could not verify administrator access.' }, 500, cors.headers)
   }
   if (roleRow?.role !== 'admin' || profileRow?.account_status !== 'active') {
-    return json({ error: 'Administrator access is required.' }, 403)
+    return json({ error: 'Administrator access is required.' }, 403, cors.headers)
   }
 
   let rawBody: unknown
   try {
     rawBody = await request.json()
   } catch {
-    return json({ error: 'Send a valid account request.' }, 400)
+    return json({ error: 'Send a valid account request.' }, 400, cors.headers)
   }
   const parsed = parsePayload(rawBody)
   if (!parsed.ok) {
-    return json({ error: parsed.error }, 400)
+    return json({ error: parsed.error }, 400, cors.headers)
   }
   const input = parsed.value
 
@@ -174,7 +140,11 @@ Deno.serve(async (request) => {
       message.includes('already been registered') ||
       message.includes('already exists')
     ) {
-      return json({ error: 'An account already exists for this email address.' }, 409)
+      return json(
+        { error: 'An account already exists for this email address.' },
+        409,
+        cors.headers,
+      )
     }
     if (code === 'weak_password' || code === 'validation_failed') {
       return json(
@@ -183,24 +153,32 @@ Deno.serve(async (request) => {
             'Supabase rejected the account details. Check the email and password and try again.',
         },
         400,
+        cors.headers,
       )
     }
     return json(
       { error: 'The account could not be created. Check the details and try again.' },
       500,
+      cors.headers,
     )
   }
 
   const userId = createdData.user.id
+  const issues: SetupIssue[] = []
+
   try {
     // The auth trigger creates the profile, role, and role-specific rows.
-    // Repair missing rows defensively so an account is never left half-created.
+    // Repair each missing piece independently so a partial trigger never
+    // leaves an account half-created.
     if (input.city) {
       const { error: cityError } = await admin
         .from('profiles')
         .update({ city: input.city })
         .eq('id', userId)
-      if (cityError) throw cityError
+      if (cityError) {
+        console.error('admin-create-account could not set city', cityError)
+        issues.push('city')
+      }
     }
 
     const { data: profile, error: profileCheckError } = await admin
@@ -208,75 +186,81 @@ Deno.serve(async (request) => {
       .select('id')
       .eq('id', userId)
       .maybeSingle()
-    if (profileCheckError) throw profileCheckError
-    if (!profile) {
+    if (profileCheckError) {
+      console.error('admin-create-account could not check profile', profileCheckError)
+      issues.push('profile')
+    } else if (!profile) {
       const { error: profileInsertError } = await admin
         .from('profiles')
         .insert({ id: userId, full_name: input.fullName, city: input.city })
-      if (profileInsertError) throw profileInsertError
+      if (profileInsertError) {
+        console.error('admin-create-account could not insert profile', profileInsertError)
+        issues.push('profile')
+      }
     }
 
+    let effectiveRole: 'student' | 'tutor' = input.role
     const { data: roleAfter, error: roleCheckError } = await admin
       .from('user_roles')
       .select('role')
       .eq('user_id', userId)
       .maybeSingle()
-    if (roleCheckError) throw roleCheckError
-    if (!roleAfter) {
+    if (roleCheckError) {
+      console.error('admin-create-account could not check role', roleCheckError)
+      issues.push('role')
+    } else if (!roleAfter) {
       const { error: roleInsertError } = await admin
         .from('user_roles')
         .insert({ user_id: userId, role: input.role })
-      if (roleInsertError) throw roleInsertError
-
-      if (input.role === 'tutor') {
-        const { error: tutorInsertError } = await admin
-          .from('tutor_profiles')
-          .upsert({ user_id: userId }, { onConflict: 'user_id' })
-        if (tutorInsertError) throw tutorInsertError
-      } else {
-        const { error: studentInsertError } = await admin
-          .from('student_profiles')
-          .upsert({ user_id: userId }, { onConflict: 'user_id' })
-        if (studentInsertError) throw studentInsertError
+      if (roleInsertError) {
+        console.error('admin-create-account could not insert role', roleInsertError)
+        issues.push('role')
       }
+    } else if (roleAfter.role === 'student' || roleAfter.role === 'tutor') {
+      effectiveRole = roleAfter.role
+    } else {
+      issues.push('role_mismatch')
     }
+
+    // Check the role-specific row even when user_roles already existed: the
+    // trigger can create one without the other.
+    await repairRoleProfile(admin, userId, effectiveRole, issues)
 
     const { error: auditError } = await admin.from('admin_actions').insert({
       actor_id: callerId,
       action: 'user.created',
       target_type: 'profile',
       target_id: userId,
-      metadata: { role: input.role, email: input.email },
+      metadata: { role: effectiveRole, email: input.email, issues },
     })
     if (auditError) {
-      // Keep the created account, but leave a clear server log for the operator.
       console.error('admin-create-account could not write the audit action', auditError)
+      issues.push('audit')
     }
   } catch (error) {
     console.error('admin-create-account post-create setup failed', error)
+    issues.push('setup')
+  }
+
+  const user = {
+    id: userId,
+    email: input.email,
+    full_name: input.fullName,
+    role: input.role,
+  }
+
+  if (issues.length > 0) {
     return json(
       {
-        user: {
-          id: userId,
-          email: input.email,
-          full_name: input.fullName,
-          role: input.role,
-        },
-        warning: 'Account created, but some optional setup could not be completed.',
+        status: 'partial',
+        user,
+        warning: buildPartialWarning(issues),
+        issues: Array.from(new Set(issues)),
       },
-      201,
+      200,
+      cors.headers,
     )
   }
 
-  return json(
-    {
-      user: {
-        id: userId,
-        email: input.email,
-        full_name: input.fullName,
-        role: input.role,
-      },
-    },
-    201,
-  )
+  return json({ status: 'created', user }, 201, cors.headers)
 })
