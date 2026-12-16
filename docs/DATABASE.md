@@ -18,6 +18,13 @@
 | `20261214000700_phase9_admin.sql` | Admin RPCs, reports, certificate verification, settings, audit |
 | `20261214000800_lint_fixes.sql` | Lint follow-up for reschedule and admin verification functions |
 | `20261214000900_publish_completion_guard.sql` | Auto-unpublish below 80% completion; reject publishing incomplete profiles |
+| `20261214001000_service_role_grants.sql` | Server-only privileges for bootstrap and maintenance scripts |
+| `20261215000100_notifications_dashboard_fix.sql` | Safe dashboard notification reads and service defaults |
+| `20261215000200_admin_verification_detail.sql` | Admin-only full tutor verification profile detail |
+| `20261215000300_security_hardening.sql` | Certificate protections, rereview triggers, conversation/review privacy, active-account guards, settings validation |
+| `20261215000350_storage_mutation_guards.sql` | Active-account checks on storage mutations |
+| `20261215000400_booking_rules_fix.sql` | Lazy expiry, pending cap, timezone-aware availability, reschedule pricing, cancellation guards |
+| `20261215000450_public_tutor_profile_role_gate.sql` | Require current tutor role for public tutor profile RPCs |
 
 ---
 
