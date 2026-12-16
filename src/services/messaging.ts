@@ -56,10 +56,11 @@ export async function fetchMessages(conversationId: string): Promise<Message[]> 
     .select('*')
     .eq('conversation_id', conversationId)
     .is('deleted_at', null)
-    .order('created_at', { ascending: true })
+    .order('created_at', { ascending: false })
     .limit(200)
   throwIfError(error, 'Could not load messages.')
-  return (data ?? []) as Message[]
+  // Query the newest 200 rows, then restore chronological order for the UI.
+  return ((data ?? []) as Message[]).slice().reverse()
 }
 
 export async function sendTextMessage(conversationId: string, senderId: string, content: string) {

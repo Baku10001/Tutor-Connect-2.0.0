@@ -46,8 +46,6 @@ const allowedAttachmentTypes = [
   'image/png',
   'image/webp',
   'application/pdf',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 ]
 const maxAttachmentBytes = 10 * 1024 * 1024
 
@@ -196,7 +194,7 @@ export function MessagesPage() {
   async function handleAttachment(file: File | undefined) {
     if (!file || !selectedId || !user) return
     if (!allowedAttachmentTypes.includes(file.type)) {
-      toast.error('Choose an image, PDF, DOCX, or PPTX file.')
+      toast.error('Choose a JPEG, PNG, or WebP image, or a PDF file.')
       return
     }
     if (file.size > maxAttachmentBytes) {
@@ -526,7 +524,7 @@ export function MessagesPage() {
                     ref={fileInputRef}
                     type="file"
                     className="sr-only"
-                    accept="image/jpeg,image/png,image/webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
                     aria-label="Attach a file to the conversation"
                     onChange={(event) => void handleAttachment(event.target.files?.[0])}
                   />
