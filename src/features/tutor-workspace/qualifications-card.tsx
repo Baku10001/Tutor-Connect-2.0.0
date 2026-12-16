@@ -216,7 +216,10 @@ export function QualificationsCard({ workspace, onSaved }: QualificationsCardPro
               min={1950}
               max={2100}
               inputMode="numeric"
-              {...register('start_year', { setValueAs: (value) => (value === '' ? null : Number(value)) })}
+              {...register('start_year', {
+                setValueAs: (value) =>
+                  value === '' || value === null || value === undefined ? null : Number(value),
+              })}
             />
           </FormField>
           <FormField label="End year" htmlFor="qualification-end" error={errors.end_year?.message} optional>
@@ -226,7 +229,10 @@ export function QualificationsCard({ workspace, onSaved }: QualificationsCardPro
               min={1950}
               max={2100}
               inputMode="numeric"
-              {...register('end_year', { setValueAs: (value) => (value === '' ? null : Number(value)) })}
+              {...register('end_year', {
+                setValueAs: (value) =>
+                  value === '' || value === null || value === undefined ? null : Number(value),
+              })}
             />
           </FormField>
         </div>
