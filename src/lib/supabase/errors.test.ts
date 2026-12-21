@@ -42,7 +42,7 @@ describe('getAuthErrorMessage', () => {
 
   it('does not leak raw error text through the fallback', () => {
     expect(getAuthErrorMessage(authError('relation "public.profiles" does not exist'))).toBe(
-      'Something went wrong. Please try again.',
+      'The request could not be completed. Check the form and try again.',
     )
     expect(getAuthErrorMessage(null, 'Try again later.')).toBe('Try again later.')
   })
