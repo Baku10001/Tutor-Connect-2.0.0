@@ -12,14 +12,14 @@ export function LoginPage() {
 
   return (
     <AuthShell
-      eyebrow="Welcome back"
+      eyebrow="Account access"
       title={
         <>
-          Pick up where{' '}
-          <span className="block text-gradient">you left off.</span>
+          Log in to{' '}
+          <span className="block text-gradient">TutorConnect.</span>
         </>
       }
-      description="Sign in to your TutorConnect account. Profile tools, bookings, messages, and dashboards unlock as each phase ships."
+      description="Sign in to manage bookings, messages, learning progress, and the rest of your account."
       bullets={[
         'Email and password login with persistent, refreshable sessions.',
         'One account area that shows your real role and the next available step.',

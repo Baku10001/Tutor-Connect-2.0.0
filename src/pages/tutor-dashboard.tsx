@@ -49,7 +49,7 @@ export function TutorDashboardPage() {
       <div className="space-y-6">
         <PageHeading
           eyebrow="Tutor workspace"
-          title={`Welcome, ${profile?.full_name.split(/\s+/)[0] ?? 'there'}`}
+          title="Your tutor workspace"
           description="Your tutor workspace is ready. Link the backend to manage real verification, requests, and sessions."
         />
         <EmptyState
@@ -80,14 +80,13 @@ export function TutorDashboardPage() {
 
   const dashboard = query.data
   const next = dashboard.next_session
-  const firstName = profile?.full_name.split(/\s+/)[0] ?? 'there'
   const verified = dashboard.verification_status === 'verified'
 
   return (
     <div className="space-y-6">
       <PageHeading
         eyebrow="Tutor workspace"
-        title={`Welcome back, ${firstName}`}
+        title="Tutor overview"
         description="Verification, real booking requests, and your teaching schedule in one place."
         actions={
           <>
@@ -110,43 +109,40 @@ export function TutorDashboardPage() {
       />
 
       {!verified || !dashboard.is_published || dashboard.profile_completion_pct < 80 ? (
-        <div className="rounded-[1.75rem] border border-brand-lavender/70 bg-brand-lavender-soft/60 p-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-white text-brand-violet">
-                {dashboard.verification_status === 'pending' ? (
-                  <Loader2 className="size-4" aria-hidden="true" />
-                ) : (
-                  <BadgeCheck className="size-4" aria-hidden="true" />
-                )}
-              </span>
-              <div>
-                <p className="font-display text-sm font-bold text-brand-ink">
-                  {dashboard.verification_status === 'verified'
-                    ? dashboard.is_published
-                      ? 'Profile visibility'
-                      : 'Ready to publish'
-                    : dashboard.verification_status === 'pending'
-                      ? 'Verification under review'
-                      : 'Finish verification to appear in the directory'}
-                </p>
-                <p className="mt-0.5 max-w-2xl text-[11px] leading-relaxed text-muted-foreground">
-                  {dashboard.profile_completion_pct}% complete. Publishing needs administrator
-                  verification, 80% completion, one enabled priced service, and weekly availability.
-                </p>
-              </div>
+        <div className="border-border/80 flex flex-col gap-3 rounded-2xl border bg-brand-lavender-soft/55 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-brand-violet">
+              {dashboard.verification_status === 'pending' ? (
+                <Loader2 className="size-4 motion-reduce:animate-none" aria-hidden="true" />
+              ) : (
+                <BadgeCheck className="size-4" aria-hidden="true" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="text-brand-ink text-sm font-bold">
+                {dashboard.verification_status === 'verified'
+                  ? dashboard.is_published
+                    ? 'Profile visibility'
+                    : 'Ready to publish'
+                  : dashboard.verification_status === 'pending'
+                    ? 'Verification under review'
+                    : 'Finish verification to appear in the directory'}
+              </p>
+              <p className="text-muted-foreground mt-0.5 text-[11px] leading-relaxed sm:truncate">
+                {dashboard.profile_completion_pct}% complete · Verify, publish, add a priced service, and set availability.
+              </p>
             </div>
-            <Button asChild variant="default" size="sm" className="shrink-0">
-              <Link to="/tutor/profile">
-                Open workspace
-                <ArrowUpRight aria-hidden="true" />
-              </Link>
-            </Button>
           </div>
+          <Button asChild variant="default" size="sm" className="shrink-0 focus-visible:ring-[3px]">
+            <Link to="/tutor/profile">
+              Open workspace
+              <ArrowUpRight aria-hidden="true" />
+            </Link>
+          </Button>
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         {[
           { label: 'Pending requests', value: dashboard.pending_count, icon: Clock3, href: '/tutor/bookings' },
           { label: 'Upcoming sessions', value: dashboard.upcoming_count, icon: CalendarDays, href: '/tutor/bookings' },
@@ -156,37 +152,36 @@ export function TutorDashboardPage() {
           <Link
             key={label}
             to={href}
-            className="group rounded-2xl border border-border/70 bg-white p-4 shadow-soft transition-colors hover:border-brand-lavender"
+            className="focus-visible:ring-ring/40 border-border/70 group flex min-h-24 items-center gap-3 rounded-xl border bg-white px-3 py-3 transition-colors hover:border-brand-lavender focus-visible:ring-[3px] focus-visible:outline-none sm:min-h-20"
           >
-            <div className="flex items-center justify-between">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-brand-violet">
-                <Icon className="size-4" aria-hidden="true" />
-              </span>
-              <ArrowUpRight className="size-3.5 text-muted-foreground/50 transition-colors group-hover:text-brand-violet" aria-hidden="true" />
-            </div>
-            <p className="mt-3 font-display text-2xl font-extrabold text-brand-ink">{value}</p>
-            <p className="text-[11px] text-muted-foreground">{label}</p>
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-brand-violet">
+              <Icon className="size-4" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="font-display text-brand-ink block text-xl font-extrabold leading-none sm:text-2xl">{value}</span>
+              <span className="text-muted-foreground mt-1 block text-[10px] leading-tight sm:text-[11px]">{label}</span>
+            </span>
           </Link>
         ))}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div className="space-y-5">
-          <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-6">
+          <section className="border-border/80 rounded-2xl border bg-white p-4 shadow-soft sm:p-5">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-lg font-extrabold text-brand-ink">Next session</h2>
+              <h2 className="font-display text-brand-ink text-lg font-extrabold">Next session</h2>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/tutor/bookings">All bookings</Link>
               </Button>
             </div>
             {!next ? (
-              <div className="mt-4 rounded-2xl border border-dashed border-border p-6 text-center">
-                <CalendarDays className="mx-auto size-6 text-muted-foreground/50" aria-hidden="true" />
+              <div className="mt-3 rounded-xl border border-dashed border-border px-4 py-5 text-center">
+                <CalendarDays className="text-muted-foreground/50 mx-auto size-5" aria-hidden="true" />
                 <p className="mt-2 font-display text-sm font-bold text-brand-ink">Nothing scheduled</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Accepted student requests appear here. Check pending requests and respond promptly.
                 </p>
-                <Button asChild variant="outline" size="sm" className="mt-3">
+                <Button asChild variant="outline" size="sm" className="mt-3 focus-visible:ring-[3px]">
                   <Link to="/tutor/bookings">Review requests</Link>
                 </Button>
               </div>
@@ -212,9 +207,9 @@ export function TutorDashboardPage() {
             )}
           </section>
 
-          <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-6">
+          <section className="border-border/80 rounded-2xl border bg-white p-4 shadow-soft sm:p-5">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-lg font-extrabold text-brand-ink">Recent notifications</h2>
+              <h2 className="font-display text-brand-ink text-lg font-extrabold">Recent notifications</h2>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/notifications">View all</Link>
               </Button>
@@ -226,16 +221,16 @@ export function TutorDashboardPage() {
             ) : (
               <ul className="mt-3 space-y-2">
                 {dashboard.recent_notifications.slice(0, 5).map((notification) => (
-                  <li key={notification.id} className="rounded-xl border border-border/70 p-3">
-                    <p className="text-xs font-semibold text-brand-ink">{notification.title}</p>
+                  <li key={notification.id} className="border-border/70 rounded-xl border px-3 py-2.5">
+                    <p className="text-brand-ink text-xs font-semibold">{notification.title}</p>
                     {notification.body ? (
-                      <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">
+                      <p className="text-muted-foreground mt-0.5 line-clamp-2 text-[11px]">
                         {notification.body}
                       </p>
                     ) : null}
-                    <p className="mt-1 text-[10px] text-muted-foreground">
+                    <time className="text-muted-foreground mt-1 block text-[10px]" dateTime={notification.created_at}>
                       {formatDateTime(notification.created_at)}
-                    </p>
+                    </time>
                   </li>
                 ))}
               </ul>
@@ -244,8 +239,8 @@ export function TutorDashboardPage() {
         </div>
 
         <aside className="space-y-4">
-          <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft">
-            <h2 className="font-display text-base font-extrabold text-brand-ink">Teaching record</h2>
+          <section className="border-border/80 rounded-2xl border bg-white p-4 shadow-soft sm:p-5">
+            <h2 className="font-display text-brand-ink text-base font-extrabold">Teaching record</h2>
             <dl className="mt-3 space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <dt className="flex items-center gap-1.5 text-muted-foreground">
@@ -282,8 +277,8 @@ export function TutorDashboardPage() {
             with a clear reason keeps your calendar honest and informs the student.
           </StatusNote>
 
-          <div className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft">
-            <h2 className="font-display text-base font-extrabold text-brand-ink">Quick links</h2>
+          <div className="border-border/80 rounded-2xl border bg-white p-4 shadow-soft sm:p-5">
+            <h2 className="font-display text-brand-ink text-base font-extrabold">Quick links</h2>
             <div className="mt-3 space-y-2">
               {[
                 ['/tutor/availability', 'Manage availability'],
@@ -294,7 +289,7 @@ export function TutorDashboardPage() {
                 <Link
                   key={href}
                   to={href}
-                  className="flex items-center justify-between rounded-xl border border-border/70 px-3 py-2.5 text-xs font-semibold text-brand-ink transition-colors hover:border-brand-lavender hover:text-brand-violet"
+                  className="focus-visible:ring-ring/40 flex min-h-11 items-center justify-between rounded-xl border border-border/70 px-3 py-2.5 text-xs font-semibold text-brand-ink transition-colors hover:border-brand-lavender hover:text-brand-violet focus-visible:ring-[3px] focus-visible:outline-none"
                 >
                   {label}
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />

@@ -35,7 +35,7 @@ const hasLiveAccounts = Object.values(accounts).every(
 
 const routes = {
   student: [
-    { path: '/student', heading: /welcome back/i, dataMarker: 'Upcoming sessions' },
+    { path: '/student', heading: /student overview/i, dataMarker: 'Upcoming sessions' },
     { path: '/student/bookings', heading: /my bookings/i },
     { path: '/student/materials', heading: /learning materials/i },
     { path: '/student/assignments', heading: /^assignments$/i },
@@ -45,7 +45,7 @@ const routes = {
     { path: '/settings', heading: /your details, your control/i },
   ],
   tutor: [
-    { path: '/tutor', heading: /welcome back/i, dataMarker: 'Pending requests' },
+    { path: '/tutor', heading: /tutor overview/i, dataMarker: 'Pending requests' },
     { path: '/tutor/profile', heading: /profile and services/i },
     { path: '/tutor/bookings', heading: /booking requests/i },
     { path: '/tutor/materials', heading: /teaching materials/i },
@@ -80,13 +80,13 @@ const overflowRoutes = {
 const workspaceHeader = {
   student: {
     dashboard: '/student',
-    heading: /welcome back/i,
+    heading: /student overview/i,
     search: /search tutors by name or subject/i,
     links: ['Overview', 'Find Tutors', 'My Bookings', 'Messages'],
   },
   tutor: {
     dashboard: '/tutor',
-    heading: /welcome back/i,
+    heading: /tutor overview/i,
     search: /search your students by name/i,
     links: ['Overview', 'Profile & Services', 'Bookings', 'Messages'],
   },

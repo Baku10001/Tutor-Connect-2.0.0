@@ -47,7 +47,7 @@ export function StudentDashboardPage() {
       <div className="space-y-6">
         <PageHeading
           eyebrow="Student workspace"
-          title={`Welcome, ${profile?.full_name.split(/\s+/)[0] ?? 'there'}`}
+          title="Your student workspace"
           description="Your workspace is ready. Connect the backend to load real bookings, saved tutors, and notifications."
         />
         <EmptyState
@@ -78,14 +78,13 @@ export function StudentDashboardPage() {
 
   const dashboard = query.data
   const next = dashboard.next_session
-  const firstName = profile?.full_name.split(/\s+/)[0] ?? 'there'
   const needsOnboarding = !profile?.onboarding_completed_at
 
   return (
     <div className="space-y-6">
       <PageHeading
         eyebrow="Student workspace"
-        title={`Welcome back, ${firstName}`}
+        title="Student overview"
         description="Your next session, real booking status, and the tutors you chose to keep in one place."
         actions={
           <Button asChild variant="gradient">

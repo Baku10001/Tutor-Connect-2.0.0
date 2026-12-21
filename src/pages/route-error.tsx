@@ -11,9 +11,9 @@ export function RouteErrorPage() {
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useDocumentMeta({
-    title: 'Something Went Wrong',
+    title: 'TutorConnect page could not load',
     description:
-      'This TutorConnect page could not load. Reload the page or return to the home page.',
+      'Reload this page or return home and reopen the page you were trying to use.',
     noIndex: true,
   })
 
@@ -52,7 +52,7 @@ export function RouteErrorPage() {
             </span>
 
             <p className="mt-6 text-[11px] font-bold tracking-[0.18em] text-brand-violet uppercase">
-              Unexpected interruption
+              Page loading issue
             </p>
             <h1
               ref={headingRef}

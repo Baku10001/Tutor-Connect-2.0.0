@@ -21,7 +21,10 @@ const friendlyMessages: Record<string, string> = {
   user_not_found: 'Email or password is incorrect.',
 }
 
-export function getAuthErrorMessage(error: AuthErrorLike, fallback = 'Something went wrong. Please try again.') {
+export function getAuthErrorMessage(
+  error: AuthErrorLike,
+  fallback = 'The request could not be completed. Check the form and try again.',
+) {
   if (!error) return fallback
 
   const code = 'code' in error && typeof error.code === 'string' ? error.code : null

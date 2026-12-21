@@ -310,13 +310,13 @@ export function Hero() {
             <m.div variants={heroItem} className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild variant="gradient" size="lg">
                 <Link to="/find-tutors">
-                  Find Your Tutor
+                  Find a tutor
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg">
                 <Link to="/become-a-tutor">
-                  Become a Tutor
+                  Become a tutor
                   <ArrowUpRight aria-hidden="true" />
                 </Link>
               </Button>
