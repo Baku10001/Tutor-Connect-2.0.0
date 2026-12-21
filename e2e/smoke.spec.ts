@@ -298,3 +298,72 @@ test('does not overflow horizontally at 320, 390, 768, 1024, or 1440 px', async 
     await check(width)
   }
 })
+
+test('keeps Join TutorConnect centered and fully visible without scrolling', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Breakpoint check runs once')
+  test.setTimeout(120_000)
+
+  const viewports = [
+    { width: 1440, height: 900 },
+    { width: 1366, height: 768 },
+    { width: 1280, height: 720 },
+    { width: 1024, height: 768 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+    { width: 375, height: 667 },
+    { width: 320, height: 844 },
+  ]
+
+  for (const viewport of viewports) {
+    const label = `${viewport.width}x${viewport.height}`
+    await page.setViewportSize(viewport)
+    await page.goto('/register')
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: /join tutorconnect/i }),
+      `${label} headline`,
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: /continue as a student/i }),
+      `${label} student action`,
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: /continue as a tutor/i }),
+      `${label} tutor action`,
+    ).toBeVisible()
+    await expect(page.getByText(/already have an account/i), `${label} log in hint`).toBeVisible()
+
+    await page.evaluate(() => document.fonts.ready)
+
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+          ),
+        { message: `${label} should not need vertical scrolling` },
+      )
+      .toBeLessThanOrEqual(0)
+    await expect
+      .poll(
+        () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+        { message: `${label} should not overflow horizontally` },
+      )
+      .toBeLessThanOrEqual(0)
+
+    const centers = await page.evaluate(() => {
+      const width = document.documentElement.clientWidth
+      const main = document.querySelector('main')
+      const heading = main?.querySelector('h1')?.getBoundingClientRect()
+      const cards = main?.querySelector('.grid')?.getBoundingClientRect()
+      const offset = (rect?: DOMRect) =>
+        rect ? Math.abs(rect.left + rect.width / 2 - width / 2) : Number.POSITIVE_INFINITY
+
+      return { heading: offset(heading), cards: offset(cards) }
+    })
+    expect(centers.heading, `${label} headline should be centered`).toBeLessThanOrEqual(1)
+    expect(centers.cards, `${label} role cards should be centered`).toBeLessThanOrEqual(1)
+  }
+})

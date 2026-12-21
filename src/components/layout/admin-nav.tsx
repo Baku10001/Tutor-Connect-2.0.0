@@ -32,7 +32,7 @@ const adminLinks: readonly AdminLink[] = [
   { label: 'Security checklist', href: '/admin/security', icon: ClipboardCheck },
 ] as const
 
-export function AdminNav() {
+export function AdminNav({ onNavigate }: { onNavigate?: () => void } = {}) {
   return (
     <nav aria-label="Administration" className="space-y-1">
       {adminLinks.map(({ label, href, icon: Icon, end }) => (
@@ -40,6 +40,7 @@ export function AdminNav() {
           key={href}
           to={href}
           end={end}
+          onClick={onNavigate}
           className={({ isActive }) =>
             cn(
               'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none',

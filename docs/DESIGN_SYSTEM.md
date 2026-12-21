@@ -203,6 +203,8 @@ Keep shadows soft and purple-tinted, never hard black drop shadows.
 ### 5.4 Navigation
 
 - Desktop: floating glass pill, max-width container, logo left, links center, auth actions right.
+- Signed in on desktop: the center links are replaced by a role-specific workspace search form (student tutors, tutor students, admin user accounts) that submits to the filtered destination via `?q=`; the mobile menu carries the role workspace links.
+- Workspace dashboards: sticky role sidebar at `lg` and wider; below `lg`, the workspace card shows a top-right menu button opening the same links in a right-hand Sheet that closes on navigation.
 - Active link: subtle lavender fill plus a purple dot or underline.
 - Mobile: logo + menu button; a Radix Dialog sheet from the right with large links and auth actions. Focus is trapped, Escape closes, and the trigger is restored.
 - Header is sticky with `backdrop-blur` and a translucent paper background.

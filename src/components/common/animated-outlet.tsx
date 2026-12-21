@@ -40,7 +40,7 @@ export function AnimatedOutlet() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -6 }}
         transition={{ duration: 0.32, ease: 'easeOut' }}
-        className="min-h-full"
+        className="min-h-full w-full"
       >
         {outlet}
       </m.div>

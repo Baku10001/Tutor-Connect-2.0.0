@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { MessageSquare, UsersRound } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { useMemo } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { Avatar } from '@/components/common/avatar'
 import { EmptyState } from '@/components/common/empty-state'
@@ -12,9 +13,13 @@ import { formatDate, toMessage } from '@/lib/supabase/data'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { useAuth } from '@/providers/auth-provider'
 import { fetchTutorStudents } from '@/services/bookings'
+import { filterTutorStudents } from '@/lib/tutor-students'
 
 export function TutorStudentsPage() {
   const { user } = useAuth()
+  const [searchParams] = useSearchParams()
+  const search = searchParams.get('q') ?? ''
+  const trimmedSearch = search.trim()
 
   useDocumentMeta({
     title: 'Your students',
@@ -27,6 +32,11 @@ export function TutorStudentsPage() {
     queryFn: () => fetchTutorStudents(user!.id),
     enabled: isSupabaseConfigured && Boolean(user),
   })
+
+  const students = useMemo(
+    () => filterTutorStudents(query.data ?? [], search),
+    [query.data, search],
+  )
 
   return (
     <div className="space-y-6">
@@ -55,7 +65,7 @@ export function TutorStudentsPage() {
           onRetry={() => void query.refetch()}
           retrying={query.isFetching}
         />
-      ) : (query.data ?? []).length === 0 ? (
+      ) : (query.data ?? []).length === 0 && !trimmedSearch ? (
         <EmptyState
           icon={UsersRound}
           title="No students yet"
@@ -66,9 +76,20 @@ export function TutorStudentsPage() {
             </Button>
           }
         />
+      ) : students.length === 0 ? (
+        <EmptyState
+          icon={UsersRound}
+          title="No students match your search"
+          description={`No student name or city matches “${trimmedSearch}”. Try a different search.`}
+          action={
+            <Button asChild variant="outline">
+              <Link to="/tutor/students">Clear search</Link>
+            </Button>
+          }
+        />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
-          {(query.data ?? []).map((student) => (
+          {students.map((student) => (
             <li
               key={student.student_id}
               className="rounded-[1.75rem] border border-border/80 bg-white p-4 shadow-soft sm:p-5"

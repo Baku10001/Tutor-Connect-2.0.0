@@ -95,3 +95,19 @@ export async function resendVerificationEmail(email: string) {
     },
   })
 }
+
+/**
+ * Polls whether the auth server has confirmed a pending sign-up. Supabase does
+ * not create a session before confirmation, so the original tab cannot call
+ * `getUser()`; the non-secret auth user ID from the sign-up response acts as
+ * the capability for this single boolean check.
+ */
+export async function checkEmailVerificationStatus(userId: string): Promise<boolean> {
+  const supabase = getSupabaseClient()
+  const { data, error } = await supabase.rpc('email_verification_status', {
+    p_user_id: userId,
+  })
+
+  if (error) throw error
+  return data === true
+}

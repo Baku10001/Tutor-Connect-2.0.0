@@ -37,6 +37,8 @@ type AuthContextValue = AuthState & {
   isEmailVerified: boolean
   isActive: boolean
   refreshProfile: () => Promise<void>
+  /** Re-reads the signed-in user from the auth server (not the local token). */
+  refreshUser: () => Promise<void>
   signOut: (options?: SignOutOptions) => Promise<void>
   markRecoveryComplete: () => void
 }
@@ -290,6 +292,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await loadProfile(state.user, state.session, { silent: true })
   }, [loadProfile, state.session, state.user])
 
+  /**
+   * The local session token keeps the user snapshot from sign-in time. When the
+   * address is confirmed from another device, only the auth server knows about
+   * it, so verification screens poll this to pick up the change.
+   */
+  const refreshUser = useCallback(async () => {
+    if (!isSupabaseConfigured) return
+
+    try {
+      const supabase = getSupabaseClient()
+      const { data, error } = await supabase.auth.getUser()
+      if (error || !data.user) return
+
+      setState((previous) => {
+        if (!previous.user) return previous
+        const session = previous.session
+          ? { ...previous.session, user: data.user }
+          : previous.session
+
+        return { ...previous, session, user: data.user }
+      })
+    } catch {
+      // A transient network failure should not disturb the verification screen.
+    }
+  }, [])
+
   const markRecoveryComplete = useCallback(() => {
     writeRecoveryFlag(false)
     setState((previous) => ({ ...previous, isRecovery: false }))
@@ -301,10 +329,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isEmailVerified: isEmailVerified(state.user),
       isActive: state.profile?.account_status === 'active',
       refreshProfile,
+      refreshUser,
       signOut,
       markRecoveryComplete,
     }),
-    [markRecoveryComplete, refreshProfile, signOut, state],
+    [markRecoveryComplete, refreshProfile, refreshUser, signOut, state],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

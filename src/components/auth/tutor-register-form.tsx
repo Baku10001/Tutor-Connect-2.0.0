@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { signUpTutor } from '@/lib/supabase/auth'
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase/client'
 import { getAuthErrorMessage, isExistingAccountError } from '@/lib/supabase/errors'
+import { rememberPendingVerification } from '@/lib/auth/verification'
 import type { SubjectOption } from '@/types/auth'
 import { tutorRegisterSchema, type TutorRegisterValues } from '@/lib/validation/auth'
 
@@ -90,8 +91,16 @@ export function TutorRegisterForm() {
         return
       }
 
+      const userId = data.user?.id
+      if (userId) {
+        rememberPendingVerification({ email: values.email, userId })
+      }
+
       toast.success('Account created. Check your email to verify it.')
-      navigate('/verify-email', { replace: true, state: { email: values.email } })
+      navigate('/verify-email', {
+        replace: true,
+        state: { email: values.email, userId },
+      })
     } catch (error) {
       setServerError(
         getAuthErrorMessage(

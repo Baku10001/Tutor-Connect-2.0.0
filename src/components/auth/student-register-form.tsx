@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils'
 import { signUpStudent } from '@/lib/supabase/auth'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { getAuthErrorMessage, isExistingAccountError } from '@/lib/supabase/errors'
+import { rememberPendingVerification } from '@/lib/auth/verification'
 import { studentRegisterSchema, type StudentRegisterValues } from '@/lib/validation/auth'
 
 export function StudentRegisterForm() {
@@ -63,8 +64,16 @@ export function StudentRegisterForm() {
         return
       }
 
+      const userId = data.user?.id
+      if (userId) {
+        rememberPendingVerification({ email: values.email, userId })
+      }
+
       toast.success('Account created. Check your email to verify it.')
-      navigate('/verify-email', { replace: true, state: { email: values.email } })
+      navigate('/verify-email', {
+        replace: true,
+        state: { email: values.email, userId },
+      })
     } catch (error) {
       setServerError(
         getAuthErrorMessage(

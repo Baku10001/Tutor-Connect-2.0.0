@@ -8,7 +8,7 @@
 **Decisions:** `docs/DECISIONS_AND_GAPS.md`  
 **Rule:** Do not begin a phase until the previous phase passes its quality gate. Do not claim a feature is complete until it is implemented and tested.
 
-**Current build status (2026-12-16):** Core application code and all review migrations through `20261215000450` are applied to `tutorconnect-dev`; the updated `admin-create-account` Edge Function is deployed. The post-migration live QA suite passed 10/10 flows, and the isolated browser booking → accept → complete → review journey passed. `npm run check` passes locally with 75 unit tests; lint reports warnings but no errors. Remote schema lint reports no errors and one unused-variable warning. Student tutor discovery now has a dedicated `/student/find-tutors` workspace route with a sidebar and top-bar search; `/find-tutors` remains public. The owner reports the Brevo SMTP IP-block issue is resolved, but confirmation/recovery delivery still needs a post-fix end-to-end test. Keep the Cloudflare Workers deployment offline/paused until a controlled redeployment is approved. Backups, monitoring, rate-limit tuning, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for the actual applied migration boundary and verification notes.
+**Current build status (2026-12-21):** Core application code and migrations through `20261221000100` are applied to `tutorconnect-dev`; the updated `admin-create-account` Edge Function is deployed. Verification on 2026-12-21: `npm run check` passes with 86 unit tests (lint warnings only), `npm run e2e` passes 66 tests with 10 intentional skips, `npm run qa:live` passes 10/10 flows (one realtime assertion passed on retry), and remote schema lint reports no errors and one pre-existing unused-variable warning. The latest UI pass replaced signed-in desktop header navigation with role search bars (students → `/student/find-tutors?q=…`, tutors → `/tutor/students?q=…`, admins → `/admin/users?q=…`), moved the workspace navigation below `lg` into a top-right menu sheet, centered `/register` so it fits without scrolling at standard viewports, and made email verification refresh automatically after another device confirms the address (pending-tab RPC polling plus signed-in `getUser()` refresh). Public self-registration and recovery email delivery remain unverified until custom SMTP delivery passes a fresh end-to-end test. Keep the Cloudflare Workers deployment offline/paused until a controlled redeployment is approved. Backups, monitoring, rate-limit tuning, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for the applied migration boundary and verification notes.
 
 ---
 
@@ -78,7 +78,7 @@
 - [x] Define display/body type scales.
 - [x] Define radii, spacing, container widths, and responsive rules.
 - [x] Implement Button, Badge, Card, Input, Sheet, Tabs, Accordion, Separator, Skeleton.
-- [x] Implement brand logo and favicon.
+- [x] Implement brand logo, SVG mark, and PNG favicon/PWA icon (`public/NewLogo.png`).
 - [x] Implement motion helpers with reduced-motion support.
 - [x] Document the system in `docs/DESIGN_SYSTEM.md`.
 - [x] Add an internal `/design-system` page for visual QA.
@@ -147,7 +147,7 @@ The Phase 1 gate passed before Phase 2 began. Authentication still requires a li
 
 **Depends on:** Phase 1; Supabase project; auth env keys; first-admin identity.  
 **Deliverable:** a functional multi-role authentication system.  
-**Historical verification:** At this checkpoint, the original migrations were applied and live student/tutor/admin sign-in plus role scoping, RLS, storage, realtime, and admin actions were exercised. At that time the linked project stopped at `20261215000100`; it has since been migrated through `20261215000450`, with post-migration live QA and the isolated booking browser journey passing. Signup-to-inbox email confirmation, recovery delivery, custom SMTP, Site URL/redirect allowlist, JWT expiry, password policy, and rate limits remain unverified.
+**Historical verification:** At this checkpoint, the original migrations were applied and live student/tutor/admin sign-in plus role scoping, RLS, storage, realtime, and admin actions were exercised. At that time the linked project stopped at `20261215000100`; it has since been migrated through `20261221000100`, with post-migration live QA and the isolated booking browser journey passing. Signup-to-inbox email confirmation, recovery delivery, custom SMTP, Site URL/redirect allowlist, JWT expiry, password policy, and rate limits remain unverified.
 
 Recorded verification at this checkpoint: `npm run check` passes (54 unit tests plus typecheck, lint, and build), `npm run e2e` passes 60 tests with 4 documented skips against the configured build, and `npm run qa:live` passes 10/10 authenticated flows. Auth screenshots were reviewed at mobile, tablet, laptop, and desktop widths. Live database checks are recorded in [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
@@ -178,6 +178,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 - [x] Tutor registration form with full name, email, password, phone, profile summary, live seeded subjects.
 - [x] Login, logout, session persistence, and token refresh code.
 - [x] Email verification screen and resend action with a cooldown.
+- [x] Cross-device verification refresh: the original sign-up tab polls `public.email_verification_status(uuid)` every 5 seconds and on focus to flip from “Check your inbox” to “Email confirmed” without a reload; signed-in tabs re-read the user with `getUser()`. Pending-tab polling is live browser-verified; the signed-in branch is unit-tested.
 - [x] Forgot-password and recovery-session password reset.
 - [x] Auth provider using `getSession` + `onAuthStateChange`, with PKCE.
 - [x] Role read from `user_roles`, never from user metadata.
@@ -304,7 +305,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 **Depends on:** Phase 4.  
 **Deliverable:** functional user dashboards.  
-**Status:** Student and tutor workspaces are implemented with role-aware desktop and mobile navigation, aggregate dashboard RPCs, settings, availability, students, reviews, and informational payout guidance. The Phase 5 migration is applied to the development project. Live dashboard scoping and the authenticated browser route smoke pass; query-plan review with production-like data remains open.
+**Status:** Student and tutor workspaces are implemented with role-aware desktop and mobile navigation, aggregate dashboard RPCs, settings, availability, students, reviews, and informational payout guidance. The Phase 5 migration is applied to the development project. Live dashboard scoping and the authenticated browser route smoke pass; query-plan review with production-like data remains open. The latest navigation pass replaced signed-in desktop header links with role search bars and moved the workspace navigation below `lg` into a top-right menu sheet while keeping the sticky sidebar at `lg` and wider.
 
 - [x] Student dashboard: next session, upcoming bookings, unread messages, saved tutors, pending requests, progress shortcut.
 - [x] Tutor dashboard: requests, today's sessions, earnings summary (informational only), reviews, profile status.
@@ -313,7 +314,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 - [x] Availability management with recurring slots, date ranges, and blocked periods.
 - [x] Notification centre; header badges read live unread counts.
 - [x] Account settings and password change.
-- [x] Mobile dashboard navigation and accessible desktop side navigation.
+- [x] Mobile dashboard navigation and accessible desktop side navigation. Below `lg`, a top-right workspace menu button opens the role navigation in a Sheet and closes after navigation; at `lg` and wider the sticky sidebar remains and the menu trigger is hidden.
 - [x] Skeleton, empty, error, unauthorized, and unconfigured states.
 - [x] Responsive cards and tables.
 - [x] Live: dashboard data is scoped to the signed-in user.
@@ -406,7 +407,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 **Depends on:** Phases 1–8 (or 1–7 plus approved Phase 8 scope).  
 **Deliverable:** a complete deployable TutorConnect application.  
-**Status:** Administration, moderation, reports, settings, statistics, audit, and security controls are implemented, along with audited admin account creation through the deployed `admin-create-account` Edge Function. All migrations through `20261215000450` are applied to `tutorconnect-dev`; remote schema lint has no errors (one unused-variable warning), and post-migration live QA passed 10/10 flows. The isolated browser booking journey also passed against the migrated schema. The full RLS matrix and several adversarial/edge-case probes remain incomplete. The Cloudflare Workers development deployment remains offline/paused pending controlled redeployment; production Supabase, production data, custom domain, and production sign-off remain pending. Public self-registration/recovery email delivery remains unverified after the owner-reported Brevo SMTP IP-block resolution.
+**Status:** Administration, moderation, reports, settings, statistics, audit, and security controls are implemented, along with audited admin account creation through the deployed `admin-create-account` Edge Function. All migrations through `20261221000100` are applied to `tutorconnect-dev`; remote schema lint has no errors (one pre-existing unused-variable warning), and post-migration live QA passed 10/10 flows. The isolated browser booking journey also passed against the migrated schema. The full RLS matrix and several adversarial/edge-case probes remain incomplete. The Cloudflare Workers development deployment remains offline/paused pending controlled redeployment; production Supabase, production data, custom domain, and production sign-off remain pending. Public self-registration/recovery email delivery remains unverified after the owner-reported Brevo SMTP IP-block resolution.
 
 ### 9.1 Admin dashboard
 
@@ -431,7 +432,8 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 - [ ] Live: auth rate limits and password policy configured.
 - [x] Original twelve migrations through `20261215000100` applied to the development project.
 - [x] Apply and verify review migrations `20261215000200`–`20261215000450` on `tutorconnect-dev`; `db push --dry-run` reports up to date, live QA passes, and the browser booking journey passes.
-- [x] Public schema linter reports no errors (`supabase db lint --remote`).
+- [x] Apply `20261221000100_email_verification_status.sql` on `tutorconnect-dev`; the narrow `email_verification_status(uuid)` RPC was live-verified through PostgREST and remote schema lint still reports no errors.
+- [x] Public schema linter reports no errors (`supabase db lint --remote`; one pre-existing unused-variable warning).
 - [x] Anonymous private-table denials and public catalogue/search reads verified via REST.
 - [x] Secret scan of the local production bundle; only deliberate client guard strings matched.
 - [ ] Live: query/index review with realistic data.
@@ -450,6 +452,8 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 - [ ] Contrast audit for new dashboard/admin surfaces.
 - [ ] 200% zoom.
 - [x] Playwright horizontal-overflow checks for public routes and authenticated student, tutor, and admin workspaces at all required widths.
+- [x] Automated `/register` fit and centering checks pass (no vertical/horizontal overflow; headline and role cards centered) at 1440×900, 1366×768, 1280×720, 1024×768, 768×1024, 390×844, 375×667, and 320×844. The legacy 320×568 viewport still needs about 95 px of vertical scroll.
+- [x] Playwright covers role header search submission/results, the below-desktop workspace menu at 390 and 768 px, the sidebar at 1024 px and wider, and automatic verification refresh after another device confirms the address.
 
 ### 9.4 Deployment and documentation
 
@@ -527,11 +531,11 @@ Known gates: Supabase 500 MB DB / 1 GB storage / 5 GB egress / 200 realtime conn
 |---|---|
 | 0 — Architecture | Complete |
 | 1 — Foundation and design | Complete (verified in this build) |
-| 2 — Authentication | Code and migrations applied; live admin/student/tutor sign-in and role scoping verified; post-IP-fix email delivery verification pending |
+| 2 — Authentication | Code and migrations applied; live admin/student/tutor sign-in, role scoping, and cross-device verification refresh (pending sign-up tab) verified; signed-in verification refresh unit-tested; post-IP-fix email delivery verification pending |
 | 3 — Tutor marketplace | Migrated; live published-tutor journey, directory visibility, and favourites verified; full filter/performance matrix pending |
 | 4 — Booking system | Migrated; live request/conflict/accept/complete/review path verified; timezone/DST and true concurrency pending |
 | 5 — Dashboards | Migrated; live scoping and authenticated route smoke verified; query-plan review pending |
 | 6 — Communication | Migrated; live two-client realtime, attachments, signed URLs, and read receipts verified; reconnect and limit rejection pending |
 | 7 — Learning management | Migrated; live materials/submission/grading/progress/review/moderation path verified; negative and oversized-file probes pending |
 | 8 — Online classroom | External-link and Jitsi fallback implemented and migrated; participant denial and lifecycle verified; embedded video conditional and untested |
-| 9 — Administration | Implemented and migrated; admin bootstrap, moderation, settings, statistics, and suspension verified; deployment explicitly deferred |
+| 9 — Administration | Implemented and migrated through `20261221000100`; admin bootstrap, moderation, settings, statistics, and suspension verified; deployment explicitly deferred |

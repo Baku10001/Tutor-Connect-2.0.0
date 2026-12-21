@@ -1,6 +1,6 @@
 # TutorConnect — Technical Architecture
 
-**Status (2026-12-16):** The application and review-fix migrations are implemented; `tutorconnect-dev` is migrated through `20261215000450`, and the updated `admin-create-account` Edge Function is deployed. Post-migration live QA passed 10/10 flows and the isolated booking → accept → complete → review browser journey passed. Student discovery is available at `/student/find-tutors` inside the dashboard shell, with a top-bar keyword search and workspace sidebar; `/find-tutors` remains the public directory. The owner reports the Brevo SMTP IP-block issue is resolved, but email delivery still needs a post-fix end-to-end test. The public Cloudflare Workers deployment remains offline/paused pending controlled redeployment. Reconnect stress testing, load testing, backups, monitoring, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for environment state.
+**Status (2026-12-21):** The application, review-fix migrations, and latest UI/UX pass are implemented; `tutorconnect-dev` is migrated through `20261221000100`, and the updated `admin-create-account` Edge Function is deployed. `npm run qa:live` passed 10/10 flows on 2026-12-21 (one realtime assertion passed on retry), and the Playwright suite passed 66 tests with 10 intentional skips, including the isolated booking → accept → complete → review journey, role-search and workspace-menu checks, `/register` fit/centering, and cross-device verification auto-refresh. Signed-in desktop headers show a role-specific search bar (student → workspace tutor search, tutor → student search, admin → user search); below `lg`, workspace navigation lives in a top-right Sheet and the dashboard sidebar returns at `lg`+. Student discovery remains at `/student/find-tutors` inside the workspace shell, with `/find-tutors` public. The owner reports the Brevo SMTP IP-block issue is resolved, but email delivery still needs a post-fix end-to-end test. The public Cloudflare Workers deployment remains offline/paused pending controlled redeployment. Reconnect stress testing, load testing, backups, monitoring, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for environment state.
 **Source of truth:** `Plan.md` (Project Master Prompt)  
 **Product:** Online and in-person tutoring marketplace  
 **Frontend:** React + Vite + TypeScript + Tailwind CSS + Motion + shadcn/ui  
@@ -158,7 +158,8 @@ Rules:
 |---|---|---|
 | `/` | Public | 1 |
 | `/find-tutors` | Public directory; signed-in students are redirected to their workspace directory | 3 |
-| `/student/find-tutors` | Student; dashboard shell, sidebar, and top-bar tutor search | 3, 5 |
+| `/student/find-tutors` | Student; dashboard shell, sidebar, and header tutor search (`?q=`) | 3, 5 |
+| `/tutor/students` | Tutor; optional `?q=` filters the tutor's students by name or city | 4–5 |
 | `/tutors/:tutorId` | Public for verified tutors | 3 |
 | `/how-it-works`, `/become-a-tutor`, `/about`, `/contact` | Public | 1 |
 | `/terms`, `/privacy`, `/design-system` | Public | 1 |
@@ -182,6 +183,8 @@ Rules:
 | `/classroom/:bookingId` | Authenticated booking participant | 8 |
 | `*` | Public 404 | 1 |
 
+Workspace layout: `DashboardLayout` renders the role navigation in a sticky sidebar at `lg` (1024 px) and wider. Below `lg`, the workspace card exposes a top-right **Open workspace menu** button that opens the same navigation in a right-hand Sheet; selecting a link closes it. `SiteHeader` shows the public marketing nav to signed-out visitors, but signed-in visitors see only a role-specific search form (student → tutor discovery, tutor → their students, admin → user accounts) plus the mobile nav Sheet. Each search navigates to the role's route with a `?q=` query parameter that the destination filters on.
+
 ### 4.4 Authentication and route guards
 
 - `AuthProvider` owns the Supabase session, the current profile, and the role.
@@ -192,6 +195,7 @@ Rules:
 - `RequireRole` protects role-specific dashboards, and onboarding routes guide incomplete accounts.
 - Admin routes are protected in the UI **and** by RLS/RPC. UI guards are UX, not security.
 - After email verification, the account shell shows real profile data and role-specific onboarding state.
+- Cross-device verification: while a sign-up is awaiting confirmation, the original tab stores `{ email, userId }` in tab-scoped `sessionStorage` and polls `public.email_verification_status(userId)` every 5 seconds and on focus/visibility. A signed-in unconfirmed tab instead calls `supabase.auth.getUser()` via `refreshUser()`. When confirmation arrives, the tab clears pending state and offers **Continue to log in** with the email prefilled (or continues to the account when signed in), without a page reload.
 
 ### 4.5 Server state
 

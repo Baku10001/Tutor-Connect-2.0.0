@@ -28,7 +28,7 @@ export function AuthLayout() {
       </div>
 
       <header className="border-b border-border/60 bg-white/55 backdrop-blur-md">
-        <Container className="flex h-20 items-center justify-between gap-4">
+        <Container className="flex h-12 items-center justify-between gap-4 sm:h-20">
           <Link
             to="/"
             aria-label="TutorConnect home"
@@ -45,14 +45,14 @@ export function AuthLayout() {
         </Container>
       </header>
 
-      <main id="main-content" className="flex flex-1 items-center py-12 sm:py-16">
+      <main id="main-content" className="flex w-full flex-1 items-center py-1 sm:py-6 lg:py-6">
         <Suspense fallback={<PageLoader />}>
           <AnimatedOutlet />
         </Suspense>
       </main>
 
-      <footer className="border-t border-border/60 bg-white/40 py-5">
-        <Container className="flex flex-col gap-1 text-center text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:text-left">
+      <footer className="border-t border-border/60 bg-white/40 py-2 sm:py-5">
+        <Container className="flex flex-col gap-0.5 text-center text-[11px] leading-4 text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-1 sm:text-left sm:text-xs">
           <p>© {currentYear} TutorConnect</p>
           <p>
             {isSupabaseConfigured

@@ -1,6 +1,6 @@
 # TutorConnect — Database Schema and Relationships
 
-**Status (2026-12-16):** The linked development project `tutorconnect-dev` is migrated through `20261215000450`. `supabase db push --dry-run` reports the remote is up to date; a direct `migration list` command could not authenticate its temporary database role because `SUPABASE_DB_PASSWORD` is unavailable in this session. The review migrations are applied; remote schema lint reports no errors and one unused-variable warning. Post-migration live QA passed 10/10 flows and the isolated booking browser journey passed. The full RLS matrix and production-like performance checks remain incomplete. Database types have not been regenerated after these migrations.
+**Status (2026-12-21):** The linked development project `tutorconnect-dev` is migrated through `20261221000100`. An earlier `supabase db push --dry-run` reported the remote was up to date; a direct `migration list` command could not authenticate its temporary database role because `SUPABASE_DB_PASSWORD` is unavailable in this session. The review and verification-status migrations are applied; remote schema lint reports no errors and one pre-existing unused-variable warning. `npm run qa:live` passed 10/10 flows on 2026-12-21 (one realtime assertion passed on retry). The full RLS matrix and production-like performance checks remain incomplete. Database types have not been regenerated after these migrations.
 **Database:** Supabase PostgreSQL 17.12 (development project)  
 **Conventions:** UUID primary keys, `timestamptz` in UTC, `numeric(10,2)` money, `text` for flexible content, enums for closed sets, RLS on every table.
 
@@ -25,6 +25,7 @@
 | `20261215000350_storage_mutation_guards.sql` | Active-account checks on storage mutations |
 | `20261215000400_booking_rules_fix.sql` | Lazy expiry, pending cap, timezone-aware availability, reschedule pricing, cancellation guards |
 | `20261215000450_public_tutor_profile_role_gate.sql` | Require current tutor role for public tutor profile RPCs |
+| `20261221000100_email_verification_status.sql` | Narrow `email_verification_status(uuid)` SECURITY DEFINER RPC for cross-device confirmation polling |
 
 ---
 
@@ -80,7 +81,7 @@ The rest of this document is the target schema for Phases 3–9. The executable 
 
 Important boundaries:
 
-- All migrations through `20261215000450` are applied to the development project; `db push --dry-run` reports up to date. Applied SQL alone does not prove exhaustive authenticated RLS or storage behaviour.
+- All migrations through `20261221000100` are applied to the development project; an earlier `db push --dry-run` reported up to date. Applied SQL alone does not prove exhaustive authenticated RLS or storage behaviour.
 - `sync_upcoming_session_notifications()` generates 24-hour reminders on demand; no scheduled reminder job is configured.
 - Review-fix migrations after `20261215000100` are applied and covered by the post-migration live QA suite; broader negative RLS and adversarial tests remain pending.
 - `admin_set_certificate_verification()` is the only path for changing certificate verification; the applied security migration removes tutor write grants for verification columns.
@@ -1037,14 +1038,15 @@ The original Phase 2 migration defines `set_updated_at`, `is_admin`, `is_active`
 | `admin_resolve_report(report_id, status, notes)` | Admin | Resolve/dismiss + audit |
 | `admin_save_subject(...)` | Admin | Subject management |
 | `admin_dashboard_stats()` | Admin | Counts and queues |
+| `email_verification_status(user_id)` | `anon`, `authenticated` | Returns only whether the given auth user ID has a non-null `email_confirmed_at`; reads `auth.users` under `security definer` with empty `search_path` and exposes no profile or credential data. Used by the original pending sign-up tab to auto-refresh after another device confirms the address. |
 
-All public RPCs are granted only to the appropriate role. `SECURITY DEFINER` functions revoke execute from `public`, grant to `authenticated`, and check `auth.uid()` internally.
+Other public RPCs are granted only to the appropriate role. `SECURITY DEFINER` functions revoke execute from `public`, grant to the roles that need them (`anon` for this confirmation-status boolean, `authenticated` for the rest), and check `auth.uid()` internally unless the capability is intentionally limited to a boolean as above.
 
 ---
 
 ## 8. RLS Summary
 
-The table below is the implemented policy intent across Phases 2–9. The policies exist in the migrations, but they have **not** been exercised against a live project. Detailed grants and policy patterns are in `docs/SECURITY.md`; the executable source is the migration set.
+The table below is the implemented policy intent across Phases 2–9. The policies exist in the migrations and have been exercised by the live QA allow/deny probes recorded in `docs/SUPABASE_SETUP.md`; exhaustive negative coverage of every table and role remains incomplete. Detailed grants and policy patterns are in `docs/SECURITY.md`; the executable source is the migration set.
 
 | Table group | Read | Write |
 |---|---|---|
@@ -1100,7 +1102,7 @@ No fake testimonials. Featured reviews are genuine rows from completed bookings;
 
 ## 10. Migration Order
 
-**Applied status:** all seventeen migrations through `20261215000450` are applied to the development project; `db push --dry-run` reports up to date. A direct migration-list query could not authenticate the CLI temporary database role in this session. Remote `db lint` found no errors and one unused-variable warning. Catalog seeds and the six development demo accounts are present; `btree_gist`, booking tables/RPCs, storage buckets, and the realtime publication are in the applied schema. Post-migration authenticated live QA passed 10/10 flows, and the isolated booking browser journey passed. The full RLS matrix, post-IP-fix email delivery, reconnect stress behavior, and true concurrency/DST remain unverified. The owner reports that Brevo SMTP IP blocking is resolved; no end-to-end email test has been recorded since.
+**Applied status:** all eighteen migrations through `20261221000100` are applied to the development project; an earlier `db push --dry-run` reported up to date. A direct migration-list query could not authenticate the CLI temporary database role in this session. Remote `db lint` found no errors and one pre-existing unused-variable warning. Catalog seeds and the six development demo accounts are present; `btree_gist`, booking tables/RPCs, storage buckets, the realtime publication, and `email_verification_status` are in the applied schema. `npm run qa:live` passed 10/10 flows on 2026-12-21 (one realtime assertion passed on retry), and the Playwright suite passed 66 tests with 10 intentional skips. The full RLS matrix, post-IP-fix email delivery, reconnect stress behavior, and true concurrency/DST remain unverified. The owner reports that Brevo SMTP IP blocking is resolved; no end-to-end email test has been recorded since.
 
 1. Extensions: `pgcrypto`, `btree_gist`, `pg_trgm`.
 2. Enums.

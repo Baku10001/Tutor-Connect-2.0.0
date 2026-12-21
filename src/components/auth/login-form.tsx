@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, LogIn } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { AuthField } from '@/components/auth/auth-field'
@@ -23,6 +23,8 @@ import { useAuth } from '@/providers/auth-provider'
 export function LoginForm() {
   const backendReady = isSupabaseConfigured
   const { markRecoveryComplete } = useAuth()
+  const location = useLocation()
+  const routeState = location.state as { email?: string } | null
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [serverError, setServerError] = useState<string | null>(null)
@@ -33,7 +35,7 @@ export function LoginForm() {
     formState: { errors, isSubmitting },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: routeState?.email ?? '', password: '' },
   })
 
   async function onSubmit(values: LoginValues) {

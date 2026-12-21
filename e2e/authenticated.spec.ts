@@ -81,17 +81,117 @@ const workspaceHeader = {
   student: {
     dashboard: '/student',
     heading: /welcome back/i,
+    search: /search tutors by name or subject/i,
     links: ['Overview', 'Find Tutors', 'My Bookings', 'Messages'],
   },
   tutor: {
     dashboard: '/tutor',
     heading: /welcome back/i,
+    search: /search your students by name/i,
     links: ['Overview', 'Profile & Services', 'Bookings', 'Messages'],
   },
   admin: {
     dashboard: '/admin',
     heading: /platform health/i,
+    search: /search users by name or email/i,
     links: ['Overview', 'Verification', 'Users', 'Settings'],
+  },
+} as const
+
+const workspaceSearch = {
+  student: {
+    url: /\/student\/find-tutors\?q=zzznomatch$/,
+    async expectResult(page: Page) {
+      await expect(page.getByText('No tutors match these filters', { exact: true })).toBeVisible({
+        timeout: 45_000,
+      })
+      await expect(page.getByLabel('Tutor or keyword')).toHaveValue('zzznomatch')
+    },
+  },
+  tutor: {
+    url: /\/tutor\/students\?q=zzznomatch$/,
+    async expectResult(page: Page) {
+      await expect(page.getByRole('heading', { level: 1, name: 'Your students' })).toBeVisible({
+        timeout: 45_000,
+      })
+      await expect(page.getByText('No students match your search')).toBeVisible()
+    },
+  },
+  admin: {
+    url: /\/admin\/users\?q=zzznomatch$/,
+    async expectResult(page: Page) {
+      await expect(page.getByRole('heading', { level: 1, name: 'User accounts' })).toBeVisible({
+        timeout: 45_000,
+      })
+      await expect(page.getByText('No accounts match', { exact: true })).toBeVisible({
+        timeout: 45_000,
+      })
+      await expect(page.getByLabel('Search accounts')).toHaveValue('zzznomatch')
+    },
+  },
+} as const
+
+const workspaceMenu = {
+  student: {
+    dashboard: '/student',
+    title: 'Student workspace',
+    description: 'Bookings, progress, and saved tutors.',
+    desktopNav: 'Student dashboard',
+    links: [
+      'Overview',
+      'My bookings',
+      'Saved tutors',
+      'Find tutors',
+      'Messages',
+      'Materials',
+      'Assignments',
+      'Progress',
+      'Notifications',
+      'Settings',
+    ],
+    target: { link: 'Notifications', heading: /^notifications$/i },
+  },
+  tutor: {
+    dashboard: '/tutor',
+    title: 'Tutor workspace',
+    description: 'Services, schedule, and student learning.',
+    desktopNav: 'Tutor dashboard',
+    links: [
+      'Overview',
+      'Profile & services',
+      'Availability',
+      'Bookings',
+      'Students',
+      'Messages',
+      'Materials',
+      'Assignments',
+      'Progress',
+      'Reviews',
+      'Payout guidance',
+      'Notifications',
+      'Settings',
+    ],
+    target: { link: 'Students', heading: /your students/i },
+  },
+  admin: {
+    dashboard: '/admin',
+    title: 'Administration',
+    description: 'Verification, moderation, and platform health.',
+    desktopNav: 'Administration',
+    links: [
+      'Overview',
+      'Tutor verification',
+      'Users',
+      'Subjects',
+      'Bookings',
+      'Reviews',
+      'Reports',
+      'Platform statistics',
+      'Settings',
+      'Audit trail',
+      'Security checklist',
+    ],
+    target: { link: 'Audit trail', heading: /audit trail/i },
   },
 } as const
 
@@ -220,26 +320,28 @@ test('signed-in header and footer replace marketing account links with the role 
     const pageErrors: string[] = []
     page.on('pageerror', (error) => pageErrors.push(error.message))
     const expected = workspaceHeader[role]
+    const expectedSearch = workspaceSearch[role]
 
     try {
       await signIn(page, accounts[role])
 
-      const desktopNav = page.getByRole('navigation', { name: 'Workspace navigation' })
-      await expect(desktopNav, `${role} desktop workspace navigation`).toBeVisible()
+      const desktopSearch = page.getByRole('search')
+      await expect(desktopSearch, `${role} desktop workspace search`).toBeVisible()
       await expect(
         page.getByRole('navigation', { name: 'Primary navigation' }),
         `${role} should not keep the public desktop navigation`,
       ).toHaveCount(0)
-
-      for (const label of expected.links) {
-        await expect(
-          desktopNav.getByRole('link', { name: label, exact: true }),
-          `${role} desktop ${label} link`,
-        ).toBeVisible()
-      }
       await expect(
-        desktopNav.getByRole('link', { name: 'How It Works', exact: true }),
-        `${role} desktop marketing link`,
+        page.getByRole('navigation', { name: 'Workspace navigation' }),
+        `${role} should replace the workspace links with the search bar`,
+      ).toHaveCount(0)
+      await expect(
+        desktopSearch.getByRole('searchbox'),
+        `${role} workspace search input`,
+      ).toHaveAttribute('placeholder', expected.search)
+      await expect(
+        page.getByRole('banner').getByRole('link', { name: 'How It Works', exact: true }),
+        `${role} desktop header marketing link`,
       ).toHaveCount(0)
       await expect(
         page.getByRole('link', { name: 'TutorConnect dashboard' }),
@@ -252,6 +354,12 @@ test('signed-in header and footer replace marketing account links with the role 
       await expect(
         page.getByRole('contentinfo').getByRole('link', { name: 'Sign Up', exact: true }),
       ).toHaveCount(0)
+
+      // Submitting the workspace search lands on that role's real filtered page.
+      await desktopSearch.getByRole('searchbox').fill('zzznomatch')
+      await desktopSearch.getByRole('searchbox').press('Enter')
+      await expect(page).toHaveURL(expectedSearch.url)
+      await expectedSearch.expectResult(page)
 
       await page.setViewportSize({ width: 390, height: 844 })
       await page.getByRole('button', { name: 'Open navigation menu' }).click()
@@ -277,6 +385,89 @@ test('signed-in header and footer replace marketing account links with the role 
           timeout: 45_000,
         },
       )
+    } finally {
+      await context.close()
+    }
+
+    expect(pageErrors, `${role} browser console`).toEqual([])
+  }
+})
+
+test('below desktop, the workspace bar collapses into a top-right menu', async ({
+  browser,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'chromium',
+    'Authenticated browser smoke runs once, not per device profile',
+  )
+  test.skip(!hasLiveAccounts, 'Run npm run test:users:create and npm run admin:create first')
+
+  test.setTimeout(240_000)
+
+  for (const role of ['student', 'tutor', 'admin'] as const) {
+    const expected = workspaceMenu[role]
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+    const page = await context.newPage()
+    const pageErrors: string[] = []
+    page.on('pageerror', (error) => pageErrors.push(error.message))
+
+    try {
+      await signIn(page, accounts[role])
+      await page.goto(expected.dashboard)
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({
+        timeout: 45_000,
+      })
+
+      // Desktop keeps the sticky sidebar navigation and hides the compact menu.
+      await expect(page.getByRole('navigation', { name: expected.desktopNav })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Open workspace menu' })).toBeHidden()
+
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto(expected.dashboard)
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({
+        timeout: 45_000,
+      })
+      const menuTrigger = page.getByRole('button', { name: 'Open workspace menu' })
+      await expect(menuTrigger).toBeVisible()
+      await menuTrigger.click()
+
+      const sheet = page.getByRole('dialog')
+      await expect(sheet).toBeVisible()
+      await expect(sheet.getByRole('heading', { name: expected.title })).toBeVisible()
+      await expect(sheet.getByText(expected.description)).toBeVisible()
+
+      for (const label of expected.links) {
+        await expect(
+          sheet.getByRole('link', { name: label, exact: true }),
+          `${role} workspace menu ${label} link`,
+        ).toBeVisible()
+      }
+
+      await sheet.getByRole('link', { name: expected.target.link, exact: true }).click()
+      await expect(page).toHaveURL(
+        new RegExp(
+          role === 'student'
+            ? '/notifications$'
+            : role === 'tutor'
+              ? '/tutor/students$'
+              : '/admin/audit$',
+        ),
+      )
+      await expect(sheet).toHaveCount(0)
+      await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(
+        expected.target.heading,
+        { timeout: 45_000 },
+      )
+
+      // Tablet uses the compact menu too; full desktop returns to the sidebar.
+      await page.setViewportSize({ width: 768, height: 1024 })
+      await page.goto(expected.dashboard)
+      await expect(page.getByRole('button', { name: 'Open workspace menu' })).toBeVisible()
+
+      await page.setViewportSize({ width: 1024, height: 768 })
+      await page.goto(expected.dashboard)
+      await expect(page.getByRole('button', { name: 'Open workspace menu' })).toBeHidden()
+      await expect(page.getByRole('navigation', { name: expected.desktopNav })).toBeVisible()
     } finally {
       await context.close()
     }
@@ -584,5 +775,101 @@ test('student books a session, tutor accepts and completes it, then student revi
   } finally {
     await studentContext?.close()
     await cleanup()
+  }
+})
+
+test('email verification refreshes automatically after another device confirms the address', async ({
+  browser,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'chromium',
+    'The live verification probe runs once in Chromium',
+  )
+  test.skip(
+    !process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY,
+    'The live verification probe needs the local development service key in .env.admin',
+  )
+  test.setTimeout(120_000)
+
+  const service = createClient(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_SECRET_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } },
+  )
+  const suffix = randomUUID()
+  const email = `e2e-verify-${suffix}@tutorconnect.test`
+  const password = `Verify-${randomUUID()}Aa1!`
+  let userId: string | null = null
+  let context: BrowserContext | null = null
+
+  try {
+    const { data, error } = await service.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: false,
+      user_metadata: { full_name: 'E2E Verify Student', requested_role: 'student' },
+    })
+    if (error || !data.user) {
+      throw error ?? new Error('Could not create the unconfirmed verification fixture.')
+    }
+    userId = data.user.id
+    expect(data.user.email_confirmed_at).toBeFalsy()
+
+    context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+    const page = await context.newPage()
+    const pageErrors: string[] = []
+    page.on('pageerror', (pageError) => pageErrors.push(pageError.message))
+
+    await page.goto('/verify-email')
+    await page.evaluate(
+      ({ pendingEmail, pendingUserId }) => {
+        window.sessionStorage.setItem(
+          'tutorconnect:pending-verification',
+          JSON.stringify({ email: pendingEmail, userId: pendingUserId }),
+        )
+      },
+      { pendingEmail: email, pendingUserId: userId },
+    )
+    await page.reload()
+
+    await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible({
+      timeout: 15_000,
+    })
+    await expect(
+      page.getByText(/updates automatically once the address is confirmed/i),
+    ).toBeVisible()
+
+    // The marker proves the update below comes from the 5-second poll, not a reload.
+    await page.evaluate(() => {
+      ;(window as unknown as { __verificationMarker?: boolean }).__verificationMarker = true
+    })
+
+    // Simulate confirming the address from a separate device through the server API.
+    const confirmed = await service.auth.admin.updateUserById(userId, { email_confirm: true })
+    if (confirmed.error) throw confirmed.error
+
+    await expect(page.getByRole('heading', { name: 'Email confirmed' })).toBeVisible({
+      timeout: 15_000,
+    })
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { __verificationMarker?: boolean }).__verificationMarker,
+      ),
+    ).toBe(true)
+    await expect(
+      page.getByText(/is confirmed\. Log in to continue to your account\./i),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/updates automatically once the address is confirmed/i),
+    ).toHaveCount(0)
+
+    await page.getByRole('link', { name: 'Continue to log in' }).click()
+    await expect(page).toHaveURL(/\/login$/)
+    await expect(page.getByLabel(/email address/i)).toHaveValue(email)
+    expect(pageErrors).toEqual([])
+  } finally {
+    await context?.close()
+    if (userId) await service.auth.admin.deleteUser(userId)
+    await service.auth.signOut()
   }
 })

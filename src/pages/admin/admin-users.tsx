@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Loader2, Search, ShieldCheck, UserCog, UserPlus, UsersRound } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { CreateAccountDialog } from '@/components/admin/create-account-dialog'
@@ -41,8 +41,11 @@ const statusVariant = {
 export function AdminUsersPage() {
   const { user } = useAuth()
   const queryClient = useQueryClient()
-  const [searchInput, setSearchInput] = useState('')
-  const [search, setSearch] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const urlSearch = searchParams.get('q') ?? ''
+  const [syncedUrlSearch, setSyncedUrlSearch] = useState(urlSearch)
+  const [searchInput, setSearchInput] = useState(urlSearch)
+  const [search, setSearch] = useState(urlSearch)
   const [role, setRole] = useState('')
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
@@ -52,6 +55,14 @@ export function AdminUsersPage() {
     status: 'active' | 'suspended' | 'deleted'
   } | null>(null)
   const [reason, setReason] = useState('')
+
+  // The workspace header search lands here as ?q=… so the results match it.
+  if (syncedUrlSearch !== urlSearch) {
+    setSyncedUrlSearch(urlSearch)
+    setSearchInput(urlSearch)
+    setSearch(urlSearch)
+    setPage(1)
+  }
 
   useDocumentMeta({
     title: 'User management',
@@ -127,8 +138,10 @@ export function AdminUsersPage() {
         className="grid gap-3 rounded-2xl border border-border/70 bg-white p-4 shadow-soft sm:grid-cols-2 lg:grid-cols-[10rem_10rem_minmax(0,1fr)_auto]"
         onSubmit={(event) => {
           event.preventDefault()
+          const next = searchInput.trim()
           setPage(1)
-          setSearch(searchInput.trim())
+          setSearch(next)
+          setSearchParams(next ? { q: next } : {})
         }}
       >
         <Select

@@ -33,7 +33,7 @@
 | **Spec references** | Section 5.3 and Section 21: admin privileges must be enforced server-side; must not use a user-editable role field. |
 | **Gap** | The spec does not define where roles live or how the first admin is created. |
 | **Proposed resolution** | `public.user_roles` is the only source of truth, with no user write grants. `private.is_admin()` is a `security definer` helper used by RLS/RPCs. The first admin is created by a local secret-key script or a manual SQL action, then audited. Admin UI cannot grant the admin role. |
-| **Status** | Applied in Phase 2: `public.user_roles` + `private.is_admin()` + local `npm run admin:create`. The development project is migrated through `20261215000450`, and the first administrator was created and signed in successfully; its live admin RPCs were exercised. The review migrations are applied and the post-migration live QA suite passed 10/10 flows. Production admin identity remains a launch decision. |
+| **Status** | Applied in Phase 2: `public.user_roles` + `private.is_admin()` + local `npm run admin:create`. The development project is migrated through `20261221000100`, and the first administrator was created and signed in successfully; its live admin RPCs were exercised. The review migrations and verification-status migration are applied, and `npm run qa:live` passed 10/10 flows on 2026-12-21 (one realtime assertion passed on retry). Production admin identity remains a launch decision. |
 
 ### D-03 — One account, multiple roles
 
@@ -276,6 +276,8 @@
 | Profile visibility | Owner/admin in Phase 2; Phase 3 adds verified, published public profiles with column-filtered anonymous grants |
 | Logout | Local browser session by default; password reset explicitly revokes global sessions |
 | Unconfigured backend | Forms disabled with an explicit notice; no simulated auth or fabricated account data |
+| Cross-device verification refresh | Pending sign-up tab stores `{ email, userId }` in tab-scoped `sessionStorage` and polls `public.email_verification_status(uuid)` every 5 s and on focus/visibility; signed-in unconfirmed tabs refresh via `supabase.auth.getUser()`. The RPC is a narrow SECURITY DEFINER boolean capability (no profile/credential data) because unconfirmed sign-ups have no session. Verified live in the browser for the pending tab; signed-in branch unit-tested. |
+| Register layout | `/register` is a compact centered role chooser that fits without scrolling at standard desktop/tablet/mobile viewports; compact spacing applies on short phones. The legacy 320×568 viewport still scrolls about 95 px. |
 
 ---
 
@@ -296,6 +298,7 @@
 | Learning | Materials, assignments, submissions, grading, progress, and moderated reviews with private storage |
 | Classroom | External `https://` meeting links by default; Jitsi as a labelled free fallback; embedded video conditional |
 | Admin | Server-side roles, audited RPCs, certificate verification, moderation, reports, settings, statistics, audit log |
+| Signed-in workspace navigation | Desktop header shows only a role-specific search bar (student tutor search, tutor student search, admin user search) with `?q=` filtering on the destination; the role sidebar stays at `lg`+ and collapses below `lg` into a top-right Sheet menu. Signed-in footers replace account links with Workspace links; signed-out public navigation is unchanged. |
 | Hosting | Development Cloudflare Workers deployment (`tutor-connect-2-0-0`) is currently offline/paused while review findings are addressed; production Supabase, custom domain, and production sign-off pending |
 
 ---
@@ -313,4 +316,4 @@
 9. **Verification evidence:** Should a profile photo and at least one certificate become mandatory before verification submission? (D-16 — implemented but not currently required.)
 10. **Email sender:** Which domain-authenticated sender should be used for production confirmation and recovery email? The owner reports the Brevo SMTP IP-block issue is resolved, but delivery still needs an end-to-end test. (D-11)
 
-Until these are answered, the implementation follows the applied defaults above. The linked development project is migrated through `20261215000450`; post-migration live QA passed 10/10 flows and the isolated booking browser journey passed. The full RLS matrix, post-IP-fix email delivery verification, true concurrency/DST, reconnect stress behavior, and production hardening remain open.
+Until these are answered, the implementation follows the applied defaults above. The linked development project is migrated through `20261221000100`; `npm run qa:live` passed 10/10 flows on 2026-12-21 (one realtime retry), and the Playwright suite passed 66 tests with 10 intentional skips, including the isolated booking browser journey, role search, workspace hamburger menu, `/register` fit/centering, and cross-device verification refresh. The full RLS matrix, post-IP-fix email delivery verification, true concurrency/DST, reconnect stress behavior, and production hardening remain open.

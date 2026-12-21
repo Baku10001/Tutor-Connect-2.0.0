@@ -68,6 +68,35 @@ export function SiteHeader() {
       ? []
       : siteConfig.nav
   const desktopNavLabel = signedIn ? 'Workspace navigation' : 'Primary navigation'
+  const workspaceSearch =
+    signedIn && role === 'student'
+      ? {
+          id: 'workspace-tutor-search',
+          name: 'tutor-search',
+          label: 'Search tutors by name or subject',
+          placeholder: 'Search tutors by name or subject',
+          href: (query: string) =>
+            query ? `/student/find-tutors?q=${encodeURIComponent(query)}` : '/student/find-tutors',
+        }
+      : signedIn && role === 'tutor'
+        ? {
+            id: 'workspace-student-search',
+            name: 'student-search',
+            label: 'Search your students by name',
+            placeholder: 'Search your students by name',
+            href: (query: string) =>
+              query ? `/tutor/students?q=${encodeURIComponent(query)}` : '/tutor/students',
+          }
+        : signedIn && role === 'admin'
+          ? {
+              id: 'workspace-user-search',
+              name: 'user-search',
+              label: 'Search user accounts by name or email',
+              placeholder: 'Search users by name or email',
+              href: (query: string) =>
+                query ? `/admin/users?q=${encodeURIComponent(query)}` : '/admin/users',
+            }
+          : null
 
   useEffect(() => {
     setMobileNavOpen(false)
@@ -94,32 +123,33 @@ export function SiteHeader() {
             <Logo />
           </Link>
 
-          {signedIn && role === 'student' ? (
+          {workspaceSearch ? (
             <form
               className="mx-auto flex max-w-xl min-w-0 flex-1 items-center gap-2"
               role="search"
               onSubmit={(event) => {
                 event.preventDefault()
                 const formData = new FormData(event.currentTarget)
-                const query = String(formData.get('tutor-search') ?? '').trim()
-                navigate(
-                  query
-                    ? `/student/find-tutors?q=${encodeURIComponent(query)}`
-                    : '/student/find-tutors',
-                )
+                const query = String(formData.get(workspaceSearch.name) ?? '').trim()
+                navigate(workspaceSearch.href(query))
               }}
             >
-              <label className="sr-only" htmlFor="workspace-tutor-search">
-                Search tutors by name or subject
+              <label className="sr-only" htmlFor={workspaceSearch.id}>
+                {workspaceSearch.label}
               </label>
               <input
-                id="workspace-tutor-search"
-                name="tutor-search"
+                id={workspaceSearch.id}
+                name={workspaceSearch.name}
                 type="search"
-                placeholder="Search tutors by name or subject"
+                placeholder={workspaceSearch.placeholder}
                 className="border-border/70 bg-secondary/45 text-brand-ink focus-visible:ring-ring/40 h-10 min-w-0 flex-1 rounded-full border px-4 text-sm transition outline-none focus-visible:ring-[3px]"
               />
-              <Button type="submit" variant="default" size="icon" aria-label="Search tutors">
+              <Button
+                type="submit"
+                variant="default"
+                size="icon"
+                aria-label={workspaceSearch.label}
+              >
                 <Search aria-hidden="true" />
               </Button>
             </form>

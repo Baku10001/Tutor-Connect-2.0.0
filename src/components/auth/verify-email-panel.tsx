@@ -12,7 +12,12 @@ import { SubmitButton } from '@/components/auth/submit-button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getAuthCallbackError } from '@/lib/auth/callback'
-import { resendVerificationEmail } from '@/lib/supabase/auth'
+import {
+  clearPendingVerification,
+  readPendingVerification,
+  rememberPendingVerification,
+} from '@/lib/auth/verification'
+import { checkEmailVerificationStatus, resendVerificationEmail } from '@/lib/supabase/auth'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { getAuthErrorMessage } from '@/lib/supabase/errors'
 import { useAuth } from '@/providers/auth-provider'
@@ -21,12 +26,25 @@ import {
   type ResendVerificationValues,
 } from '@/lib/validation/auth'
 
+type VerifyRouteState = { email?: string; userId?: string } | null
+
 export function VerifyEmailPanel() {
-  const { status, user, isEmailVerified } = useAuth()
+  const { status, user, isEmailVerified, refreshUser } = useAuth()
   const location = useLocation()
-  const routeState = location.state as { email?: string } | null
+  const routeState = location.state as VerifyRouteState
+  const [storedPending] = useState(() => readPendingVerification())
   const backendReady = isSupabaseConfigured
-  const accountEmail = user?.email ?? routeState?.email ?? ''
+  const routeEmail = routeState?.email?.trim() || null
+  const routeUserId = routeState?.userId?.trim() || null
+  const fallbackPending =
+    storedPending &&
+    (!routeEmail || storedPending.email.toLowerCase() === routeEmail.toLowerCase())
+      ? storedPending
+      : null
+  const accountEmail = user?.email ?? routeEmail ?? fallbackPending?.email ?? ''
+  const pendingUserId = user?.id ?? routeUserId ?? fallbackPending?.userId ?? null
+  const [confirmedElsewhere, setConfirmedElsewhere] = useState(false)
+  const confirmed = isEmailVerified || confirmedElsewhere
   const [callbackError] = useState(() => getAuthCallbackError())
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [cooldown, setCooldown] = useState(0)
@@ -46,10 +64,77 @@ export function VerifyEmailPanel() {
   }, [accountEmail, reset])
 
   useEffect(() => {
+    if (accountEmail && routeUserId) {
+      rememberPendingVerification({ email: accountEmail, userId: routeUserId })
+    }
+  }, [accountEmail, routeUserId])
+
+  useEffect(() => {
+    if (status === 'authenticated' && isEmailVerified) {
+      clearPendingVerification()
+    }
+  }, [isEmailVerified, status])
+
+  useEffect(() => {
     if (cooldown <= 0) return
     const timer = window.setTimeout(() => setCooldown((current) => current - 1), 1_000)
     return () => window.clearTimeout(timer)
   }, [cooldown])
+
+  // Confirming the address from another device updates the auth server only.
+  // A signed-in tab re-reads its user; a pending sign-up tab polls the narrow
+  // confirmation-status RPC using the auth user ID returned at sign-up. Both
+  // also re-check when the tab regains focus, so the screen updates without a
+  // manual refresh.
+  useEffect(() => {
+    if (!backendReady || status === 'loading' || confirmed) return
+
+    const signedInUserId = status === 'authenticated' ? user?.id : null
+    const userId = signedInUserId ?? pendingUserId
+    if (!userId) return
+
+    let active = true
+    let checking = false
+
+    const check = async () => {
+      if (!active || checking) return
+      checking = true
+
+      try {
+        if (signedInUserId) {
+          await refreshUser()
+        } else {
+          const verified = await checkEmailVerificationStatus(userId)
+          if (active && verified) setConfirmedElsewhere(true)
+        }
+      } catch {
+        // A transient network failure should not disturb the verification screen.
+      } finally {
+        checking = false
+      }
+    }
+
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void check()
+    }, 5_000)
+    const handleFocus = () => {
+      void check()
+    }
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') void check()
+    }
+
+    window.addEventListener('focus', handleFocus)
+    document.addEventListener('visibilitychange', handleVisibility)
+    void check()
+
+    return () => {
+      active = false
+      window.clearInterval(interval)
+      window.removeEventListener('focus', handleFocus)
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+  }, [backendReady, confirmed, pendingUserId, refreshUser, status, user?.id])
 
   async function onSubmit(values: ResendVerificationValues) {
     setServerError(null)
@@ -105,7 +190,10 @@ export function VerifyEmailPanel() {
     )
   }
 
-  if (isEmailVerified) {
+  if (confirmed) {
+    const signedIn = status === 'authenticated'
+    const confirmedEmail = user?.email ?? accountEmail
+
     return (
       <AuthCard title="Email confirmed" description="Your address is verified.">
         <div className="flex flex-col items-center rounded-2xl border border-dashed border-green-200 bg-green-50/70 p-6 text-center">
@@ -116,29 +204,39 @@ export function VerifyEmailPanel() {
             Your account is ready
           </p>
           <p className="mt-1.5 max-w-xs text-[11px] leading-relaxed text-muted-foreground">
-            {user?.email
-              ? `${user.email} is confirmed. Protected account features are now available.`
-              : 'Your email is confirmed. Sign in to continue.'}
+            {confirmedEmail
+              ? `${confirmedEmail} is confirmed. ${
+                  signedIn
+                    ? 'Protected account features are now available.'
+                    : 'Log in to continue to your account.'
+                }`
+              : signedIn
+                ? 'Your email is confirmed. Protected account features are now available.'
+                : 'Your email is confirmed. Sign in to continue.'}
           </p>
         </div>
 
         <Link
-          to={status === 'authenticated' ? '/account' : '/login'}
+          to={signedIn ? '/account' : '/login'}
+          state={signedIn ? undefined : { email: confirmedEmail || undefined }}
           className="mt-5 flex h-11 w-full items-center justify-center rounded-full bg-brand-gradient text-sm font-semibold text-white shadow-glow transition-all hover:brightness-105"
         >
-          {status === 'authenticated' ? 'Continue to your account' : 'Continue to log in'}
+          {signedIn ? 'Continue to your account' : 'Continue to log in'}
         </Link>
       </AuthCard>
     )
   }
 
   const authenticated = status === 'authenticated' && Boolean(accountEmail)
+  const awaitingConfirmation =
+    authenticated || Boolean(pendingUserId) || Boolean(sentTo)
+  const pollingForConfirmation = Boolean(pendingUserId)
 
   return (
     <AuthCard
-      title={authenticated ? 'Check your inbox' : 'Verify your email'}
+      title={awaitingConfirmation ? 'Check your inbox' : 'Verify your email'}
       description={
-        authenticated
+        awaitingConfirmation
           ? `A verification link was sent to ${accountEmail}.`
           : 'Enter the address used to create your account.'
       }
@@ -148,12 +246,21 @@ export function VerifyEmailPanel() {
           <MailCheck className="size-6" aria-hidden="true" />
         </span>
         <p className="mt-4 font-display text-sm font-bold text-brand-ink">
-          {authenticated ? 'Verification link sent' : 'Confirm your address'}
+          {awaitingConfirmation ? 'Verification link sent' : 'Confirm your address'}
         </p>
         <p className="mt-1.5 max-w-xs text-[11px] leading-relaxed text-muted-foreground">
           Links expire and can only be used once. Check your spam folder before requesting another
           message.
         </p>
+        {pollingForConfirmation ? (
+          <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-brand-violet">
+            <span className="relative flex size-1.5" aria-hidden="true">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-violet/60 motion-reduce:animate-none" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-brand-violet" />
+            </span>
+            This page updates automatically once the address is confirmed, even from another device.
+          </p>
+        ) : null}
       </div>
 
       {callbackError && !sentTo ? (

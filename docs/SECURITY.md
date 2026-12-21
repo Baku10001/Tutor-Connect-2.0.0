@@ -3,7 +3,7 @@
 **Scope:** Authentication configuration, API keys, database grants, Row Level Security, storage policies, RPC security, Edge Functions, admin protection, validation, and deployment checklist.  
 **Rule:** Security is enforced in PostgreSQL and Storage, not by hiding UI controls.
 
-**Implementation status (2026-12-16):** The linked development project `tutorconnect-dev` is migrated through `20261215000450`; the review security and booking migrations are applied. Post-migration live QA passed 10/10 flows, including anonymous private-data denials, role-scoped marketplace and booking workflows, and realtime messaging (the realtime check passed on retry); the isolated browser booking → accept → complete → review journey also passed. The full RLS negative-test matrix is still incomplete, so do not treat these results as exhaustive security certification. The public Cloudflare Workers development deployment remains offline/paused pending controlled redeployment. Local `npm run check` passes; database verification is recorded separately below. The `admin-create-account` Edge Function is deployed, six confirmed demo accounts remain in development with credentials in git-ignored `.env.demo`, and post-fix email delivery verification, reconnect behavior, rate limits, backups, monitoring, production Supabase, and production hardening remain outstanding. The owner reports that Brevo SMTP IP blocking has been resolved; no end-to-end email test has been recorded since. The executable source is in [`supabase/migrations`](../supabase/migrations) and [`supabase/functions/admin-create-account`](../supabase/functions/admin-create-account); [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) records the current applied migration boundary.
+**Implementation status (2026-12-21):** The linked development project `tutorconnect-dev` is migrated through `20261221000100`; the review security, booking, and email-verification-status migrations are applied. On 2026-12-21, `npm run qa:live` passed 10/10 flows (the realtime check passed on retry), including anonymous private-data denials, role-scoped marketplace and booking workflows, and realtime messaging; `npm run e2e` passed 66 tests with 10 intentional skips, including the isolated browser booking → accept → complete → review journey, role-search and workspace-menu checks, `/register` fit/centering, and automatic verification refresh after another device confirms the address. Remote schema lint reports no errors and one pre-existing unused-variable warning. The full RLS negative-test matrix is still incomplete, so do not treat these results as exhaustive security certification. The public Cloudflare Workers development deployment remains offline/paused pending controlled redeployment. Local `npm run check` passes with 86 unit tests (lint warnings only); database verification is recorded separately below. The `admin-create-account` Edge Function is deployed, six confirmed demo accounts remain in development with credentials in git-ignored `.env.demo`, and post-fix email delivery verification, reconnect behavior, rate limits, backups, monitoring, production Supabase, and production hardening remain outstanding. The owner reports that Brevo SMTP IP blocking has been resolved; no end-to-end email test has been recorded since. The executable source is in [`supabase/migrations`](../supabase/migrations) and [`supabase/functions/admin-create-account`](../supabase/functions/admin-create-account); [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) records the current applied migration boundary.
 
 ---
 
@@ -513,6 +513,15 @@ Rules for every privileged RPC:
 9. Never accept prices, totals, role, verification, or status from the client.
 10. Return only fields the caller may see.
 
+#### Narrow anonymous capability: `public.email_verification_status(p_user_id uuid)`
+
+Added by `20261221000100_email_verification_status.sql`. A user who has just signed up but not confirmed has **no session**, so the original sign-up tab cannot call `auth.getUser()`; Supabase also does not send an email for the original tab to observe. To let that tab learn when confirmation happens on another device, this `security definer` SQL function:
+
+- sets `search_path = ''` and reads only `auth.users.email_confirmed_at` for the supplied UUID;
+- returns a single boolean (`true` if `email_confirmed_at is not null`, `false` otherwise) and no profile, email, role, or credential data;
+- has `execute` revoked from `public` and granted to `anon` and `authenticated` (PostgREST always runs the RPC as one of those roles), and is used only by `VerifyEmailPanel`;
+- deliberately does not call `auth.uid()` because the caller is unauthenticated by design; the UUID comes from the pending sign-up response and is treated as a confirmation-status capability, not authentication. Knowing a UUID does not grant access to any account or data, and the boolean leaks only whether that UUID exists and is confirmed.
+
 ### 5.2 Booking creation checks
 
 - `p_duration_minutes` is allowed by the mode and matches `ends_at - starts_at`.
@@ -756,7 +765,9 @@ Additional:
 
 - [ ] Unverified email cannot access protected routes or RPCs.
 - [ ] Password reset link works and expires.
-- [ ] Session refresh works; logout clears session.
+- [x] Session refresh works; logout clears session.
+- [x] Pending sign-up tab auto-refreshes to “Email confirmed” without reload after another device confirms the address (Playwright live probe); signed-in `getUser()` refresh branch is unit-tested. *(The RPC exposes only a confirmation boolean for the supplied auth user ID.)*
+- [ ] Unverified email cannot access protected routes or RPCs. *(Auth uses `mailer_autoconfirm = false`; QA accounts were pre-confirmed via the admin API, so the unverified-user protected-action path has not been exercised in a live browser session.)*
 - [ ] Role is read from `user_roles`, not metadata.
 - [ ] Admin cannot self-register.
 
@@ -775,7 +786,7 @@ Checked items were exercised by `npm run qa:live` with real sessions on the deve
 - [x] Admin can verify/suspend/moderate; non-admin cannot.
 - [x] Suspended user cannot mutate data / suspended tutor is hidden.
 - [x] Every table has RLS enabled. *(Verified by migration review and `supabase db lint`.)*
-- [x] Every `security definer` function has a fixed `search_path` and caller check. *(Verified by migration review and lint.)*
+- [x] Every `security definer` function has a fixed `search_path` and caller check. *(Verified by migration review and lint. `public.email_verification_status(uuid)` is the one deliberate anonymous capability: it takes no `auth.uid()`, returns only a boolean confirmation status, and exposes no account details.)*
 
 ### Storage
 

@@ -1,27 +1,23 @@
 import {
-  BarChart3,
   Bell,
-  BookMarked,
   BookOpenCheck,
   CalendarClock,
   CalendarDays,
-  ClipboardCheck,
   ClipboardList,
   CreditCard,
-  Flag,
   FolderOpen,
   GraduationCap,
   Heart,
   LayoutDashboard,
+  Menu,
   MessageSquare,
-  ScrollText,
   Search,
   Settings,
   ShieldCheck,
   Star,
   UsersRound,
 } from 'lucide-react'
-import { Suspense } from 'react'
+import { Suspense, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 
 import { AnimatedOutlet } from '@/components/common/animated-outlet'
@@ -30,6 +26,15 @@ import { Container } from '@/components/common/container'
 import { PageLoader } from '@/components/common/page-loader'
 import { SiteHeader } from '@/components/layout/site-header'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
 import { useAuth } from '@/providers/auth-provider'
 import { cn } from '@/lib/utils'
 import type { AppRole } from '@/types/auth'
@@ -66,8 +71,9 @@ const tutorNav: NavItem[] = [
   { label: 'Settings', href: '/settings', icon: Settings },
 ]
 
-function DashboardNav({ role }: { role: AppRole }) {
-  if (role === 'admin') return <AdminNav />
+function DashboardNav({ role, onNavigate }: { role: AppRole; onNavigate?: () => void }) {
+  if (role === 'admin') return <AdminNav onNavigate={onNavigate} />
+
   const items = role === 'tutor' ? tutorNav : studentNav
 
   return (
@@ -77,6 +83,7 @@ function DashboardNav({ role }: { role: AppRole }) {
           key={href}
           to={href}
           end={end}
+          onClick={onNavigate}
           className={({ isActive }) =>
             cn(
               'focus-visible:ring-ring/40 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:ring-[3px] focus-visible:outline-none',
@@ -102,6 +109,8 @@ const roleCopy: Record<AppRole, { label: string; description: string }> = {
 
 export function DashboardLayout() {
   const { role, profile } = useAuth()
+  const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false)
+
   if (!role) return null
 
   return (
@@ -137,50 +146,36 @@ export function DashboardLayout() {
             </aside>
 
             <div className="min-w-0">
-              <div className="border-border/80 shadow-soft mb-5 rounded-2xl border bg-white p-2.5 lg:hidden">
-                <p className="text-muted-foreground px-2 pb-2 text-[10px] font-bold tracking-[0.16em] uppercase">
-                  {roleCopy[role].label}
-                </p>
-                <nav
-                  aria-label="Dashboard mobile navigation"
-                  className="-mx-0.5 flex gap-1 overflow-x-auto pb-0.5"
-                >
-                  {(role === 'admin'
-                    ? [
-                        { label: 'Overview', href: '/admin', icon: LayoutDashboard, end: true },
-                        { label: 'Verification', href: '/admin/verifications', icon: ShieldCheck },
-                        { label: 'Users', href: '/admin/users', icon: UsersRound },
-                        { label: 'Subjects', href: '/admin/subjects', icon: BookMarked },
-                        { label: 'Bookings', href: '/admin/bookings', icon: CalendarDays },
-                        { label: 'Reviews', href: '/admin/reviews', icon: Star },
-                        { label: 'Reports', href: '/admin/reports', icon: Flag },
-                        { label: 'Stats', href: '/admin/stats', icon: BarChart3 },
-                        { label: 'Settings', href: '/admin/settings', icon: Settings },
-                        { label: 'Audit', href: '/admin/audit', icon: ScrollText },
-                        { label: 'Security', href: '/admin/security', icon: ClipboardCheck },
-                      ]
-                    : role === 'tutor'
-                      ? tutorNav
-                      : studentNav
-                  ).map(({ label, href, icon: Icon, end }) => (
-                    <NavLink
-                      key={href}
-                      to={href}
-                      end={end}
-                      className={({ isActive }) =>
-                        cn(
-                          'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-colors',
-                          isActive
-                            ? 'bg-brand-navy text-white'
-                            : 'text-brand-ink/70 hover:bg-secondary',
-                        )
-                      }
+              <div className="border-border/80 shadow-soft mb-5 flex items-center justify-between gap-3 rounded-2xl border bg-white p-2.5 pl-4 lg:hidden">
+                <div className="min-w-0">
+                  <p className="text-muted-foreground text-[10px] font-bold tracking-[0.16em] uppercase">
+                    {roleCopy[role].label}
+                  </p>
+                  <p className="font-display text-brand-ink truncate text-sm font-bold">
+                    {profile?.full_name ?? 'Your account'}
+                  </p>
+                </div>
+                <Sheet open={workspaceMenuOpen} onOpenChange={setWorkspaceMenuOpen}>
+                  <SheetTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="shrink-0 rounded-xl"
+                      aria-label="Open workspace menu"
                     >
-                      <Icon className="size-3.5" aria-hidden="true" />
-                      {label}
-                    </NavLink>
-                  ))}
-                </nav>
+                      <Menu className="size-5" aria-hidden="true" />
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent className="w-[min(88vw,20rem)]">
+                    <SheetHeader className="pr-14">
+                      <SheetTitle>{roleCopy[role].label}</SheetTitle>
+                      <SheetDescription>{roleCopy[role].description}</SheetDescription>
+                    </SheetHeader>
+                    <div className="flex-1 overflow-y-auto px-3 pb-6">
+                      <DashboardNav role={role} onNavigate={() => setWorkspaceMenuOpen(false)} />
+                    </div>
+                  </SheetContent>
+                </Sheet>
               </div>
 
               <Suspense fallback={<PageLoader />}>
