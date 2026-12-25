@@ -2,6 +2,7 @@ import type {
   Booking,
   BookingEvent,
   BookingListItem,
+  BookingStatus,
   BusySlot,
   Notification,
   RescheduleRequest,
@@ -205,14 +206,19 @@ export async function createBooking(values: {
   return data as string
 }
 
-export async function respondToBooking(bookingId: string, action: 'accept' | 'reject', reason?: string) {
+export async function respondToBooking(
+  bookingId: string,
+  action: 'accept' | 'reject',
+  reason?: string,
+): Promise<BookingStatus> {
   const supabase = getSupabaseClient()
-  const { error } = await supabase.rpc('respond_to_booking', {
+  const { data, error } = await supabase.rpc('respond_to_booking', {
     p_booking_id: bookingId,
     p_action: action,
     p_reason: reason?.trim() || null,
   })
   throwIfError(error, 'Could not respond to the booking request.')
+  return data as BookingStatus
 }
 
 export async function cancelBooking(bookingId: string, reason?: string) {

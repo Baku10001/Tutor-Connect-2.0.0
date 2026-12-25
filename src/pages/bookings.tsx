@@ -118,23 +118,35 @@ export function BookingsPage({ role }: BookingsPageProps) {
       reason?: string
     }) => {
       if (input.action === 'accept' || input.action === 'reject') {
-        await respondToBooking(input.booking.id, input.action, input.reason)
-      } else if (input.action === 'cancel') {
+        return await respondToBooking(input.booking.id, input.action, input.reason)
+      }
+      if (input.action === 'cancel') {
         await cancelBooking(input.booking.id, input.reason)
       } else {
         await completeBooking(input.booking.id)
       }
     },
-    onSuccess: (_data, variables) => {
-      toast.success(
-        variables.action === 'accept'
-          ? 'Booking accepted. The student has been notified.'
-          : variables.action === 'reject'
-            ? 'Booking declined with a recorded reason.'
-            : variables.action === 'cancel'
-              ? 'Booking cancelled.'
-              : 'Session marked complete. The student can now leave a review.',
-      )
+    onSuccess: (result, variables) => {
+      if (
+        (variables.action === 'accept' && result !== 'accepted') ||
+        (variables.action === 'reject' && result !== 'rejected')
+      ) {
+        toast.error(
+          result === 'cancelled'
+            ? 'This request had expired or its session time had passed; it was closed.'
+            : 'This request is no longer pending.',
+        )
+      } else {
+        toast.success(
+          variables.action === 'accept'
+            ? 'Booking accepted. The student has been notified.'
+            : variables.action === 'reject'
+              ? 'Booking declined with a recorded reason.'
+              : variables.action === 'cancel'
+                ? 'Booking cancelled.'
+                : 'Session marked complete. The student can now leave a review.',
+        )
+      }
       setActionTarget(null)
       setReason('')
       refresh()

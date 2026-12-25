@@ -25,3 +25,9 @@ jobs:
 
       - name: Run typecheck, lint, tests, and production build
         run: npm run check
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser smoke tests
+        run: npm run e2e:smoke

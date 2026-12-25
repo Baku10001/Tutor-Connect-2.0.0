@@ -18,7 +18,7 @@ const publicRoutes = [
   { path: '/terms', heading: /the rules of the/i },
   { path: '/privacy', heading: /your data/i },
   { path: '/design-system', heading: /the tutorconnect design system/i },
-  { path: '/login', heading: /pick up where/i },
+  { path: '/login', heading: /log in to tutorconnect/i },
   { path: '/register', heading: /join tutorconnect/i },
   { path: '/register/student', heading: /start learning/i },
   { path: '/register/tutor', heading: /teach with/i },
@@ -45,7 +45,7 @@ for (const route of publicRoutes) {
 
 test('navigates from the hero to the tutor directory preview', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: /find your tutor/i }).click()
+  await page.getByRole('link', { name: /find a tutor/i }).first().click()
 
   await expect(page).toHaveURL(/\/find-tutors$/)
   await expect(page.getByRole('heading', { level: 1, name: /the right tutor/i })).toBeVisible()
@@ -110,7 +110,7 @@ test('guards the account route for signed-out visitors', async ({ page }) => {
   await page.goto('/account')
 
   await expect(page).toHaveURL(/\/login\?redirectTo=/)
-  await expect(page.getByRole('heading', { level: 1, name: /pick up where/i })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /log in to tutorconnect/i })).toBeVisible()
 })
 
 test('guards every workspace entry point for signed-out visitors', async ({ page }) => {
@@ -139,7 +139,7 @@ test('guards every workspace entry point for signed-out visitors', async ({ page
       /\/login\?redirectTo=/,
     )
     await expect(
-      page.getByRole('heading', { level: 1, name: /pick up where/i }),
+      page.getByRole('heading', { level: 1, name: /log in to tutorconnect/i }),
       `${path} should show the login page`,
     ).toBeVisible()
   }
