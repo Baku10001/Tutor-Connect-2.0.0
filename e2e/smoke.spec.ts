@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 async function expectDirectoryResolved(page: Page) {
   const connectedResult = page.getByText(/\d+ tutors? found/i)
-  const unconfiguredNotice = page.getByText(/tutor directory is not connected in this build/i)
+  const unconfiguredNotice = page.getByText(/^The tutor directory is not connected in this build$/i)
   // The free development project can cold-start; allow a longer wait than the
   // route assertions. Without Supabase env values the honest notice is valid.
   await expect(connectedResult.or(unconfiguredNotice)).toBeVisible({ timeout: 45_000 })
