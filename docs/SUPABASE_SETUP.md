@@ -1,6 +1,6 @@
 # Supabase Setup — Authentication through Administration
 
-**Status (2026-12-21):** `tutorconnect-dev` is migrated through `20261221000100`, and the updated `admin-create-account` Edge Function is deployed. On 2026-12-21, `npm run check` passed (86 unit tests; lint warnings only), `npm run e2e` passed 66 tests with 10 intentional skips, `npm run qa:live` passed 10/10 flows (the realtime assertion timed out once and passed on retry), and remote schema lint reported **no errors** and one pre-existing unused-variable warning (`v_text` in `admin_update_setting`). The latest browser suite covers role-based header search submission and results (student, tutor, admin), the below-desktop workspace hamburger sheet and desktop sidebar breakpoint, `/register` fit/centering at standard viewports, the isolated booking → accept → complete → review journey, and automatic verification refresh when another device confirms the address. An earlier post-push dry run reported the database up to date; the direct `migration list` command could not authenticate the CLI temporary database role without `SUPABASE_DB_PASSWORD`. Keep the Cloudflare Workers deployment offline/paused pending a controlled redeployment. The full RLS matrix and production readiness remain incomplete. **Email delivery is not yet verified end-to-end:** the owner reports that Brevo SMTP IP blocking has been resolved, but no post-fix signup, confirmation, resend, or recovery test has been recorded. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
+**Status (2026-12-26):** `tutorconnect-dev` is migrated through `20261224000100`, and the updated `admin-create-account` Edge Function is deployed. On 2026-12-26, `npm run check` passed (89 unit tests across 23 files; lint warnings only), `npm run e2e` passed 66 tests with 10 intentional skips, `npm run qa:live` passed 10/10 flows after applying the Review 3 follow-up migration, and remote schema lint reported **no errors** and one pre-existing unused-variable warning (`v_text` in `admin_update_setting`). The latest browser suite covers role-based header search submission and results (student, tutor, admin), the below-desktop workspace hamburger sheet and desktop sidebar breakpoint, `/register` fit/centering at standard viewports, the isolated booking → accept → complete → review journey, and automatic verification refresh when another device confirms the address. An earlier post-push dry run reported the database up to date; the direct `migration list` command could not authenticate the CLI temporary database role without `SUPABASE_DB_PASSWORD`. Keep the Cloudflare Workers deployment offline/paused pending a controlled redeployment. The full RLS matrix and production readiness remain incomplete. **Email delivery is not yet verified end-to-end:** the owner reports that Brevo SMTP IP blocking has been resolved, but no post-fix signup, confirmation, resend, or recovery test has been recorded. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
 
 The public marketing site runs without Supabase. Without browser-safe env values, data-backed pages show explicit "backend not configured" states and auth forms stay disabled.
 
@@ -62,6 +62,7 @@ The migrations are applied in filename order:
 | `20261215000400_booking_rules_fix.sql` | Lazy expiry, pending cap, timezone-aware availability, reschedule pricing, cancellation guards |
 | `20261215000450_public_tutor_profile_role_gate.sql` | Require current tutor role for public tutor profile RPCs |
 | `20261221000100_email_verification_status.sql` | Narrow SECURITY DEFINER `email_verification_status(uuid)` RPC (execute granted to `anon`, `authenticated`) so an unauthenticated pending sign-up tab can poll only whether its auth user confirmed |
+| `20261224000100_review3_followups.sql` | Reschedule-window enforcement at request and acceptance, server-owned message timestamps, canonical message notification links |
 
 ### CLI path (used for this project)
 
@@ -83,10 +84,10 @@ Paste each migration in filename order into **SQL Editor** and run it once. This
 
 ### Current migration state
 
-- All eighteen migration versions above are applied on `tutorconnect-dev`; the `20261221000100` RPC was applied and live-verified through PostgREST on 2026-12-21. An earlier post-push `supabase db push --linked --dry-run` reported that the remote database was up to date. A direct `supabase migration list --linked` could not authenticate the CLI temporary database role because `SUPABASE_DB_PASSWORD` was not available in the session.
-- `npx supabase db lint --linked --schema public --level warning --fail-on error` was rerun on 2026-12-21 after the verification-status migration and reports **no schema errors** and one warning for an unused variable (`v_text`) in `admin_update_setting`.
-- `npm run qa:live` passed 10/10 flows on 2026-12-21; the realtime assertion timed out once during the first run and passed on retry (5.5 s). The isolated Chromium booking journey also passed against the migrated database.
-- `src/types/database.types.ts` has not been regenerated after the review/verification-status migrations; the verification RPC wrapper is typed locally in `src/lib/supabase/auth.ts`.
+- All nineteen migration versions through `20261224000100` are applied on `tutorconnect-dev`; the `20261221000100` RPC was live-verified through PostgREST on 2026-12-21, and the `20261224000100` follow-up migration is corroborated by the live QA checks for server-owned message timestamps, reschedule-window enforcement, and canonical notification links. An earlier post-push `supabase db push --linked --dry-run` reported that the remote database was up to date. A direct `supabase migration list --linked` could not authenticate the CLI temporary database role because `SUPABASE_DB_PASSWORD` was not available in the session.
+- `npx supabase db lint --linked --schema public --level warning --fail-on error` was rerun on 2026-12-26 after the Review 3 follow-up migration and reports **no schema errors** and one warning for an unused variable (`v_text`) in `admin_update_setting`.
+- `npm run qa:live` passed 10/10 flows on 2026-12-26 after applying `20261224000100_review3_followups.sql`. The realtime probe now sends spaced inserts during subscription warm-up and waits for the first delivered event within the same 30-second window. The isolated Chromium booking journey also passed against the migrated database.
+- `src/types/database.types.ts` has not been regenerated after the review/verification-status follow-up migrations; the verification RPC wrapper is typed locally in `src/lib/supabase/auth.ts`.
 
 ### Verify catalog seeds
 
@@ -206,14 +207,14 @@ Never expose this SQL through the client or an unauthenticated endpoint.
 
 ## 6. What has been verified live
 
-Run from the workspace on 2026-12-14, 2026-12-15, and 2026-12-21.
+Run from the workspace on 2026-12-14, 2026-12-15, 2026-12-21, and 2026-12-26.
 
 ### Platform and public access
 
 | Check | Result |
 |---|---|
 | Project reachability and auth health | Healthy |
-| Applied migrations | All eighteen through `20261221000100` applied; verification-status RPC live-verified through PostgREST |
+| Applied migrations | All nineteen through `20261224000100` applied; verification-status RPC live-verified through PostgREST; Review 3 follow-up checks passed live QA |
 | Public schema lint | No errors |
 | Generated database types | Created at `src/types/database.types.ts` |
 | Anonymous `subjects` / `education_levels` reads | `200` with seeded rows |
@@ -298,7 +299,7 @@ Status after the 2026-12-15 live runs:
 7. **Verified:** material sharing, student submission file, tutor grading, progress records, and student-visible results.
 8. **Verified:** classroom link validation, participant context, start/end lifecycle, and non-participant denial. External links are the default; Jitsi remains a labelled fallback.
 9. **Verified:** report creation/resolution, review moderation, user/booking/subject screens, settings, and admin statistics.
-10. **Verified (2026-12-21):** `npm run check` (86 unit tests; lint warnings only), `npm run e2e` (66 passed, 10 intentional skips), `npm run qa:live` (10/10 after one realtime retry), remote schema lint (no errors, one pre-existing unused-variable warning), the new `email_verification_status` RPC, role header search, below-desktop workspace menu, `/register` fit/centering, cross-device verification refresh, `admin-create-account` Edge Function, admin Add-account browser flow, and demo seed login/directory visibility.
+10. **Verified (2026-12-26):** `npm run check` (89 unit tests across 23 files; lint warnings only), `npm run e2e` (66 passed, 10 intentional skips), `npm run qa:live` (10/10 flows including the Review 3 follow-up checks and resilient realtime probe), remote schema lint (no errors, one pre-existing unused-variable warning), the new `email_verification_status` RPC, the Review 3 follow-up migration, role header search, below-desktop workspace menu, `/register` fit/centering, cross-device verification refresh, `admin-create-account` Edge Function, admin Add-account browser flow, and demo seed login/directory visibility.
 
 **Still manual:** signup/confirmation/resend/recovery delivery after the owner-reported Brevo IP-block resolution, recovery-link handling in a real inbox, Site URL/redirect allowlist verification, backups/restore, monitoring, production Supabase/domain, and Jitsi/embedded-video availability.
 
@@ -377,6 +378,7 @@ Mark these only after a live project passes them:
 - [x] The original twelve migrations through `20261215000100` are applied cleanly to the linked development project.
 - [x] Apply and verify review migrations `20261215000200`–`20261215000450`; an earlier post-push dry run reports up to date, and live QA/browser checks pass.
 - [x] Apply `20261221000100_email_verification_status.sql`; verify the RPC through PostgREST, rerun remote lint (no errors, one pre-existing warning), and cover the pending-tab refresh in Playwright.
+- [x] Apply `20261224000100_review3_followups.sql`; verify reschedule-window enforcement, server-owned message timestamps, and canonical notification links through `npm run qa:live` on 2026-12-26 (10/10 flows).
 - [x] Public schema lint has no errors (one pre-existing unused-variable warning).
 - [x] Database types generated from the linked project.
 - [x] Anonymous catalogue/search reads and private-table denials verified.
