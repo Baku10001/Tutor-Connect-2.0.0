@@ -134,6 +134,15 @@ async function run(
   if (error) throw new Error(`${context}: ${error.message}`)
 }
 
+async function waitForCondition(condition: () => boolean, timeoutMs: number) {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    if (condition()) return true
+    await new Promise((resolve) => setTimeout(resolve, 150))
+  }
+  return condition()
+}
+
 async function useSession(credentials: Credentials) {
   const existing = roleSessions.get(credentials.email)
   if (existing) {
@@ -814,7 +823,6 @@ describe('live Supabase marketplace journey', () => {
     if (!realtimeClient) throw new Error('The student client is not signed in.')
 
     let channel: ReturnType<SupabaseClient['channel']> | null = null
-    let timeoutHandle: ReturnType<typeof setTimeout> | null = null
     try {
       let subscribedResolve: () => void = () => {}
       let subscribedReject: (error: Error) => void = () => {}
@@ -823,45 +831,50 @@ describe('live Supabase marketplace journey', () => {
         subscribedReject = reject
       })
 
-      const received = new Promise<string>((resolve, reject) => {
-        timeoutHandle = setTimeout(
-          () => reject(new Error('Realtime message was not received within 30 seconds.')),
-          30_000,
+      let receivedContent: string | null = null
+      channel = realtimeClient
+        .channel(`qa-messages-${stamp}`)
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'messages',
+          },
+          (payload) => {
+            const row = payload.new as { content: string | null }
+            if (row.content?.includes('Live QA realtime')) receivedContent = row.content
+          },
         )
-        channel = realtimeClient
-          .channel(`qa-messages-${stamp}`)
-          .on(
-            'postgres_changes',
-            {
-              event: 'INSERT',
-              schema: 'public',
-              table: 'messages',
-            },
-            (payload) => {
-              const row = payload.new as { content: string | null }
-              if (row.content?.includes('Live QA realtime')) resolve(row.content)
-            },
-          )
-          .subscribe((status) => {
-            if (status === 'SUBSCRIBED') subscribedResolve()
-            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-              subscribedReject(new Error(`Realtime channel failed: ${status}`))
-            }
-          })
-      })
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') subscribedResolve()
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            subscribedReject(new Error(`Realtime channel failed: ${status}`))
+          }
+        })
 
       await subscribed
-      // Give Realtime a moment to finish authorizing the joined channel.
+      // Give Realtime a moment to finish authorizing the joined channel. If a
+      // probe lands before the server-side subscription is active, send
+      // another until the same 30-second delivery window expires.
       await new Promise((resolve) => setTimeout(resolve, 2_000))
-      await useSession(tutor)
-      await messaging.sendTextMessage(
-        conversationId,
-        tutor.id,
-        `Live QA realtime ${stamp}: this arrived over the socket.`,
+      const deadline = Date.now() + 30_000
+      for (let attempt = 1; attempt <= 5 && !receivedContent && Date.now() < deadline; attempt++) {
+        await useSession(tutor)
+        await messaging.sendTextMessage(
+          conversationId,
+          tutor.id,
+          `Live QA realtime ${stamp}: delivery probe ${attempt}.`,
+        )
+        await waitForCondition(
+          () => receivedContent !== null,
+          Math.min(7_000, Math.max(deadline - Date.now(), 0)),
+        )
+      }
+      expect(receivedContent, 'Realtime message was not received within 30 seconds.').toContain(
+        'Live QA realtime',
       )
-      await expect(received).resolves.toContain('Live QA realtime')
     } finally {
-      if (timeoutHandle) clearTimeout(timeoutHandle)
       if (channel) await realtimeClient.removeChannel(channel)
     }
   })
