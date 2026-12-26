@@ -37,6 +37,7 @@ import {
 import { Input, Textarea } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { useDocumentMeta } from '@/hooks/use-document-meta'
+import { getBookingActionFeedback } from '@/lib/bookings/action-feedback'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { formatMoney, toMessage } from '@/lib/supabase/data'
 import { cn } from '@/lib/utils'
@@ -127,26 +128,9 @@ export function BookingsPage({ role }: BookingsPageProps) {
       }
     },
     onSuccess: (result, variables) => {
-      if (
-        (variables.action === 'accept' && result !== 'accepted') ||
-        (variables.action === 'reject' && result !== 'rejected')
-      ) {
-        toast.error(
-          result === 'cancelled'
-            ? 'This request had expired or its session time had passed; it was closed.'
-            : 'This request is no longer pending.',
-        )
-      } else {
-        toast.success(
-          variables.action === 'accept'
-            ? 'Booking accepted. The student has been notified.'
-            : variables.action === 'reject'
-              ? 'Booking declined with a recorded reason.'
-              : variables.action === 'cancel'
-                ? 'Booking cancelled.'
-                : 'Session marked complete. The student can now leave a review.',
-        )
-      }
+      const feedback = getBookingActionFeedback(variables.action, result)
+      if (feedback.type === 'error') toast.error(feedback.message)
+      else toast.success(feedback.message)
       setActionTarget(null)
       setReason('')
       refresh()

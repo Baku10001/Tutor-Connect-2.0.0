@@ -733,7 +733,39 @@ describe('live Supabase marketplace journey', () => {
       `Live QA hello ${stamp}: could we plan the first session?`,
     )
 
+    const forgedTimestamp = new Date(Date.now() - 30 * 24 * 60 * 60_000).toISOString()
+    const storedTimestamp = unwrap(
+      await activeClient()
+        .from('messages')
+        .insert({
+          conversation_id: conversationId,
+          sender_id: student.id,
+          content: `Live QA forged timestamp ${stamp}`,
+          message_type: 'text',
+          created_at: forgedTimestamp,
+          read_at: forgedTimestamp,
+        })
+        .select('created_at, read_at')
+        .single(),
+      'insert QA message with forged timestamps',
+    ) as { created_at: string; read_at: string | null }
+    expect(new Date(storedTimestamp.created_at).getTime()).toBeGreaterThan(Date.now() - 60_000)
+    expect(new Date(storedTimestamp.created_at).getTime()).toBeLessThanOrEqual(Date.now() + 5_000)
+    expect(storedTimestamp.read_at).toBeNull()
+
     await useSession(tutor)
+    const messageNotification = unwrap(
+      await service
+        .from('notifications')
+        .select('href')
+        .eq('user_id', tutor.id)
+        .eq('type', 'new_message')
+        .eq('entity_type', 'conversation')
+        .eq('entity_id', conversationId)
+        .maybeSingle(),
+      'load the new-message QA notification',
+    ) as { href: string } | null
+    expect(messageNotification?.href).toBe(`/messages?conversation=${conversationId}`)
     const tutorConversations = await messaging.fetchConversations()
     const tutorConversation = tutorConversations.find(
       (conversation) => conversation.conversation_id === conversationId,
@@ -883,6 +915,90 @@ describe('live Supabase marketplace journey', () => {
     await bookings.respondToBooking(bookingId, 'accept')
     expect((await bookings.fetchBooking(bookingId))?.status).toBe('accepted')
 
+    await expectFailure(
+      () =>
+        bookings.requestReschedule({
+          bookingId,
+          proposedStartsAt: new Date(Date.now() + 400 * 24 * 60 * 60_000).toISOString(),
+          proposedDurationMinutes: 60,
+          reason: 'Live QA booking-window check.',
+        }),
+      /reschedules can be requested up to \d+ days ahead/i,
+    )
+
+    await useSession(adminCreds)
+    const currentSettings = await admin.fetchAdminSettings()
+    const currentBookingWindow = currentSettings.find(
+      (setting) => setting.key === 'booking_window_days',
+    )
+    if (!currentBookingWindow) throw new Error('The booking-window setting is missing.')
+    const originalWindowDays = Number(currentBookingWindow.value)
+    expect(Number.isInteger(originalWindowDays)).toBe(true)
+
+    const proposalStartsAt = new Date(Date.now() + 56 * 24 * 60 * 60_000).toISOString()
+    let rescheduleRequestId = ''
+    try {
+      await admin.updateSetting(
+        'booking_window_days',
+        60,
+        currentBookingWindow.is_public,
+        null,
+      )
+      await useSession(tutor)
+      await bookings.requestReschedule({
+        bookingId,
+        proposedStartsAt: proposalStartsAt,
+        proposedDurationMinutes: 60,
+        reason: 'Live QA pending reschedule for the acceptance-window check.',
+      })
+      const pendingReschedules = unwrap(
+        await service
+          .from('booking_reschedule_requests')
+          .select('id')
+          .eq('booking_id', bookingId)
+          .eq('status', 'pending'),
+        'load pending QA reschedule request',
+      ) as { id: string }[]
+      expect(pendingReschedules).toHaveLength(1)
+      rescheduleRequestId = pendingReschedules[0].id
+
+      await useSession(adminCreds)
+      await admin.updateSetting(
+        'booking_window_days',
+        30,
+        currentBookingWindow.is_public,
+        null,
+      )
+      await useSession(student)
+      await expectFailure(
+        () => bookings.respondToReschedule(rescheduleRequestId, 'accept'),
+        /reschedules can be accepted up to 30 days ahead/i,
+      )
+    } finally {
+      await useSession(adminCreds)
+      await admin.updateSetting(
+        'booking_window_days',
+        originalWindowDays,
+        currentBookingWindow.is_public,
+        null,
+      )
+    }
+
+    if (rescheduleRequestId) {
+      await useSession(student)
+      await bookings.respondToReschedule(rescheduleRequestId, 'reject')
+      const answeredReschedules = unwrap(
+        await service
+          .from('booking_reschedule_requests')
+          .select('status')
+          .eq('id', rescheduleRequestId)
+          .single(),
+        'verify rejected QA reschedule request',
+      ) as { status: string }
+      expect(answeredReschedules.status).toBe('rejected')
+    }
+
+    await useSession(tutor)
     const dashboard = await bookings.fetchTutorDashboard()
     expect(Number(dashboard.pending_bookings ?? 0)).toBeGreaterThanOrEqual(0)
 
@@ -940,6 +1056,29 @@ describe('live Supabase marketplace journey', () => {
       notifications.some((notification) => /meeting link|accepted|completed/i.test(notification.title)),
     ).toBe(true)
 
+    const expiredBookingId = await bookings.createBooking({
+      tutorId: tutor.id,
+      teachingModeId: modeId,
+      subjectId,
+      educationLevelId: levelId,
+      startsAt: tomorrow.toISOString(),
+      durationMinutes: 60,
+      locationType: 'online',
+      locationText: null,
+      studentNotes: 'Live QA expired booking path.',
+    })
+    await run(
+      service
+        .from('bookings')
+        .update({ expires_at: new Date(Date.now() - 60_000).toISOString() })
+        .eq('id', expiredBookingId),
+      'expire QA booking request',
+    )
+    await useSession(tutor)
+    await expect(bookings.respondToBooking(expiredBookingId, 'accept')).resolves.toBe('cancelled')
+    expect((await bookings.fetchBooking(expiredBookingId))?.status).toBe('cancelled')
+
+    await useSession(student)
     // A second request is rejected by the tutor, covering the decline path.
     tomorrowBookingId = await bookings.createBooking({
       tutorId: tutor.id,
