@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 
 import { Logo } from '@/components/brand/logo'
 import { Container } from '@/components/common/container'
+import { DashboardNav } from '@/components/layout/workspace-nav'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -15,7 +16,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { siteConfig, workspaceHomePath, workspaceNav, type NavItem } from '@/config/site'
+import { siteConfig, workspaceHomePath, type NavItem } from '@/config/site'
+import { workspaceRoleCopy } from '@/config/workspace'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/providers/auth-provider'
@@ -60,14 +62,10 @@ export function SiteHeader() {
   const authLoading = status === 'loading'
   const dashboardHref = workspaceHomePath(role)
   const accountHref = isEmailVerified ? dashboardHref : '/verify-email'
-  const navItems: readonly NavItem[] = signedIn
-    ? role
-      ? workspaceNav[role]
-      : []
-    : authLoading
-      ? []
-      : siteConfig.nav
-  const desktopNavLabel = signedIn ? 'Workspace navigation' : 'Primary navigation'
+  const workspaceRole = signedIn ? role : null
+  const workspaceCopy = workspaceRole ? workspaceRoleCopy[workspaceRole] : null
+  const navItems: readonly NavItem[] = signedIn || authLoading ? [] : siteConfig.nav
+  const desktopNavLabel = 'Primary navigation'
   const workspaceSearch =
     signedIn && role === 'student'
       ? {
@@ -194,9 +192,9 @@ export function SiteHeader() {
           <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
             <SheetTrigger asChild>
               <Button
-                variant="ghost"
+                variant="outline"
                 size="icon"
-                className="lg:hidden"
+                className="shrink-0 rounded-xl lg:hidden"
                 aria-label="Open navigation menu"
               >
                 <Menu className="size-5" aria-hidden="true" />
@@ -205,33 +203,47 @@ export function SiteHeader() {
 
             <SheetContent className="w-[min(88vw,24rem)]">
               <SheetHeader className="pr-14">
-                <SheetTitle>
-                  <Logo />
-                </SheetTitle>
+                <SheetTitle>{workspaceCopy ? workspaceCopy.label : <Logo />}</SheetTitle>
                 <SheetDescription>
-                  {signedIn ? 'Your TutorConnect workspace' : 'Explore TutorConnect'}
+                  {workspaceCopy
+                    ? workspaceCopy.description
+                    : signedIn
+                      ? 'Your TutorConnect workspace'
+                      : 'Explore TutorConnect'}
                 </SheetDescription>
               </SheetHeader>
 
-              <nav className="flex flex-col px-4" aria-label="Mobile navigation">
-                {navItems.map((item) => (
-                  <NavLink
-                    key={item.href}
-                    to={item.href}
-                    end={item.href === '/' || item.end}
-                    onClick={() => setMobileNavOpen(false)}
-                    className={({ isActive }) =>
-                      cn(
-                        'border-border/60 font-display flex items-center justify-between border-b py-4 text-lg font-bold tracking-tight transition-colors',
-                        isActive ? 'text-brand-violet' : 'text-brand-ink hover:text-brand-violet',
-                      )
-                    }
-                  >
-                    {item.label}
-                    <ArrowUpRight className="text-muted-foreground size-4" aria-hidden="true" />
-                  </NavLink>
-                ))}
-              </nav>
+              {workspaceRole ? (
+                <div className="flex-1 overflow-y-auto px-3 pb-2">
+                  <DashboardNav
+                    role={workspaceRole}
+                    onNavigate={() => setMobileNavOpen(false)}
+                  />
+                </div>
+              ) : (
+                <nav className="flex flex-col px-4" aria-label="Mobile navigation">
+                  {navItems.map((item) => (
+                    <NavLink
+                      key={item.href}
+                      to={item.href}
+                      end={item.href === '/' || item.end}
+                      onClick={() => setMobileNavOpen(false)}
+                      className={({ isActive }) =>
+                        cn(
+                          'border-border/60 font-display flex items-center justify-between border-b py-4 text-lg font-bold tracking-tight transition-colors',
+                          isActive ? 'text-brand-violet' : 'text-brand-ink hover:text-brand-violet',
+                        )
+                      }
+                    >
+                      {item.label}
+                      <ArrowUpRight
+                        className="text-muted-foreground size-4"
+                        aria-hidden="true"
+                      />
+                    </NavLink>
+                  ))}
+                </nav>
+              )}
 
               <SheetFooter>
                 {authLoading ? null : signedIn ? (

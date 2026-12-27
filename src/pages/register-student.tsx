@@ -19,18 +19,9 @@ export function StudentRegisterPage() {
           <span className="block text-gradient">your way.</span>
         </>
       }
-      description="Create your account to discover verified tutors, request sessions, message tutors, and keep your learning activity together."
-      bullets={[
-        'One account works across desktop, tablet, and mobile.',
-        'Your education level helps tutors prepare for the right stage.',
-        'Phone number stays optional and is never shown publicly.',
-      ]}
+      description="Create your student account to find tutors and book sessions."
     >
-      <AuthCard
-        title="Create a student account"
-        description="Registration is handled by Supabase Auth."
-        badge="Student"
-      >
+      <AuthCard title="Create a student account" badge={null}>
         <StudentRegisterForm />
       </AuthCard>
     </AuthShell>

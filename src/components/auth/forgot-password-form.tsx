@@ -86,12 +86,7 @@ export function ForgotPasswordForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       {serverError ? <FormAlert>{serverError}</FormAlert> : null}
 
-      <AuthField
-        label="Email address"
-        htmlFor="recovery-email"
-        error={errors.email?.message}
-        hint="Use the address linked to your TutorConnect account."
-      >
+      <AuthField label="Email address" htmlFor="recovery-email" error={errors.email?.message}>
         <Input
           id="recovery-email"
           type="email"
@@ -100,7 +95,7 @@ export function ForgotPasswordForm() {
           autoFocus
           disabled={!backendReady}
           aria-invalid={Boolean(errors.email)}
-          aria-describedby={errors.email ? 'recovery-email-error' : 'recovery-email-hint'}
+          aria-describedby={errors.email ? 'recovery-email-error' : undefined}
           {...register('email')}
         />
       </AuthField>

@@ -7,7 +7,7 @@ type AuthShellProps = {
   eyebrow: string
   title: ReactNode
   description: string
-  bullets: string[]
+  bullets?: string[]
   children: ReactNode
 }
 
@@ -29,17 +29,22 @@ export function AuthShell({ eyebrow, title, description, bullets, children }: Au
             {description}
           </p>
 
-          <ul className="mt-7 space-y-3">
-            {bullets.map((bullet) => (
-              <li key={bullet} className="flex items-start gap-2.5 text-sm text-brand-ink/75">
-                <span
-                  className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-violet"
-                  aria-hidden="true"
-                />
-                {bullet}
-              </li>
-            ))}
-          </ul>
+          {bullets?.length ? (
+            <ul className="mt-7 space-y-3">
+              {bullets.map((bullet) => (
+                <li
+                  key={bullet}
+                  className="flex items-start gap-2.5 text-sm text-brand-ink/75"
+                >
+                  <span
+                    className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-violet"
+                    aria-hidden="true"
+                  />
+                  {bullet}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
 
         <div className={cn('w-full max-w-lg justify-self-center lg:justify-self-end')}>{children}</div>

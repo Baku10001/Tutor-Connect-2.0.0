@@ -1,10 +1,9 @@
-import { ArrowUpRight, GraduationCap, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowUpRight, GraduationCap, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { Container } from '@/components/common/container'
 import { Button } from '@/components/ui/button'
 import { useDocumentMeta } from '@/hooks/use-document-meta'
-import { isSupabaseConfigured } from '@/lib/supabase/client'
 
 const roles = [
   {
@@ -14,12 +13,6 @@ const roles = [
       'Discover verified tutors, compare formats, request sessions, and keep your learning in one place.',
     icon: GraduationCap,
     href: '/register/student',
-    points: [
-      'Full name and email address',
-      'Optional phone number',
-      'Education level',
-      'Email verification',
-    ],
   },
   {
     title: 'I want to teach',
@@ -28,12 +21,6 @@ const roles = [
       'Build a professional profile, set independent rates, and apply for verification before publishing.',
     icon: ShieldCheck,
     href: '/register/tutor',
-    points: [
-      'Full name, email, and phone',
-      'Teaching summary and subjects',
-      'Email verification',
-      'Profile and verification review',
-    ],
   },
 ]
 
@@ -64,7 +51,7 @@ export function RegisterPage() {
         </div>
 
         <div className="mx-auto mt-2 grid max-w-5xl gap-1.5 sm:mt-5 sm:gap-4 md:grid-cols-2 [@media(max-width:639px)_and_(max-height:660px)]:gap-1">
-          {roles.map(({ title, subtitle, description, icon: Icon, href, points }) => (
+          {roles.map(({ title, subtitle, description, icon: Icon, href }) => (
             <div
               key={subtitle}
               className="relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-border/80 bg-white p-2.5 shadow-soft transition-transform duration-300 hover:-translate-y-1 sm:rounded-[1.5rem] sm:p-5 [@media(max-width:639px)_and_(max-height:660px)]:p-2"
@@ -87,21 +74,6 @@ export function RegisterPage() {
                 {description}
               </p>
 
-              <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 sm:mt-3 sm:gap-x-3 sm:gap-y-1.5">
-                {points.map((point) => (
-                  <li
-                    key={point}
-                    className="flex items-start gap-1 text-[9.5px] leading-[1.35] text-brand-ink/75 sm:gap-1.5 sm:text-[11px]"
-                  >
-                    <span
-                      className="mt-1 size-1.5 shrink-0 rounded-full bg-brand-violet"
-                      aria-hidden="true"
-                    />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-
               <div className="mt-auto pt-1.5 sm:pt-4 [@media(max-width:639px)_and_(max-height:660px)]:pt-1">
                 <Button
                   asChild
@@ -117,25 +89,6 @@ export function RegisterPage() {
               </div>
             </div>
           ))}
-        </div>
-
-        <div className="mx-auto mt-2 flex max-w-5xl items-start gap-2 rounded-xl border border-brand-blue/20 bg-blue-50/75 px-2 py-1.5 sm:mt-4 sm:gap-2.5 sm:rounded-2xl sm:p-3 [@media(max-width:639px)_and_(max-height:660px)]:py-1">
-          <Sparkles className="mt-0.5 size-3.5 shrink-0 text-brand-blue" aria-hidden="true" />
-          <p className="text-[10px] leading-[1.35] text-blue-950/75 sm:text-[11px] sm:leading-relaxed">
-            {isSupabaseConfigured ? (
-              <>
-                <strong className="font-semibold">Registration is connected to Supabase Auth.</strong>{' '}
-                Tutor profiles still require manual verification before they appear in public
-                search.
-              </>
-            ) : (
-              <>
-                <strong className="font-semibold">Registration is implemented but not connected.</strong>{' '}
-                This build has no Supabase project configured, so account forms stay disabled until
-                the backend values are added.
-              </>
-            )}
-          </p>
         </div>
 
         <p className="mt-1 text-center text-[10.5px] text-muted-foreground sm:mt-3 sm:text-[11px]">

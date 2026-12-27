@@ -82,19 +82,16 @@ const workspaceHeader = {
     dashboard: '/student',
     heading: /student overview/i,
     search: /search tutors by name or subject/i,
-    links: ['Overview', 'Find Tutors', 'My Bookings', 'Messages'],
   },
   tutor: {
     dashboard: '/tutor',
     heading: /tutor overview/i,
     search: /search your students by name/i,
-    links: ['Overview', 'Profile & Services', 'Bookings', 'Messages'],
   },
   admin: {
     dashboard: '/admin',
     heading: /platform health/i,
     search: /search users by name or email/i,
-    links: ['Overview', 'Verification', 'Users', 'Settings'],
   },
 } as const
 
@@ -362,11 +359,19 @@ test('signed-in header and footer replace marketing account links with the role 
       await expectedSearch.expectResult(page)
 
       await page.setViewportSize({ width: 390, height: 844 })
+      const mobileWorkspace = workspaceMenu[role]
       await page.getByRole('button', { name: 'Open navigation menu' }).click()
-      const mobileNav = page.getByRole('navigation', { name: 'Mobile navigation' })
+      const sheet = page.getByRole('dialog')
+      await expect(sheet, `${role} mobile workspace menu`).toBeVisible()
+      await expect(
+        sheet.getByRole('heading', { name: mobileWorkspace.title }),
+        `${role} mobile workspace heading`,
+      ).toBeVisible()
+
+      const mobileNav = sheet.getByRole('navigation', { name: mobileWorkspace.desktopNav })
       await expect(mobileNav, `${role} mobile workspace navigation`).toBeVisible()
 
-      for (const label of expected.links) {
+      for (const label of mobileWorkspace.links) {
         await expect(
           mobileNav.getByRole('link', { name: label, exact: true }),
           `${role} mobile ${label} link`,
@@ -377,7 +382,7 @@ test('signed-in header and footer replace marketing account links with the role 
         `${role} mobile marketing link`,
       ).toHaveCount(0)
 
-      await mobileNav.getByRole('link', { name: expected.links[0], exact: true }).click()
+      await mobileNav.getByRole('link', { name: mobileWorkspace.links[0], exact: true }).click()
       await expect(page).toHaveURL(new RegExp(`${expected.dashboard}$`))
       await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(
         expected.heading,
@@ -393,7 +398,7 @@ test('signed-in header and footer replace marketing account links with the role 
   }
 })
 
-test('below desktop, the workspace bar collapses into a top-right menu', async ({
+test('below desktop, the workspace menu opens from the main header', async ({
   browser,
 }, testInfo) => {
   test.skip(
@@ -418,32 +423,36 @@ test('below desktop, the workspace bar collapses into a top-right menu', async (
         timeout: 45_000,
       })
 
-      // Desktop keeps the sticky sidebar navigation and hides the compact menu.
+      // Desktop keeps the sticky sidebar navigation and hides the main-header menu.
       await expect(page.getByRole('navigation', { name: expected.desktopNav })).toBeVisible()
-      await expect(page.getByRole('button', { name: 'Open workspace menu' })).toBeHidden()
+      await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeHidden()
+      await expect(page.getByRole('button', { name: 'Open workspace menu' })).toHaveCount(0)
 
       await page.setViewportSize({ width: 390, height: 844 })
       await page.goto(expected.dashboard)
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({
         timeout: 45_000,
       })
-      const menuTrigger = page.getByRole('button', { name: 'Open workspace menu' })
+      const menuTrigger = page.getByRole('button', { name: 'Open navigation menu' })
       await expect(menuTrigger).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Open workspace menu' })).toHaveCount(0)
       await menuTrigger.click()
 
       const sheet = page.getByRole('dialog')
       await expect(sheet).toBeVisible()
       await expect(sheet.getByRole('heading', { name: expected.title })).toBeVisible()
       await expect(sheet.getByText(expected.description)).toBeVisible()
+      const sheetNav = sheet.getByRole('navigation', { name: expected.desktopNav })
+      await expect(sheetNav).toBeVisible()
 
       for (const label of expected.links) {
         await expect(
-          sheet.getByRole('link', { name: label, exact: true }),
+          sheetNav.getByRole('link', { name: label, exact: true }),
           `${role} workspace menu ${label} link`,
         ).toBeVisible()
       }
 
-      await sheet.getByRole('link', { name: expected.target.link, exact: true }).click()
+      await sheetNav.getByRole('link', { name: expected.target.link, exact: true }).click()
       await expect(page).toHaveURL(
         new RegExp(
           role === 'student'
@@ -459,14 +468,14 @@ test('below desktop, the workspace bar collapses into a top-right menu', async (
         { timeout: 45_000 },
       )
 
-      // Tablet uses the compact menu too; full desktop returns to the sidebar.
+      // Tablet uses the main-header menu; desktop returns to the sidebar.
       await page.setViewportSize({ width: 768, height: 1024 })
       await page.goto(expected.dashboard)
-      await expect(page.getByRole('button', { name: 'Open workspace menu' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeVisible()
 
       await page.setViewportSize({ width: 1024, height: 768 })
       await page.goto(expected.dashboard)
-      await expect(page.getByRole('button', { name: 'Open workspace menu' })).toBeHidden()
+      await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeHidden()
       await expect(page.getByRole('navigation', { name: expected.desktopNav })).toBeVisible()
     } finally {
       await context.close()

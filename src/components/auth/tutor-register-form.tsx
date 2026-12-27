@@ -278,19 +278,6 @@ export function TutorRegisterForm() {
         />
       </AuthField>
 
-      <div className="rounded-xl border border-border/70 bg-brand-paper p-3.5">
-        <p className="text-[10px] font-bold tracking-[0.18em] text-muted-foreground uppercase">
-          After registration
-        </p>
-        <ol className="mt-2 space-y-1.5 text-[11px] leading-relaxed text-muted-foreground">
-          <li>1. Confirm your email address.</li>
-          <li>2. Complete your biography and teaching approach.</li>
-          <li>3. Add qualifications and upload certificate files privately.</li>
-          <li>4. Configure subjects, levels, modes, rates, and availability.</li>
-          <li>5. Submit for verification and wait for approval.</li>
-        </ol>
-      </div>
-
       <SubmitButton
         pending={isSubmitting}
         pendingLabel="Creating account…"

@@ -19,18 +19,12 @@ export function TutorRegisterPage() {
           <span className="block text-gradient">a real profile.</span>
         </>
       }
-      description="Registration creates the account and the first draft of your tutor profile. Professional onboarding, qualifications, rates, and availability follow — and publishing waits for manual verification."
-      bullets={[
-        'Basic account details first, professional onboarding second.',
-        'Private certificates and manual review are planned before publishing.',
-        'Your account is the first step toward online, in-person, or both.',
-      ]}
+      description="Create your tutor account, complete your profile, and apply for verification before publishing."
     >
       <AuthCard
         title="Create a tutor account"
         description="Start with the details that identify you and the subjects you teach."
         badge="Tutor"
-        notice="Registration creates a draft tutor profile. Complete your professional details and submit them for manual review before publishing."
       >
         <TutorRegisterForm />
       </AuthCard>

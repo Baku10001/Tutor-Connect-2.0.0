@@ -28,27 +28,6 @@ export function workspaceHomePath(role: AppRole | null | undefined) {
   return '/account'
 }
 
-export const workspaceNav: Record<AppRole, NavItem[]> = {
-  student: [
-    { label: 'Overview', href: '/student', end: true },
-    { label: 'Find Tutors', href: '/find-tutors' },
-    { label: 'My Bookings', href: '/student/bookings' },
-    { label: 'Messages', href: '/messages' },
-  ],
-  tutor: [
-    { label: 'Overview', href: '/tutor', end: true },
-    { label: 'Profile & Services', href: '/tutor/profile' },
-    { label: 'Bookings', href: '/tutor/bookings' },
-    { label: 'Messages', href: '/messages' },
-  ],
-  admin: [
-    { label: 'Overview', href: '/admin', end: true },
-    { label: 'Verification', href: '/admin/verifications' },
-    { label: 'Users', href: '/admin/users' },
-    { label: 'Settings', href: '/admin/settings' },
-  ],
-}
-
 export const footerNav: { title: string; links: NavItem[] }[] = [
   {
     title: 'Explore',

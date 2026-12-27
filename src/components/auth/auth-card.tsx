@@ -7,11 +7,10 @@ import { isSupabaseConfigured } from '@/lib/supabase/client'
 
 type AuthCardProps = {
   title: string
-  description: ReactNode
+  description?: ReactNode
   children: ReactNode
   footer?: ReactNode
-  badge?: string
-  notice?: ReactNode
+  badge?: string | null
   className?: string
 }
 
@@ -21,7 +20,6 @@ export function AuthCard({
   children,
   footer,
   badge = 'Secure account',
-  notice,
   className,
 }: AuthCardProps) {
   return (
@@ -42,11 +40,15 @@ export function AuthCard({
             <h2 className="font-display text-xl font-extrabold tracking-tight text-brand-ink">
               {title}
             </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{description}</p>
+            {description ? (
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{description}</p>
+            ) : null}
           </div>
-          <span className="shrink-0 rounded-full border border-brand-violet/20 bg-brand-lavender-soft px-2.5 py-1 text-[10px] font-bold tracking-wide text-brand-violet uppercase">
-            {badge}
-          </span>
+          {badge ? (
+            <span className="shrink-0 rounded-full border border-brand-violet/20 bg-brand-lavender-soft px-2.5 py-1 text-[10px] font-bold tracking-wide text-brand-violet uppercase">
+              {badge}
+            </span>
+          ) : null}
         </div>
 
         {!isSupabaseConfigured ? (
@@ -58,12 +60,6 @@ export function AuthCard({
         <div className="mt-6">{children}</div>
 
         {footer ? <div className="mt-6">{footer}</div> : null}
-
-        {notice ? (
-          <div className="mt-6 rounded-xl border border-border/70 bg-brand-paper p-3.5 text-[11px] leading-relaxed text-muted-foreground">
-            {notice}
-          </div>
-        ) : null}
 
         <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-border/70 bg-brand-paper p-3.5">
           <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-brand-violet" aria-hidden="true" />
