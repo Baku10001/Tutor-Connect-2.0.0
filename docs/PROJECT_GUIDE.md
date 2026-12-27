@@ -2,7 +2,7 @@
 
 > **Scope of this document:** a practical, end-to-end explanation of what TutorConnect is built with, where each piece lives, how the parts fit together at runtime, and why the implementation took the path it did instead of the obvious alternatives. It is written for maintainers joining the codebase.
 >
-> **Branch note:** this guide is maintained on the local `ui-clean-up` branch. It describes the application after the auth-page declutter and mobile workspace-navigation consolidation. The `main` branch retains the earlier layout (separate mobile workspace bar). See [§7](#7-navigation-and-layout-after-ui-clean-up) for the exact UI changes and rationale.
+> **Status note:** the `ui-clean-up` work was merged to `main` and deployed to the development Worker on 2026-12-27. This guide describes the application after the auth-page declutter and mobile workspace-navigation consolidation; the earlier layout had a separate mobile workspace bar. See [§7](#7-navigation-and-layout-after-ui-clean-up) for the exact UI changes and rationale.
 >
 > **Companion documents:** [`ARCHITECTURE.md`](ARCHITECTURE.md) (system design), [`DATABASE.md`](DATABASE.md) (schema, RLS, RPCs), [`SECURITY.md`](SECURITY.md) (threat model and checks), [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) (tokens and components), [`DECISIONS_AND_GAPS.md`](DECISIONS_AND_GAPS.md) (product decisions), [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) (live project state and operations), [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) (phased delivery).
 
@@ -214,7 +214,7 @@ The client calls it through `src/services/admin.ts` (`createAdminUser`). The ser
 - `GuestOnly`: if a session exists, sends the user to their role workspace or account area instead of showing login/register.
 - `RequireRole allow={[...]}`: assumes the parent `RequireAuth` has validated the session; while loading it shows `PageLoader`; with no loaded role it redirects to `/account`; a signed-in user who lands on another role's workspace is redirected to their own role home (`/student`, `/tutor`, or `/admin`). It is a usability guard only — RLS and RPC checks remain the security boundary.
 
-### 5.6 Auth page declutter (branch `ui-clean-up`)
+### 5.6 Auth page declutter (`ui-clean-up`, merged to `main`)
 
 Only the pages explicitly approved were changed:
 
