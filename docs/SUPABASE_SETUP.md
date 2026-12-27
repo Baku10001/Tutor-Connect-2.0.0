@@ -1,6 +1,6 @@
 # Supabase Setup — Authentication through Administration
 
-**Status (2026-12-26):** `tutorconnect-dev` is migrated through `20261224000100`, and the updated `admin-create-account` Edge Function is deployed. On 2026-12-26, `npm run check` passed (89 unit tests across 23 files; lint warnings only), `npm run e2e` passed 66 tests with 10 intentional skips, `npm run qa:live` passed 10/10 flows after applying the Review 3 follow-up migration, and remote schema lint reported **no errors** and one pre-existing unused-variable warning (`v_text` in `admin_update_setting`). The latest browser suite covers role-based header search submission and results (student, tutor, admin), the below-desktop workspace hamburger sheet and desktop sidebar breakpoint, `/register` fit/centering at standard viewports, the isolated booking → accept → complete → review journey, and automatic verification refresh when another device confirms the address. An earlier post-push dry run reported the database up to date; the direct `migration list` command could not authenticate the CLI temporary database role without `SUPABASE_DB_PASSWORD`. Keep the Cloudflare Workers deployment offline/paused pending a controlled redeployment. The full RLS matrix and production readiness remain incomplete. **Email delivery is not yet verified end-to-end:** the owner reports that Brevo SMTP IP blocking has been resolved, but no post-fix signup, confirmation, resend, or recovery test has been recorded. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
+**Status (2026-12-26):** `tutorconnect-dev` is migrated through `20261224000100`, and the updated `admin-create-account` Edge Function is deployed. On 2026-12-26, `npm run check` passed (89 unit tests across 23 files; lint warnings only), `npm run e2e` passed 66 tests with 10 intentional skips, `npm run qa:live` passed 10/10 flows after applying the Review 3 follow-up migration, and remote schema lint reported **no errors** and one pre-existing unused-variable warning (`v_text` in `admin_update_setting`). The latest browser suite covers role-based header search submission and results (student, tutor, admin), the below-desktop workspace hamburger sheet and desktop sidebar breakpoint, `/register` fit/centering at standard viewports, the isolated booking → accept → complete → review journey, and automatic verification refresh when another device confirms the address. An earlier post-push dry run reported the database up to date; the direct `migration list` command could not authenticate the CLI temporary database role without `SUPABASE_DB_PASSWORD`. The Cloudflare Workers development deployment was redeployed on 2026-12-27 and is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev`; Auth `site_url` and `additional_redirect_urls` were confirmed for that host with `npx supabase config diff`. The full RLS matrix and production readiness remain incomplete. **Email delivery is not yet verified end-to-end:** the owner reports that Brevo SMTP IP blocking has been resolved, but no post-fix signup, confirmation, resend, or recovery test has been recorded. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
 
 The public marketing site runs without Supabase. Without browser-safe env values, data-backed pages show explicit "backend not configured" states and auth forms stay disabled.
 
@@ -22,7 +22,7 @@ The public marketing site runs without Supabase. Without browser-safe env values
 | Live QA accounts | Two confirmed student/tutor accounts, local-only `.env.test` |
 | Demo accounts | Three confirmed students and three published verified demo tutors, local-only `.env.demo` |
 | Edge Functions | `admin-create-account` deployed with `--use-api` (no Docker required) |
-| Hosting | Cloudflare Workers static assets (`tutor-connect-2-0-0`), currently offline/paused pending review fixes |
+| Hosting | Cloudflare Workers static assets (`tutor-connect-2-0-0`), live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev` (redeployed 2026-12-27); Auth Site URL/redirect allowlist verified |
 
 Do not paste the secret key into chat, tickets, logs, or docs. It belongs only in the local, git-ignored `.env.admin` file used by the first-admin script.
 
@@ -111,10 +111,10 @@ In **Authentication → URL Configuration**, set:
 
 | Setting | Development value |
 |---|---|
-| Site URL | `http://localhost:5173` |
-| Redirect URLs | `http://localhost:5173/**` |
+| Site URL | `https://tutor-connect-2-0-0.dip-nep123.workers.dev` |
+| Redirect URLs | `https://tutor-connect-2-0-0.dip-nep123.workers.dev/**`, `http://localhost:5173/**` |
 
-Password sign-in and persistent browser sessions are verified. **Email redirect targets remain unverified**: if the Site URL still points at a different port or the redirect allowlist is empty, confirmation and recovery links will not return to the app. Add the production host and `/**` pattern only when hosting is approved.
+Password sign-in and persistent browser sessions are verified. As of 2026-12-27, `npx supabase config diff` confirms the remote `site_url` is the Workers URL and `additional_redirect_urls` contains both the Workers `/**` wildcard and `http://localhost:5173/**`. Real-inbox delivery and link handling remain unverified.
 
 In **Authentication → Policies / Settings**, require at least 8 characters with letters and numbers, keep rate limits on, and use a short JWT expiry with refresh-token rotation. The password policy and rate-limit values have not been audited against the client schemas yet.
 
@@ -230,7 +230,7 @@ Run from the workspace on 2026-12-14, 2026-12-15, 2026-12-21, and 2026-12-26.
 | Register layout browser check (2026-12-21) | `/register` has zero vertical and horizontal overflow and horizontally centered headline/role cards at 1440×900, 1366×768, 1280×720, 1024×768, 768×1024, 390×844, 375×667, and 320×844. The legacy 320×568 viewport still scrolls about 95 px. |
 | Cross-device verification refresh (2026-12-21) | Live browser test created a real unconfirmed auth user through the admin API, seeded the pending tab storage, waited for the pending state, confirmed the user from the “other device” API call, and observed the page flip to **Email confirmed** after one 5 s poll with a window marker proving no reload; **Continue to log in** prefilled the email. Probe user deleted. The signed-in unconfirmed `getUser()` refresh branch is unit-tested (a real unconfirmed sign-in is blocked while remote confirmation is required). |
 | Admin add-account browser check | Dialog opens from `/admin/users`, role select offers only Student/Tutor, Generate produces a policy-compliant temporary password |
-| Workers dev deployment | `https://tutor-connect-2-0-0.dip-nep123.workers.dev` previously served the SPA shell, routes, security headers, and bundled browser-safe env values; currently offline/paused while review findings are addressed |
+| Workers dev deployment | `https://tutor-connect-2-0-0.dip-nep123.workers.dev` — redeployed 2026-12-27 and verified live: SPA fallback routes, security headers, immutable asset caching, bundled browser-safe env values, public tutor directory, demo login/session/workspace/logout; Auth `site_url` and redirect allowlist confirmed via `npx supabase config diff` |
 | Public Playwright suite (2026-12-21) | 66 passed, 10 intentional skips (mobile-only duplicate skips and desktop-only authenticated checks duplicated on mobile) |
 
 ### Authenticated live service QA
@@ -280,7 +280,7 @@ Command: `npm run e2e` (or `npx playwright test e2e/authenticated.spec.ts --proj
 
 Still unverified:
 
-- Confirmation, recovery, and resend emails: the owner reports that Brevo SMTP IP blocking is resolved. The last public signup probe failed before that fix; there has been no post-fix email test. Delivery, templates, rate limits, Site URL, and redirect allowlist in real inboxes remain unverified. Admin-created/seeded confirmed accounts work without email.
+- Confirmation, recovery, and resend emails: the owner reports that Brevo SMTP IP blocking is resolved. The last public signup probe failed before that fix; there has been no post-fix email test. Delivery, templates, and rate limits in real inboxes remain unverified (Site URL and redirect allowlist are confirmed in project config). Admin-created/seeded confirmed accounts work without email.
 - Realtime reconnect/recovery under network loss and multiple simultaneous tabs.
 - Load, concurrency, and rate-limit behavior beyond the tested single-user flows.
 - Jitsi availability and embedded audio/video (external `https://` links are the production-safe default).
@@ -301,7 +301,7 @@ Status after the 2026-12-15 live runs:
 9. **Verified:** report creation/resolution, review moderation, user/booking/subject screens, settings, and admin statistics.
 10. **Verified (2026-12-26):** `npm run check` (89 unit tests across 23 files; lint warnings only), `npm run e2e` (66 passed, 10 intentional skips), `npm run qa:live` (10/10 flows including the Review 3 follow-up checks and resilient realtime probe), remote schema lint (no errors, one pre-existing unused-variable warning), the new `email_verification_status` RPC, the Review 3 follow-up migration, role header search, below-desktop workspace menu, `/register` fit/centering, cross-device verification refresh, `admin-create-account` Edge Function, admin Add-account browser flow, and demo seed login/directory visibility.
 
-**Still manual:** signup/confirmation/resend/recovery delivery after the owner-reported Brevo IP-block resolution, recovery-link handling in a real inbox, Site URL/redirect allowlist verification, backups/restore, monitoring, production Supabase/domain, and Jitsi/embedded-video availability.
+**Still manual:** signup/confirmation/resend/recovery delivery and real-inbox link handling after the owner-reported Brevo IP-block resolution, backups/restore, monitoring, production Supabase/domain, and Jitsi/embedded-video availability.
 
 ## 8. RLS and privilege matrix
 
@@ -388,10 +388,10 @@ Mark these only after a live project passes them:
 - [x] `/register` fits without vertical/horizontal overflow and stays centered at 1440×900, 1366×768, 1280×720, 1024×768, 768×1024, 390×844, 375×667, and 320×844. *(320×568 still scrolls about 95 px.)*
 - [x] Cross-device confirmation refresh flips the pending verification tab to “Email confirmed” without reloading; the signed-in `getUser()` refresh branch is unit-tested. *(Real signed-in unconfirmed session remains blocked by required email confirmation.)*
 - [x] Demo seed creates six confirmed accounts and publishes three verified demo tutors with zero invented metrics; `.env.demo` is git-ignored.
-- [ ] Cloudflare Workers development deployment serves the live SPA build from `wrangler.jsonc` *(previously verified; currently offline/paused while review findings are addressed).*
+- [x] Cloudflare Workers development deployment serves the live SPA build from `wrangler.jsonc` (redeployed 2026-12-27; verified SPA routes, security headers, login/session/workspace/logout, and bundled env values).
 - [x] Authenticated live suite passes 10/10 flows with real student, tutor, and admin accounts.
 - [ ] Confirm signup, verification, resend, and recovery messages are delivered after the owner-reported Brevo IP-block resolution.
-- [ ] Site URL and redirect allowlist include localhost and, later, the production host. *(The signed-in verification hand-off `Continue to log in` prefilled the email in the browser test; real inbox links remain unverified.)*
+- [x] Development Site URL and redirect allowlist set (`https://tutor-connect-2-0-0.dip-nep123.workers.dev` and `/**`, plus `http://localhost:5173/**`; confirmed via `npx supabase config diff` on 2026-12-27). *(Production host remains pending; real inbox links remain unverified.)*
 - [ ] Student registration → verification → login → account → logout passes. *(Password sign-in/out is verified; registration and confirmation delivery have not been retested after the reported SMTP IP-block resolution.)*
 - [ ] Tutor registration with real seeded subjects passes. *(The QA tutor was pre-confirmed and its profile completed through the service layer.)*
 - [ ] Recovery link updates the password; the reset signs out other sessions; the old password no longer works.
@@ -408,4 +408,4 @@ Mark these only after a live project passes them:
 - [ ] Backups, monitoring, and incident contacts are configured before launch.
 - [ ] Responsive auth and workspace pages visually reviewed at 320, 390, 768, 1024, and 1440 px. *(Automated overflow, fit/centering, header search, and workspace-menu checks pass at every width; manual visual review of the remaining pages is incomplete.)*
 
-The review migrations and the specified post-migration live/browser checks are complete on `tutorconnect-dev`; do not describe them as pending or unverified. Keep the Cloudflare Workers development deployment offline/paused pending controlled redeployment. The full RLS matrix, production Supabase, production admin/data, custom domain, and production hardening remain deferred or incomplete.
+The review migrations and the specified post-migration live/browser checks are complete on `tutorconnect-dev`; do not describe them as pending or unverified. The Cloudflare Workers development deployment is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev` (redeployed 2026-12-27). The full RLS matrix, production Supabase, production admin/data, custom domain, and production hardening remain deferred or incomplete.

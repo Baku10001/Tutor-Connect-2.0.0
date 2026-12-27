@@ -3,7 +3,7 @@
 **Scope:** Authentication configuration, API keys, database grants, Row Level Security, storage policies, RPC security, Edge Functions, admin protection, validation, and deployment checklist.  
 **Rule:** Security is enforced in PostgreSQL and Storage, not by hiding UI controls.
 
-**Implementation status (2026-12-26):** The linked development project `tutorconnect-dev` is migrated through `20261224000100`; the review security, booking, email-verification-status, and Review 3 follow-up migrations are applied. On 2026-12-26, `npm run qa:live` passed 10/10 flows, including anonymous private-data denials, role-scoped marketplace and booking workflows, and realtime messaging; `npm run e2e` passed 66 tests with 10 intentional skips, including the isolated browser booking → accept → complete → review journey, role-search and workspace-menu checks, `/register` fit/centering, and automatic verification refresh after another device confirms the address. Remote schema lint reports no errors and one pre-existing unused-variable warning. The full RLS negative-test matrix is still incomplete, so do not treat these results as exhaustive security certification. The public Cloudflare Workers development deployment remains offline/paused pending controlled redeployment. Local `npm run check` passes with 89 unit tests across 23 files (lint warnings only); database verification is recorded separately below. The `admin-create-account` Edge Function is deployed, six confirmed demo accounts remain in development with credentials in git-ignored `.env.demo`, and post-fix email delivery verification, reconnect behavior, rate limits, backups, monitoring, production Supabase, and production hardening remain outstanding. The owner reports that Brevo SMTP IP blocking has been resolved; no end-to-end email test has been recorded since. The executable source is in [`supabase/migrations`](../supabase/migrations) and [`supabase/functions/admin-create-account`](../supabase/functions/admin-create-account); [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) records the current applied migration boundary.
+**Implementation status (2026-12-26):** The linked development project `tutorconnect-dev` is migrated through `20261224000100`; the review security, booking, email-verification-status, and Review 3 follow-up migrations are applied. On 2026-12-26, `npm run qa:live` passed 10/10 flows, including anonymous private-data denials, role-scoped marketplace and booking workflows, and realtime messaging; `npm run e2e` passed 66 tests with 10 intentional skips, including the isolated browser booking → accept → complete → review journey, role-search and workspace-menu checks, `/register` fit/centering, and automatic verification refresh after another device confirms the address. Remote schema lint reports no errors and one pre-existing unused-variable warning. The full RLS negative-test matrix is still incomplete, so do not treat these results as exhaustive security certification. The public Cloudflare Workers development deployment is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev` (redeployed 2026-12-27) with Auth `site_url`/redirect allowlist verified for that host. Local `npm run check` passes with 89 unit tests across 23 files (lint warnings only); database verification is recorded separately below. The `admin-create-account` Edge Function is deployed, six confirmed demo accounts remain in development with credentials in git-ignored `.env.demo`, and post-fix email delivery verification, reconnect behavior, rate limits, backups, monitoring, production Supabase, and production hardening remain outstanding. The owner reports that Brevo SMTP IP blocking has been resolved; no end-to-end email test has been recorded since. The executable source is in [`supabase/migrations`](../supabase/migrations) and [`supabase/functions/admin-create-account`](../supabase/functions/admin-create-account); [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) records the current applied migration boundary.
 
 ---
 
@@ -16,16 +16,16 @@
 | Development / demo | `tutorconnect-dev` (linked; migrations applied) | Local development, seed data, RLS tests, preview builds |
 | Production | Not created (development only) | Real users, real data, restricted access |
 
-Supabase Free permits two active projects. Free projects pause after one week of inactivity. Keep the demo project active during evaluation and document the restore step. This workspace has no production project, and no production data or deployment is claimed.
+Supabase Free permits two active projects. Free projects pause after one week of inactivity. Keep the demo project active during evaluation and document the restore step. This workspace has no production project, and no production data or production SLA is claimed.
 
 ### 1.2 Authentication settings
 
 - Enable **Email** provider with email/password. *(Live: enabled.)*
 - Enable **Confirm email** so unverified users cannot perform protected actions. *(Live: required; `mailer_autoconfirm = false`.)*
-- Set **Site URL** to the production URL. *(The development Cloudflare Worker `https://tutor-connect-2-0-0.dip-nep123.workers.dev` is currently offline/paused while the code-review findings are addressed; redirect allowlist for that host is not yet verified. Development also needs `http://localhost:5173` and `http://localhost:5173/**` in the allowlist.)*
+- Set **Site URL** to the production URL. *(The development Cloudflare Worker `https://tutor-connect-2-0-0.dip-nep123.workers.dev` is live and set as the remote `site_url`; `http://localhost:5173/**` is also in the allowlist. Verified via `npx supabase config diff` on 2026-12-27.)*
 - Add redirect URLs:
   - `http://localhost:5173/**`
-  - `https://tutor-connect-2-0-0.dip-nep123.workers.dev/**` (development Worker — currently offline; re-add only after a controlled re-deploy)
+  - `https://tutor-connect-2-0-0.dip-nep123.workers.dev/**` (development Worker — live; allowlist verified 2026-12-27)
   - `https://<production-domain>/**`
 - Set JWT expiry to a short, reasonable value (e.g. 1 hour) and enable refresh-token rotation. *(Not verified in the live project.)*
 - Configure password policy: minimum 8 characters, reject common/leaked passwords where available. *(Not verified.)*
@@ -822,7 +822,7 @@ Checked items were exercised by `npm run qa:live` with real sessions on the deve
 ## 15. Go-Live Security Gate
 
 - [ ] Email confirmation and SMTP configured.
-- [ ] Site URL and redirect allowlist set.
+- [x] Site URL and redirect allowlist set for development. *(Worker host and localhost verified 2026-12-27; production host pending.)*
 - [ ] All migrations applied; RLS enabled on every table.
 - [ ] RLS test suite passes for anon/student/tutor/admin/owner/non-owner.
 - [ ] Storage buckets and policies configured.

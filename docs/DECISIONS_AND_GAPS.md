@@ -299,7 +299,7 @@
 | Classroom | External `https://` meeting links by default; Jitsi as a labelled free fallback; embedded video conditional |
 | Admin | Server-side roles, audited RPCs, certificate verification, moderation, reports, settings, statistics, audit log |
 | Signed-in workspace navigation | Desktop header shows only a role-specific search bar (student tutor search, tutor student search, admin user search) with `?q=` filtering on the destination; the role sidebar stays at `lg`+ and collapses below `lg` into a top-right Sheet menu. Signed-in footers replace account links with Workspace links; signed-out public navigation is unchanged. |
-| Hosting | Development Cloudflare Workers deployment (`tutor-connect-2-0-0`) is currently offline/paused while review findings are addressed; production Supabase, custom domain, and production sign-off pending |
+| Hosting | Development Cloudflare Workers deployment (`tutor-connect-2-0-0`) is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev` (redeployed 2026-12-27) with Auth redirects verified; production Supabase, custom domain, and production sign-off pending |
 
 ---
 

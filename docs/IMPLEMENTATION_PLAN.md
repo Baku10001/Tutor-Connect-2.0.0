@@ -8,7 +8,7 @@
 **Decisions:** `docs/DECISIONS_AND_GAPS.md`  
 **Rule:** Do not begin a phase until the previous phase passes its quality gate. Do not claim a feature is complete until it is implemented and tested.
 
-**Current build status (2026-12-26):** Core application code and migrations through `20261224000100` are applied to `tutorconnect-dev`; the updated `admin-create-account` Edge Function is deployed. Verification on 2026-12-26: `npm run check` passes with 89 unit tests across 23 files (lint warnings only), `npm run e2e` passes 66 tests with 10 intentional skips, `npm run qa:live` passes 10/10 flows including the Review 3 follow-up checks, and remote schema lint reports no errors and one pre-existing unused-variable warning. The latest UI pass replaced signed-in desktop header navigation with role search bars (students → `/student/find-tutors?q=…`, tutors → `/tutor/students?q=…`, admins → `/admin/users?q=…`), moved the workspace navigation below `lg` into a top-right menu sheet, centered `/register` so it fits without scrolling at standard viewports, and made email verification refresh automatically after another device confirms the address (pending-tab RPC polling plus signed-in `getUser()` refresh). Public self-registration and recovery email delivery remain unverified until custom SMTP delivery passes a fresh end-to-end test. Keep the Cloudflare Workers deployment offline/paused until a controlled redeployment is approved. Backups, monitoring, rate-limit tuning, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for the applied migration boundary and verification notes.
+**Current build status (2026-12-26):** Core application code and migrations through `20261224000100` are applied to `tutorconnect-dev`; the updated `admin-create-account` Edge Function is deployed. Verification on 2026-12-26: `npm run check` passes with 89 unit tests across 23 files (lint warnings only), `npm run e2e` passes 66 tests with 10 intentional skips, `npm run qa:live` passes 10/10 flows including the Review 3 follow-up checks, and remote schema lint reports no errors and one pre-existing unused-variable warning. The latest UI pass replaced signed-in desktop header navigation with role search bars (students → `/student/find-tutors?q=…`, tutors → `/tutor/students?q=…`, admins → `/admin/users?q=…`), moved the workspace navigation below `lg` into a top-right menu sheet, centered `/register` so it fits without scrolling at standard viewports, and made email verification refresh automatically after another device confirms the address (pending-tab RPC polling plus signed-in `getUser()` refresh). Public self-registration and recovery email delivery remain unverified until custom SMTP delivery passes a fresh end-to-end test. The Cloudflare Workers development deployment is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev` (redeployed 2026-12-27; Auth Site URL/redirect allowlist verified). Backups, monitoring, rate-limit tuning, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for the applied migration boundary and verification notes.
 
 ---
 
@@ -407,7 +407,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 **Depends on:** Phases 1–8 (or 1–7 plus approved Phase 8 scope).  
 **Deliverable:** a complete deployable TutorConnect application.  
-**Status:** Administration, moderation, reports, settings, statistics, audit, and security controls are implemented, along with audited admin account creation through the deployed `admin-create-account` Edge Function. All migrations through `20261224000100` are applied to `tutorconnect-dev`; remote schema lint has no errors (one pre-existing unused-variable warning), and post-migration live QA passed 10/10 flows on 2026-12-26 including the Review 3 follow-up checks. The isolated browser booking journey also passed against the migrated schema. The full RLS matrix and several adversarial/edge-case probes remain incomplete. The Cloudflare Workers development deployment remains offline/paused pending controlled redeployment; production Supabase, production data, custom domain, and production sign-off remain pending. Public self-registration/recovery email delivery remains unverified after the owner-reported Brevo SMTP IP-block resolution.
+**Status:** Administration, moderation, reports, settings, statistics, audit, and security controls are implemented, along with audited admin account creation through the deployed `admin-create-account` Edge Function. All migrations through `20261224000100` are applied to `tutorconnect-dev`; remote schema lint has no errors (one pre-existing unused-variable warning), and post-migration live QA passed 10/10 flows on 2026-12-26 including the Review 3 follow-up checks. The isolated browser booking journey also passed against the migrated schema. The full RLS matrix and several adversarial/edge-case probes remain incomplete. The Cloudflare Workers development deployment is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev` (redeployed 2026-12-27); production Supabase, production data, custom domain, and production sign-off remain pending. Public self-registration/recovery email delivery remains unverified after the owner-reported Brevo SMTP IP-block resolution.
 
 ### 9.1 Admin dashboard
 
@@ -428,7 +428,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 - [ ] Live: full RLS test matrix. *(Prior anonymous, participant, cross-role, storage, admin, and suspension checks passed against the old schema; student-to-student and unverified-user probes plus the new migration checks remain.)*
 - [x] Live: private storage upload, signed URL, and access-path checks.
-- [ ] Live: CSP/security headers verified on the chosen host.
+- [x] Live: CSP/security headers verified on the chosen host. *(Development Worker verified 2026-12-27.)*
 - [ ] Live: auth rate limits and password policy configured.
 - [x] Original twelve migrations through `20261215000100` applied to the development project.
 - [x] Apply and verify review migrations `20261215000200`–`20261215000450` on `tutorconnect-dev`; `db push --dry-run` reports up to date, live QA passes, and the browser booking journey passes.
@@ -459,10 +459,10 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 ### 9.4 Deployment and documentation
 
 - [ ] GitHub repository and branch protection.
-- [ ] Cloudflare Pages or Azure Static Web Apps project selected and configured — **deferred by product owner**.
+- [x] Cloudflare Workers static-assets development deployment configured and live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev` (redeployed 2026-12-27); production hosting (Cloudflare Pages or custom domain) deferred by product owner.
 - [ ] Production preview environment variables.
 - [ ] Supabase production project and migrations.
-- [ ] Auth Site URL and redirect allowlist.
+- [x] Auth Site URL and redirect allowlist. *(Development Worker host + localhost verified via `npx supabase config diff` on 2026-12-27; production host pending.)*
 - [ ] Custom domain or documented `pages.dev` URL.
 - [x] README and runbooks updated for the Phase 3–9 migration set and honest unconfigured states.
 - [x] Final architecture/security/decision docs updated.
