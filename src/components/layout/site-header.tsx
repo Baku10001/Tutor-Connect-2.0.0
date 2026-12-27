@@ -201,7 +201,17 @@ export function SiteHeader() {
               </Button>
             </SheetTrigger>
 
-            <SheetContent className="w-[min(88vw,24rem)]">
+            <SheetContent
+              className="w-[min(88vw,24rem)]"
+              onOpenAutoFocus={(event) => {
+                event.preventDefault()
+                const content = event.currentTarget as HTMLElement
+                const firstNavigationLink = content.querySelector<HTMLElement>('nav a')
+                const closeButton = content.querySelector<HTMLElement>('button')
+                if (firstNavigationLink) firstNavigationLink.focus()
+                else closeButton?.focus()
+              }}
+            >
               <SheetHeader className="pr-14">
                 <SheetTitle>{workspaceCopy ? workspaceCopy.label : <Logo />}</SheetTitle>
                 <SheetDescription>

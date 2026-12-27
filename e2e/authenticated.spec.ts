@@ -444,6 +444,7 @@ test('below desktop, the workspace menu opens from the main header', async ({
       await expect(sheet.getByText(expected.description)).toBeVisible()
       const sheetNav = sheet.getByRole('navigation', { name: expected.desktopNav })
       await expect(sheetNav).toBeVisible()
+      await expect(sheetNav.getByRole('link', { name: expected.links[0], exact: true })).toBeFocused()
 
       for (const label of expected.links) {
         await expect(
