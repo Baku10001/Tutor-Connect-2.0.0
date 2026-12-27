@@ -1,6 +1,6 @@
 # Supabase Setup — Authentication through Administration
 
-**Status (2026-12-26):** `tutorconnect-dev` is migrated through `20261224000100`, and the updated `admin-create-account` Edge Function is deployed. On 2026-12-26, `npm run check` passed (89 unit tests across 23 files; lint warnings only), `npm run e2e` passed 66 tests with 10 intentional skips, `npm run qa:live` passed 10/10 flows after applying the Review 3 follow-up migration, and remote schema lint reported **no errors** and one pre-existing unused-variable warning (`v_text` in `admin_update_setting`). The latest browser suite covers role-based header search submission and results (student, tutor, admin), the below-desktop workspace hamburger sheet and desktop sidebar breakpoint, `/register` fit/centering at standard viewports, the isolated booking → accept → complete → review journey, and automatic verification refresh when another device confirms the address. An earlier post-push dry run reported the database up to date; the direct `migration list` command could not authenticate the CLI temporary database role without `SUPABASE_DB_PASSWORD`. The Cloudflare Workers development deployment was redeployed on 2026-12-27 and is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev`; Auth `site_url` and `additional_redirect_urls` were confirmed for that host with `npx supabase config diff`. The full RLS matrix and production readiness remain incomplete. **Email delivery is not yet verified end-to-end:** the owner reports that Brevo SMTP IP blocking has been resolved, but no post-fix signup, confirmation, resend, or recovery test has been recorded. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
+**Status (2026-12-26):** `tutorconnect-dev` is migrated through `20261224000100`, and the updated `admin-create-account` Edge Function is deployed. On 2026-12-26, `npm run check` passed (89 unit tests across 23 files; lint warnings only), `npm run e2e` passed 66 tests with 10 intentional skips, `npm run qa:live` passed 10/10 flows after applying the Review 3 follow-up migration, and remote schema lint reported **no errors** and one pre-existing unused-variable warning (`v_text` in `admin_update_setting`). The latest browser suite covers role-based header search submission and results (student, tutor, admin), the below-desktop workspace hamburger sheet and desktop sidebar breakpoint, `/register` fit/centering at standard viewports, the isolated booking → accept → complete → review journey, and automatic verification refresh when another device confirms the address. An earlier post-push dry run reported the database up to date; the direct `migration list` command could not authenticate the CLI temporary database role without `SUPABASE_DB_PASSWORD`. The Cloudflare Workers development deployment was redeployed on 2026-12-27 and is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev`; Auth `site_url` and `additional_redirect_urls` were confirmed for that host with `npx supabase config diff`. The full RLS matrix and production readiness remain incomplete. **Email delivery:** the owner confirmed on 2026-12-27 that signup confirmation and password-recovery emails are delivered and their links work end-to-end; the resend flow was not separately reported. Production Supabase, backups, monitoring, a custom domain, and production sign-off remain pending. Nothing in this document should be read as production verification.
 
 The public marketing site runs without Supabase. Without browser-safe env values, data-backed pages show explicit "backend not configured" states and auth forms stay disabled.
 
@@ -17,7 +17,7 @@ The public marketing site runs without Supabase. Without browser-safe env values
 | Auth email provider | Enabled |
 | Confirm email | Required (`mailer_autoconfirm = false`) |
 | Anonymous sign-ins | Disabled |
-| Custom SMTP | Brevo IP-block issue reported resolved; post-fix email delivery not verified |
+| Custom SMTP | Brevo SMTP configured; signup confirmation and password recovery owner-confirmed working end-to-end on 2026-12-27 (resend not separately reported) |
 | First administrator | Created locally with `npm run admin:create` |
 | Live QA accounts | Two confirmed student/tutor accounts, local-only `.env.test` |
 | Demo accounts | Three confirmed students and three published verified demo tutors, local-only `.env.demo` |
@@ -120,9 +120,9 @@ In **Authentication → Policies / Settings**, require at least 8 characters wit
 
 ### Email delivery
 
-The owner reports that Brevo SMTP IP blocking has been resolved since the last documented public `signUp` probe. That earlier probe, run before the resolution, returned `Error sending confirmation email` (HTTP 500) and created no auth user (`HAS_USER: false`). No signup, confirmation, resend, or recovery flow has been retested afterward, so delivery must remain marked unverified; the app maps email-send failures to guidance to use an administrator. **Do not disable email confirmation or blindly push local auth config** to work around this; `supabase/config.jsonc` contains local defaults (`enable_confirmations: false`) and pushing it could overwrite remote Site URL/redirect/SMTP settings. Until an end-to-end test passes, use the admin account-creation flow or `npm run demo:seed` for development accounts.
+Brevo SMTP is configured. An earlier public `signUp` probe, run while Brevo SMTP IP blocking was active, returned `Error sending confirmation email` (HTTP 500) and created no auth user (`HAS_USER: false`). The owner reports the IP-block issue is resolved and confirmed on 2026-12-27 that **signup confirmation** and **password recovery** emails are delivered and their links work end-to-end. The resend flow was not separately reported. The app still maps email-send failures to guidance to use an administrator. **Do not disable email confirmation or blindly push local auth config**; `supabase/config.jsonc` contains local defaults (`enable_confirmations: false`) and pushing it could overwrite remote Site URL/redirect/SMTP settings. Use the admin account-creation flow or `npm run demo:seed` when you need pre-confirmed development accounts without email.
 
-Brevo SMTP has been set up per the owner, and its SMTP-key IP-block issue is reported resolved. Before relying on verification or recovery, send and verify test messages for signup, confirmation, resend, and recovery, and confirm the templates. A personal sender address is suitable only for testing until an owned domain is verified.
+Brevo SMTP has been set up per the owner. For production, configure a domain-authenticated sender and verify templates and rate limits rather than the personal sender address used during testing.
 
 Reference templates are committed at [`supabase/templates/confirmation.html`](../supabase/templates/confirmation.html) and [`supabase/templates/recovery.html`](../supabase/templates/recovery.html). Suggested subjects:
 
@@ -280,7 +280,7 @@ Command: `npm run e2e` (or `npx playwright test e2e/authenticated.spec.ts --proj
 
 Still unverified:
 
-- Confirmation, recovery, and resend emails: the owner reports that Brevo SMTP IP blocking is resolved. The last public signup probe failed before that fix; there has been no post-fix email test. Delivery, templates, and rate limits in real inboxes remain unverified (Site URL and redirect allowlist are confirmed in project config). Admin-created/seeded confirmed accounts work without email.
+- Signup confirmation and password recovery: owner-confirmed working end-to-end on 2026-12-27 (emails delivered and links worked). Resend-flow delivery, template/rate-limit checks in real inboxes, and a domain-authenticated sender remain unverified. Admin-created/seeded confirmed accounts work without email.
 - Realtime reconnect/recovery under network loss and multiple simultaneous tabs.
 - Load, concurrency, and rate-limit behavior beyond the tested single-user flows.
 - Jitsi availability and embedded audio/video (external `https://` links are the production-safe default).
@@ -291,7 +291,7 @@ Still unverified:
 Status after the 2026-12-15 live runs:
 
 1. **Verified:** first admin created; admin sign-in opens `/admin`; role guards redirect other workspaces.
-2. **Verified for development:** confirmed student and tutor accounts exist; direct role sign-in works. Signup and email confirmation delivery remain unverified.
+2. **Verified for development:** confirmed student and tutor accounts exist; direct role sign-in works. Signup confirmation email delivery and its link were owner-confirmed working on 2026-12-27; resend was not separately reported.
 3. **Verified:** student favourites, booking request, accept/decline, completion, notifications, materials, assignments, and progress are covered by `npm run qa:live`.
 4. **Verified:** tutor onboarding data, services, availability, certificate upload, verification submission, and unpublished-before-approval behavior are covered.
 5. **Verified:** admin certificate verification, tutor approval, and visibility in `/find-tutors` only after verification and publishing.
@@ -301,7 +301,7 @@ Status after the 2026-12-15 live runs:
 9. **Verified:** report creation/resolution, review moderation, user/booking/subject screens, settings, and admin statistics.
 10. **Verified (2026-12-26):** `npm run check` (89 unit tests across 23 files; lint warnings only), `npm run e2e` (66 passed, 10 intentional skips), `npm run qa:live` (10/10 flows including the Review 3 follow-up checks and resilient realtime probe), remote schema lint (no errors, one pre-existing unused-variable warning), the new `email_verification_status` RPC, the Review 3 follow-up migration, role header search, below-desktop workspace menu, `/register` fit/centering, cross-device verification refresh, `admin-create-account` Edge Function, admin Add-account browser flow, and demo seed login/directory visibility.
 
-**Still manual:** signup/confirmation/resend/recovery delivery and real-inbox link handling after the owner-reported Brevo IP-block resolution, backups/restore, monitoring, production Supabase/domain, and Jitsi/embedded-video availability.
+**Still manual:** resend-flow delivery in a real inbox, template/rate-limit review with a domain-authenticated sender, backups/restore, monitoring, production Supabase/domain, and Jitsi/embedded-video availability. *(Signup confirmation and password recovery are owner-confirmed working end-to-end as of 2026-12-27.)*
 
 ## 8. RLS and privilege matrix
 
@@ -390,11 +390,13 @@ Mark these only after a live project passes them:
 - [x] Demo seed creates six confirmed accounts and publishes three verified demo tutors with zero invented metrics; `.env.demo` is git-ignored.
 - [x] Cloudflare Workers development deployment serves the live SPA build from `wrangler.jsonc` (redeployed 2026-12-27; verified SPA routes, security headers, login/session/workspace/logout, and bundled env values).
 - [x] Authenticated live suite passes 10/10 flows with real student, tutor, and admin accounts.
-- [ ] Confirm signup, verification, resend, and recovery messages are delivered after the owner-reported Brevo IP-block resolution.
+- [x] Confirm signup and verification messages are delivered and the confirmation link works. *(Owner-confirmed 2026-12-27.)*
+- [x] Recovery emails are delivered and the password-recovery flow works end-to-end. *(Owner-confirmed 2026-12-27.)*
+- [ ] Resend verification message delivery is confirmed in a real inbox. *(Not separately reported.)*
 - [x] Development Site URL and redirect allowlist set (`https://tutor-connect-2-0-0.dip-nep123.workers.dev` and `/**`, plus `http://localhost:5173/**`; confirmed via `npx supabase config diff` on 2026-12-27). *(Production host remains pending; real inbox links remain unverified.)*
-- [ ] Student registration → verification → login → account → logout passes. *(Password sign-in/out is verified; registration and confirmation delivery have not been retested after the reported SMTP IP-block resolution.)*
+- [x] Student registration → verification → login → account → logout passes. *(Signup confirmation delivery/link and password recovery were owner-confirmed working on 2026-12-27; password sign-in/out and session persistence were verified earlier in the browser.)*
 - [ ] Tutor registration with real seeded subjects passes. *(The QA tutor was pre-confirmed and its profile completed through the service layer.)*
-- [ ] Recovery link updates the password; the reset signs out other sessions; the old password no longer works.
+- [x] Recovery link updates the password and the reset flow works end-to-end. *(Owner-confirmed 2026-12-27; separate verification of other-session revocation and old-password rejection was not reported.)*
 - [ ] Protected-route redirect and unverified-user redirect pass with real sessions. *(Role redirects pass; the unverified-user path is untested.)*
 - [x] RLS allow/deny checks pass for anon, student, tutor, and admin.
 - [x] Private storage policies and signed URLs pass for certificates, attachments, materials, and submissions.

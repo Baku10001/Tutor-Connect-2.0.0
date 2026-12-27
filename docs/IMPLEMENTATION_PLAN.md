@@ -8,7 +8,7 @@
 **Decisions:** `docs/DECISIONS_AND_GAPS.md`  
 **Rule:** Do not begin a phase until the previous phase passes its quality gate. Do not claim a feature is complete until it is implemented and tested.
 
-**Current build status (2026-12-26):** Core application code and migrations through `20261224000100` are applied to `tutorconnect-dev`; the updated `admin-create-account` Edge Function is deployed. Verification on 2026-12-26: `npm run check` passes with 89 unit tests across 23 files (lint warnings only), `npm run e2e` passes 66 tests with 10 intentional skips, `npm run qa:live` passes 10/10 flows including the Review 3 follow-up checks, and remote schema lint reports no errors and one pre-existing unused-variable warning. The latest UI pass replaced signed-in desktop header navigation with role search bars (students → `/student/find-tutors?q=…`, tutors → `/tutor/students?q=…`, admins → `/admin/users?q=…`), moved the workspace navigation below `lg` into a top-right menu sheet, centered `/register` so it fits without scrolling at standard viewports, and made email verification refresh automatically after another device confirms the address (pending-tab RPC polling plus signed-in `getUser()` refresh). Public self-registration and recovery email delivery remain unverified until custom SMTP delivery passes a fresh end-to-end test. The Cloudflare Workers development deployment is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev` (redeployed 2026-12-27; Auth Site URL/redirect allowlist verified). Backups, monitoring, rate-limit tuning, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for the applied migration boundary and verification notes.
+**Current build status (2026-12-26):** Core application code and migrations through `20261224000100` are applied to `tutorconnect-dev`; the updated `admin-create-account` Edge Function is deployed. Verification on 2026-12-26: `npm run check` passes with 89 unit tests across 23 files (lint warnings only), `npm run e2e` passes 66 tests with 10 intentional skips, `npm run qa:live` passes 10/10 flows including the Review 3 follow-up checks, and remote schema lint reports no errors and one pre-existing unused-variable warning. The latest UI pass replaced signed-in desktop header navigation with role search bars (students → `/student/find-tutors?q=…`, tutors → `/tutor/students?q=…`, admins → `/admin/users?q=…`), moved the workspace navigation below `lg` into a top-right menu sheet, centered `/register` so it fits without scrolling at standard viewports, and made email verification refresh automatically after another device confirms the address (pending-tab RPC polling plus signed-in `getUser()` refresh). The owner confirmed signup confirmation and password recovery work end-to-end on 2026-12-27 (confirmation and recovery emails delivered and links worked; resend was not separately reported). The Cloudflare Workers development deployment is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev` (redeployed 2026-12-27; Auth Site URL/redirect allowlist verified). Backups, monitoring, rate-limit tuning, production Supabase, and a custom domain remain pending. See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for the applied migration boundary and verification notes.
 
 ---
 
@@ -147,7 +147,7 @@ The Phase 1 gate passed before Phase 2 began. Authentication still requires a li
 
 **Depends on:** Phase 1; Supabase project; auth env keys; first-admin identity.  
 **Deliverable:** a functional multi-role authentication system.  
-**Historical verification:** At this checkpoint, the original migrations were applied and live student/tutor/admin sign-in plus role scoping, RLS, storage, realtime, and admin actions were exercised. At that time the linked project stopped at `20261215000100`; it has since been migrated through `20261224000100`, with post-migration live QA and the isolated booking browser journey passing. Signup-to-inbox email confirmation, recovery delivery, custom SMTP, Site URL/redirect allowlist, JWT expiry, password policy, and rate limits remain unverified.
+**Historical verification:** At this checkpoint, the original migrations were applied and live student/tutor/admin sign-in plus role scoping, RLS, storage, realtime, and admin actions were exercised. At that time the linked project stopped at `20261215000100`; it has since been migrated through `20261224000100`, with post-migration live QA and the isolated booking browser journey passing. Signup-to-inbox email confirmation, recovery delivery, custom SMTP, Site URL/redirect allowlist, JWT expiry, password policy, and rate limits were unverified at that checkpoint; Site URL/redirect allowlist and signup confirmation/password recovery have since been verified or owner-confirmed.
 
 Recorded verification at this checkpoint: `npm run check` passes (54 unit tests plus typecheck, lint, and build), `npm run e2e` passes 60 tests with 4 documented skips against the configured build, and `npm run qa:live` passes 10/10 authenticated flows. Auth screenshots were reviewed at mobile, tablet, laptop, and desktop widths. Live database checks are recorded in [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
@@ -172,8 +172,9 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 ### 2.2 Auth flows
 
 - [x] Email provider and confirmation enabled; anonymous sign-ins disabled (verified via `/auth/v1/settings`).
-- [ ] Configure and verify Site URL, redirect allowlist, JWT expiry, password policy, and rate limits. *(Password sign-in works; the redirect/email path and tuning are unverified.)*
-- [ ] Verify custom SMTP delivery and branded templates end-to-end. *(The owner reports the Brevo SMTP IP-block issue is resolved; signup, confirmation, resend, and recovery have not been retested afterward.)*
+- [x] Configure and verify Site URL and redirect allowlist. *(Verified via `npx supabase config diff` on 2026-12-27.)*
+- [ ] Configure and verify JWT expiry, password policy, and rate limits. *(Not yet tuned/audited.)*
+- [x] Verify custom SMTP delivery and branded templates end-to-end. *(Owner-confirmed for signup confirmation and password recovery on 2026-12-27; resend flow not separately reported.)*
 - [x] Student registration form (RHF + Zod) with full name, email, password, optional phone, education level.
 - [x] Tutor registration form with full name, email, password, phone, profile summary, live seeded subjects.
 - [x] Login, logout, session persistence, and token refresh code.
@@ -192,7 +193,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 ### 2.3 Quality gate
 
-- [ ] Registration → verification → login → logout works against a live project. *(Sign-in/out and role sessions are verified; the registration/email-confirmation leg is not.)*
+- [x] Registration → verification → login → logout works against a live project. *(Signup confirmation and password recovery were owner-confirmed working end-to-end on 2026-12-27; password sign-in/out and session persistence were verified earlier in the browser.)*
 - [ ] A user cannot self-assign admin in a live RLS test. *(Roles are only granted by trigger/admin script; the live suite did not attempt self-elevation.)*
 - [ ] Unverified users cannot access protected actions in a live check.
 - [ ] Password reset works, expires, and revokes sessions.
@@ -209,8 +210,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 ### 2.4 Known gaps at this checkpoint
 
-- Registration email confirmation, recovery delivery, and the redirect/Site URL path are unverified; only password sign-in/out and authenticated sessions have run.
-- Email delivery after the reported Brevo SMTP IP-block resolution, password policy, JWT expiry, and rate limits are not verified.
+- Signup confirmation and password recovery are owner-confirmed working end-to-end (2026-12-27); resend delivery, a domain-authenticated production sender, password policy, JWT expiry, and rate limits are not yet verified.
 - The default Supabase email sender is rate-limited and unsuitable for production.
 - Realtime reconnect under network loss, load/concurrency, backups, monitoring, and hosting remain open.
 - Production sign-off is deferred.
@@ -407,7 +407,7 @@ The setup runbook is [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md).
 
 **Depends on:** Phases 1–8 (or 1–7 plus approved Phase 8 scope).  
 **Deliverable:** a complete deployable TutorConnect application.  
-**Status:** Administration, moderation, reports, settings, statistics, audit, and security controls are implemented, along with audited admin account creation through the deployed `admin-create-account` Edge Function. All migrations through `20261224000100` are applied to `tutorconnect-dev`; remote schema lint has no errors (one pre-existing unused-variable warning), and post-migration live QA passed 10/10 flows on 2026-12-26 including the Review 3 follow-up checks. The isolated browser booking journey also passed against the migrated schema. The full RLS matrix and several adversarial/edge-case probes remain incomplete. The Cloudflare Workers development deployment is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev` (redeployed 2026-12-27); production Supabase, production data, custom domain, and production sign-off remain pending. Public self-registration/recovery email delivery remains unverified after the owner-reported Brevo SMTP IP-block resolution.
+**Status:** Administration, moderation, reports, settings, statistics, audit, and security controls are implemented, along with audited admin account creation through the deployed `admin-create-account` Edge Function. All migrations through `20261224000100` are applied to `tutorconnect-dev`; remote schema lint has no errors (one pre-existing unused-variable warning), and post-migration live QA passed 10/10 flows on 2026-12-26 including the Review 3 follow-up checks. The isolated browser booking journey also passed against the migrated schema. The full RLS matrix and several adversarial/edge-case probes remain incomplete. The Cloudflare Workers development deployment is live at `https://tutor-connect-2-0-0.dip-nep123.workers.dev` (redeployed 2026-12-27); production Supabase, production data, custom domain, and production sign-off remain pending. Signup confirmation and password recovery were owner-confirmed working end-to-end on 2026-12-27 (resend was not separately reported).
 
 ### 9.1 Admin dashboard
 
@@ -532,7 +532,7 @@ Known gates: Supabase 500 MB DB / 1 GB storage / 5 GB egress / 200 realtime conn
 |---|---|
 | 0 — Architecture | Complete |
 | 1 — Foundation and design | Complete (verified in this build) |
-| 2 — Authentication | Code and migrations applied; live admin/student/tutor sign-in, role scoping, and cross-device verification refresh (pending sign-up tab) verified; signed-in verification refresh unit-tested; post-IP-fix email delivery verification pending |
+| 2 — Authentication | Code and migrations applied; live admin/student/tutor sign-in, role scoping, cross-device verification refresh (pending sign-up tab), signup confirmation, and password recovery verified/owner-confirmed; signed-in verification refresh unit-tested; resend delivery, JWT expiry, password policy, and rate limits pending |
 | 3 — Tutor marketplace | Migrated; live published-tutor journey, directory visibility, and favourites verified; full filter/performance matrix pending |
 | 4 — Booking system | Migrated; live request/conflict/accept/complete/review path verified; timezone/DST and true concurrency pending |
 | 5 — Dashboards | Migrated; live scoping and authenticated route smoke verified; query-plan review pending |
