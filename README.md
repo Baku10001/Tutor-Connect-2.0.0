@@ -41,8 +41,9 @@ Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belon
 
 ### Implemented
 
-- Responsive marketing site with a sticky header, keyboard-accessible mobile sheet navigation, footer, skip link, and page transitions. Signed-in visitors see a role-specific workspace search in the top bar instead of public/workspace desktop nav links: students submit to `/student/find-tutors?q=…`, tutors to `/tutor/students?q=…`, and administrators to `/admin/users?q=…` (all three destinations filter by `q`). The role-aware mobile sheet lists workspace links, and signed-in footers show Workspace links instead of Log in / Sign Up. Signed-out visitors keep the public marketing navigation.
-- Workspace dashboards keep the role-specific sidebar at `lg` and wider. Below `lg` (tablet and mobile), the workspace card shows a top-right **workspace menu** button that opens the same role navigation in a Sheet; navigating closes it. The signed-in desktop header no longer repeats workspace links.
+- Responsive marketing site with a sticky header, keyboard-accessible mobile sheet navigation, footer, skip link, and page transitions. Signed-in visitors see a role-specific workspace search in the top bar: students submit to `/student/find-tutors?q=…`, tutors to `/tutor/students?q=…`, and administrators to `/admin/users?q=…` (all three destinations filter by `q`). Signed-in footers show Workspace links instead of Log in / Sign Up. Signed-out visitors keep the public desktop navigation.
+- Workspace dashboards keep the role-specific sidebar at `lg` and wider. Below `lg` (tablet and mobile), the main header's menu button opens a single adaptive Sheet: guests see the public links, while signed-in users see their role label/description plus the full role workspace navigation (same icons, labels, and active states as the sidebar) and Dashboard / Log out actions. The old separate inline workspace bar and its second menu button are gone; the header menu button uses the outlined rounded-xl style from that bar, and navigating or signing out closes the Sheet. The signed-in desktop header does not repeat workspace links.
+- Auth pages were decluttered on the `ui-clean-up` branch per owner approval: `/forgot-password`, the `/register` chooser, `/register/student`, and `/register/tutor` dropped redundant bullet lists, technical implementation badges/subtitles, the `/register` backend notice box, and the tutor "After registration" checklist. All forms, validation, error states, and conditional backend-unconfigured notices remain; login, verify-email, and reset-password were left unchanged.
 - `/register` is a compact, centered role chooser that fits without vertical scrolling at 1440×900, 1366×768, 1280×720, 1024×768, 768×1024, 390×844, 375×667, and 320×844. The short 320×568 viewport still scrolls about 95 px.
 - Favicon and PWA manifest use `public/NewLogo.png` (505×480 PNG); the in-app `Logo` component remains SVG.
 - Landing page in specification order: hero, teaching methods, how it works, featured tutors, benefits, become-a-tutor, testimonials, with honest empty states until real data exists.
@@ -63,7 +64,7 @@ Never put a Supabase secret key in a `VITE_` variable. Server-only secrets belon
 - Server-side first-admin bootstrap script (`npm run admin:create`) using a local, git-ignored secret; admin is never obtainable from signup metadata. The development administrator was created and its live admin RPCs were exercised.
 - A live authenticated QA suite (`npm run qa:live`) using real confirmed student, tutor, and admin accounts against `tutorconnect-dev`. It covers anonymous denials, role sign-in, tutor verification, directory visibility, realtime messaging and attachments, booking conflicts, classroom lifecycle, completion, reviews, dashboards, learning storage, admin moderation, and suspension.
 - Internal design system page at `/design-system` (`noindex`), Tailwind v4 brand tokens, reduced-motion support, and shadcn-convention primitives.
-- Vitest + Testing Library unit tests (89 across 23 files), Playwright public and authenticated browser tests (66 passed, 10 intentional skips), responsive checks at 320/390/768/1024/1440 px, registration fit/centering checks, role-search and workspace-menu checks, a screenshot capture script, and a `supabase db lint` result for the public schema with no errors and one pre-existing unused-variable warning.
+- Vitest + Testing Library unit tests (89 across 23 files), Playwright public and authenticated browser tests (66 passed, 10 intentional skips), responsive checks at 320/390/768/1024/1440 px, registration fit/centering checks, role-search and header workspace-menu checks, a screenshot capture script, and a `supabase db lint` result for the public schema with no errors and one pre-existing unused-variable warning.
 
 ### Pending live verification and out of scope
 
@@ -129,14 +130,14 @@ src/
     auth/                   Auth cards, forms, notices, and route guards
     brand/                  Logo
     common/                 Container, headings, empty states, dialogs, pagination, motion, meta helpers
-    layout/                 Marketing header/footer and admin navigation
+    layout/                 Site header/footer, shared workspace navigation, admin navigation, auth cards/forms, guards
     legal/                  Shared policy document layout
     marketing/              Landing-page sections
     providers/              Query, Auth, Motion, and toast providers
     safety/                 Content report dialog
     tutors/                 Directory filters, tutor cards, compare tray
     ui/                     shadcn-style primitives
-  config/                   Site navigation, metadata, education levels, timezones
+  config/                   Site navigation/metadata, workspace role copy, education levels, timezones
   content/                  Journeys and FAQ copy
   features/tutor-workspace/ Profile, services, qualifications, certificates, availability cards
   hooks/                    Document metadata, favourites
@@ -160,7 +161,7 @@ public/                     NewLogo.png favicon/PWA icon, manifest, robots, and 
 supabase/functions/         Edge Functions (`admin-create-account`)
 supabase/migrations/        Phase 2–9 migrations plus lint-fix, review, and verification-status follow-ups
 supabase/templates/         Verification and recovery email HTML references
-docs/                       Architecture, schema, security, design, plan, Supabase setup
+docs/                       Architecture, schema, security, design, project guide, plan, Supabase setup
 scripts/                    Screenshots, first-admin bootstrap, QA accounts, demo seed
 wrangler.jsonc              Cloudflare Workers static-assets and SPA fallback config
 ```
@@ -186,6 +187,7 @@ Reference: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
 
 Read:
 
+- [`docs/PROJECT_GUIDE.md`](docs/PROJECT_GUIDE.md) — stack, file map, runtime flow, UI clean-up rationale, decision log
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - [`docs/DATABASE.md`](docs/DATABASE.md)
 - [`docs/SECURITY.md`](docs/SECURITY.md)
