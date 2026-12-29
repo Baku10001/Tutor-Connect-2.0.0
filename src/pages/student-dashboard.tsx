@@ -132,7 +132,7 @@ export function StudentDashboardPage() {
               <Icon className="size-4 text-brand-ocean" aria-hidden="true" />
               {label}
             </span>
-            <span className="font-display text-2xl font-bold text-brand-ink">{value}</span>
+            <span className="font-display text-2xl font-bold text-primary">{value}</span>
           </Link>
         ))}
       </div>
@@ -221,7 +221,7 @@ export function StudentDashboardPage() {
               <Bell className="size-4 text-brand-ocean" aria-hidden="true" />
               Unread notifications
             </h2>
-            <p className="mt-2 font-display text-3xl font-bold text-brand-ink">
+            <p className="mt-2 font-display text-3xl font-bold text-primary">
               {dashboard.unread_notifications}
             </p>
             <Button asChild variant="outline" size="sm" className="mt-3 w-full">

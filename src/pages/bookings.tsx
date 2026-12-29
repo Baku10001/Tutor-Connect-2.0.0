@@ -244,7 +244,7 @@ function BookingsPage({ role }: BookingsPageProps) {
           >
             <Icon className="size-4 shrink-0 text-brand-ocean" aria-hidden="true" />
             <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="ml-auto font-display text-xl font-bold text-brand-ink">{value}</dd>
+            <dd className="ml-auto font-display text-xl font-bold text-primary">{value}</dd>
           </div>
         ))}
       </dl>
@@ -259,7 +259,7 @@ function BookingsPage({ role }: BookingsPageProps) {
             className={cn(
               'shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition-colors',
               filter === option.value
-                ? 'bg-brand-navy text-white'
+                ? 'bg-primary text-primary-foreground'
                 : 'text-brand-ink/70 hover:bg-secondary',
             )}
           >

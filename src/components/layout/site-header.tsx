@@ -32,7 +32,7 @@ function DesktopNavLink({ item }: { item: NavItem }) {
         cn(
           'rounded-lg px-3 py-2 text-sm font-semibold transition-colors',
           isActive
-            ? 'bg-brand-sky text-brand-deep'
+            ? 'bg-primary text-primary-foreground shadow-soft'
             : 'text-muted-foreground hover:bg-brand-sky/70 hover:text-brand-ink',
         )
       }
@@ -227,8 +227,10 @@ export function SiteHeader() {
                       onClick={() => setMobileNavOpen(false)}
                       className={({ isActive }) =>
                         cn(
-                          'flex items-center justify-between border-b border-border/70 py-4 font-display text-lg font-semibold tracking-tight transition-colors',
-                          isActive ? 'text-brand-ocean' : 'text-brand-ink hover:text-brand-ocean',
+                          'flex items-center justify-between border-b py-4 font-display text-lg font-semibold tracking-tight transition-colors',
+                          isActive
+                            ? 'text-brand-aqua border-brand-aqua'
+                            : 'text-brand-ink hover:text-brand-ocean border-border/70',
                         )
                       }
                     >

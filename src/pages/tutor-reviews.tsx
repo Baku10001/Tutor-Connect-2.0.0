@@ -78,7 +78,7 @@ export function TutorReviewsPage() {
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border/70 bg-white p-5 shadow-soft">
-            <p className="font-display text-4xl font-bold text-brand-ink">
+            <p className="font-display text-4xl font-bold text-primary">
               {average.toFixed(1)}
             </p>
             <div>

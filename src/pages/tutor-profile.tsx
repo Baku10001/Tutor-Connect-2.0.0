@@ -341,13 +341,13 @@ export function TutorProfilePage() {
               <dl className="mt-8 grid gap-4 border-t border-border pt-6 sm:grid-cols-3">
                 <div>
                   <dt className="text-sm text-muted-foreground">Completed sessions</dt>
-                  <dd className="mt-1 font-display text-2xl font-bold text-brand-ink">
+                  <dd className="mt-1 font-display text-2xl font-bold text-primary">
                     {tutor.completed_sessions}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-sm text-muted-foreground">Reviews</dt>
-                  <dd className="mt-1 font-display text-2xl font-bold text-brand-ink">
+                  <dd className="mt-1 font-display text-2xl font-bold text-primary">
                     {tutor.review_count}
                   </dd>
                 </div>

@@ -109,7 +109,7 @@ export function AdminDashboardPage() {
                 aria-hidden="true"
               />
             </div>
-            <p className="mt-3 font-display text-2xl font-bold text-brand-ink">{value}</p>
+            <p className="mt-3 font-display text-2xl font-bold text-primary">{value}</p>
             <p className="text-xs text-muted-foreground">{label}</p>
           </Link>
         ))}
@@ -135,7 +135,7 @@ export function AdminDashboardPage() {
         <aside className="space-y-4">
           <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft">
             <h2 className="font-display text-base font-bold text-brand-ink">Unread admin alerts</h2>
-            <p className="mt-2 font-display text-3xl font-bold text-brand-ink">
+            <p className="mt-2 font-display text-3xl font-bold text-primary">
               {stats.unread_admin_notifications}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">

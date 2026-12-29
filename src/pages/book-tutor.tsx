@@ -451,7 +451,7 @@ export function BookTutorPage() {
                     className={cn(
                       'flex min-w-14 shrink-0 flex-col items-center rounded-xl border px-2.5 py-2 text-center transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none',
                       selected
-                        ? 'border-brand-navy bg-brand-navy text-white'
+                        ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-white text-brand-ink hover:border-brand-mist',
                     )}
                   >
@@ -527,7 +527,7 @@ export function BookTutorPage() {
                         className={cn(
                           'rounded-xl border px-2 py-2 text-xs font-semibold transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none',
                           startsAt === slot.startsAt
-                            ? 'border-brand-ocean bg-brand-ocean text-white'
+                            ? 'border-primary bg-primary text-primary-foreground'
                             : 'border-border bg-white text-brand-ink hover:border-brand-mist',
                         )}
                       >
@@ -770,7 +770,7 @@ function BookingSummary({
         ) : null}
         <div className="flex items-baseline justify-between gap-3 border-t border-border/70 pt-2.5">
           <dt className="font-semibold text-brand-ink">Estimated total</dt>
-          <dd className="text-right font-display text-lg font-bold text-brand-ink">
+          <dd className="text-right font-display text-lg font-bold text-primary">
             {formatMoney(total, currency)}
           </dd>
         </div>

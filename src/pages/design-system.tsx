@@ -26,12 +26,69 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useDocumentMeta } from '@/hooks/use-document-meta'
 
 const brandTokens = [
-  { name: 'Ink', token: '--brand-ink', className: 'bg-brand-ink', hex: '#17243a', role: 'Primary text' },
-  { name: 'Ocean', token: '--brand-ocean', className: 'bg-brand-ocean', hex: '#0b6478', role: 'Primary actions and links' },
-  { name: 'Deep ocean', token: '--brand-deep', className: 'bg-brand-deep', hex: '#084b5a', role: 'Hover and emphasis on soft surfaces' },
-  { name: 'Paper', token: '--brand-paper', className: 'bg-brand-paper', hex: '#f5f8fa', role: 'Page background' },
-  { name: 'Sky', token: '--brand-sky', className: 'bg-brand-sky', hex: '#eaf3f5', role: 'Quiet accent and highlights' },
-  { name: 'Navy', token: '--brand-navy', className: 'bg-brand-navy', hex: '#14253d', role: 'Dark panels and footer' },
+  {
+    name: 'Navy',
+    token: '--brand-navy',
+    className: 'bg-brand-navy',
+    hex: '#112657',
+    role: 'Logo cap and tau structure, dark panels, footer',
+  },
+  {
+    name: 'Ink',
+    token: '--brand-ink',
+    className: 'bg-brand-ink',
+    hex: '#112657',
+    role: 'Headings and primary text',
+  },
+  {
+    name: 'Aqua',
+    token: '--brand-aqua',
+    className: 'bg-brand-aqua',
+    hex: '#007bab',
+    role: 'Ribbon accent, primary CTAs, active states, focus rings',
+  },
+  {
+    name: 'Ocean',
+    token: '--brand-ocean',
+    className: 'bg-brand-ocean',
+    hex: '#0076a3',
+    role: 'Accessible accent text and icons on light surfaces',
+  },
+  {
+    name: 'Deep',
+    token: '--brand-deep',
+    className: 'bg-brand-deep',
+    hex: '#005e7d',
+    role: 'Accent hover and pressed states',
+  },
+  {
+    name: 'Mist',
+    token: '--brand-mist',
+    className: 'bg-brand-mist',
+    hex: '#b9daea',
+    role: 'Ribbon tint on dark surfaces',
+  },
+  {
+    name: 'Sky',
+    token: '--brand-sky',
+    className: 'bg-brand-sky',
+    hex: '#e9f4f9',
+    role: 'Quiet selected and informational surfaces',
+  },
+  {
+    name: 'Paper',
+    token: '--brand-paper',
+    className: 'bg-brand-paper',
+    hex: '#f5f8fa',
+    role: 'Low-noise page background',
+  },
+  {
+    name: 'Border',
+    token: '--border',
+    className: 'bg-border',
+    hex: '#d4dee5',
+    role: 'Neutral slate borders and dividers',
+  },
 ]
 
 const typeScale = [
@@ -69,7 +126,7 @@ export function DesignSystemPage() {
             <span className="block">design system.</span>
           </>
         }
-        description="A working reference for the visual language: navy and ocean blue anchors, Source Sans 3 body text, Bricolage Grotesque headings, quiet depth, and accessible interaction states."
+        description="A working reference for the visual language: deep navy structure and a cyan ribbon accent from the logo, clean slate surfaces, Source Sans 3 body text, Bricolage Grotesque headings, and quiet depth."
       />
 
       <section className="py-16 sm:py-20">
@@ -77,7 +134,7 @@ export function DesignSystemPage() {
           <SectionHeading
             eyebrow="Foundations"
             title="Brand palette"
-            description="Tokens are defined once and consumed through Tailwind v4 theme variables. Each colour has a named role so pages stay consistent."
+            description="Tokens are extracted from the logo and consumed through Tailwind v4 theme variables. Deep navy carries structure; cyan is used only where emphasis is earned."
           />
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -127,8 +184,8 @@ export function DesignSystemPage() {
             <div className="rounded-xl border border-border bg-brand-navy p-5 text-white">
               <p className="text-sm font-semibold">Dark surfaces</p>
               <p className="mt-2 text-sm leading-relaxed text-white/70">
-                Navy panels use white text and a mist accent. Buttons on dark panels switch to the
-                light treatment instead of introducing a new accent colour.
+                Navy panels use white text with mist borders and tints. The cyan ribbon accent stays
+                reserved for primary actions, active states, focus rings, and key figures.
               </p>
             </div>
           </div>

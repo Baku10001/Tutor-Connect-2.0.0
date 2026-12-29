@@ -158,7 +158,7 @@ export function TutorDashboardPage() {
               <Icon className="size-4" aria-hidden="true" />
             </span>
             <span className="min-w-0">
-              <span className="font-display text-brand-ink block text-xl font-bold leading-none sm:text-2xl">{value}</span>
+              <span className="font-display text-primary block text-xl font-bold leading-none sm:text-2xl">{value}</span>
               <span className="text-muted-foreground mt-1 block text-xs leading-tight sm:text-xs">{label}</span>
             </span>
           </Link>

@@ -4,8 +4,8 @@
   "description": "Find qualified tutors for online and in-person learning.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fbf9ff",
-  "theme_color": "#120b2e",
+  "background_color": "#f5f8fa",
+  "theme_color": "#112657",
   "icons": [
     {
       "src": "/NewLogo.png",

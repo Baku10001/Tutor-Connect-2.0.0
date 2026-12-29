@@ -1,23 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TutorConnect">
-  <defs>
-    <linearGradient id="brand" x1="10" y1="8" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#7c3aed" />
-      <stop offset=".52" stop-color="#6d28d9" />
-      <stop offset="1" stop-color="#06b6d4" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="18" fill="#120b2e" />
-  <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#brand)" />
+  <rect width="64" height="64" rx="15" fill="#112657" />
+  <path d="M32 14 54 24 32 34 10 24Z" fill="#F5F8FA" />
   <path
-    d="M17 40.5 32 48l15-7.5"
-    fill="none"
-    stroke="#fff"
-    stroke-width="4"
-    stroke-linecap="round"
-    stroke-linejoin="round"
+    d="M19 29.5v9.2c0 3.8 7.8 6.8 13 8.3 5.2-1.5 13-4.5 13-8.3v-9.2l-13 5.8-13-5.8Z"
+    fill="#B9DAEA"
   />
-  <path
-    d="m32 13 3.7 9.6 9.6 3.7-9.6 3.7L32 39.6l-3.7-9.6-9.6-3.7 9.6-3.7L32 13Z"
-    fill="#fff"
-  />
+  <path d="M49 26v13" fill="none" stroke="#007BAB" stroke-width="3.5" stroke-linecap="round" />
+  <circle cx="49" cy="41" r="2.8" fill="#007BAB" />
 </svg>

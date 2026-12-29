@@ -121,7 +121,7 @@ export function AdminStatsPage() {
             key={label}
             className="rounded-xl border border-border/70 bg-white p-4 shadow-soft"
           >
-            <p className="font-display text-3xl font-bold text-brand-ink">{value}</p>
+            <p className="font-display text-3xl font-bold text-primary">{value}</p>
             <p className="mt-1 text-xs text-muted-foreground">{label}</p>
           </div>
         ))}

@@ -123,7 +123,7 @@ export function ResetPasswordPanel() {
 
         <Link
           to="/login"
-          className="mt-5 flex h-11 w-full items-center justify-center rounded-full bg-brand-navy text-sm font-semibold text-white transition-colors hover:bg-brand-navy-soft"
+          className="mt-5 flex h-11 w-full items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-deep"
         >
           Continue to log in
         </Link>

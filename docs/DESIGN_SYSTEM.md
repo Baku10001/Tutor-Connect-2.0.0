@@ -1,94 +1,86 @@
-# TutorConnect — Design System
+# TutorConnect Design System
 
-**Version:** Phase 1 foundation through Phase 9 workspaces and administration  
-**Source direction:** `Plan.md`, Section 4 (Design Direction and Visual Identity)  
-**Implementation:** Tailwind CSS v4 CSS variables, shadcn/ui conventions, Radix primitives, Motion, Lucide React  
-**Status:** Implemented across the public site, auth, dashboards, learning, messaging, classroom, and admin surfaces in `src/index.css` and `src/components/ui/*`
+**Direction:** Study desk, not SaaS launch
+
+**Logo source:** `public/NewLogo.png` — deep navy cap/tau structure with a cyan ribbon accent
+
+**Implementation:** Tailwind CSS v4 tokens in `src/index.css`, shadcn/ui conventions, Radix primitives, Lucide React
+
+**Reference page:** `/design-system` (`src/pages/design-system.tsx`)
 
 ---
 
 ## 1. Brand idea
 
-**Knowledge in motion.**
+TutorConnect should feel like a calm, trustworthy place to study and teach. The interface is mostly quiet neutral slate and white so real content, schedules, and people stay in front. Deep navy carries structure and authority. Cyan from the ribbon is a focal accent, not a coat of paint: it appears on primary actions, active states, focus rings, and key figures.
 
-TutorConnect should feel like a premium learning company, not a school administration portal. The marketing surface is expressive: oversized type, deep gradients, floating learning objects, and confident motion. The working product is calm: clear hierarchy, predictable controls, readable tables, accessible forms, and no decoration that competes with a task.
+The system deliberately avoids generic AI-UI defaults:
 
-The visual language reinterprets a bold sneaker-landing-page aesthetic for education:
-
-- **Energy without noise:** large type and gradients, but a restrained number of colours.
-- **Depth without skeuomorphism:** soft shadows, translucent surfaces, orbiting shapes.
-- **Motion with purpose:** entrance, hover, and scroll reveals; nothing loops aggressively in the user's peripheral vision.
-- **Education-specific objects:** books, caps, subject marks, calendars, maps, chat, and progress — never sneaker imagery or copied branding.
+- No purple/indigo gradients, gradient text, glow blobs, or glassmorphism.
+- No cream plus terracotta palette, neon dark-mode clichés, or oversized pill clusters.
+- No nested `rounded-2xl` cards, decorative hairline grids, all-caps eyebrows, or monospace micro-labels.
+- No fade-up-on-scroll animation on every section and no decorative `→` on ordinary links.
+- No invented metrics, fake tutors, fake reviews, or filler copy.
 
 ---
 
 ## 2. Colour system
 
-### 2.1 Brand palette
+### 2.1 Logo-derived brand tokens
+
+Extracted from the logo: the cap and tau are deep navy, and the ribbon/tassel is cyan. The exact ribbon tone is used for fills; a slightly deeper accessible tone is used for small accent text and icons on light surfaces.
 
 | Token | Hex | Role |
 |---|---|---|
-| `--brand-purple` | `#4C1D95` | Primary action, deep brand surface |
-| `--brand-violet` | `#6D28D9` | Gradient midpoint, interactive highlight |
-| `--brand-lavender` | `#C4B5FD` | Soft accents, illustrations, tints |
-| `--brand-lavender-soft` | `#F4EFFF` | Section backgrounds, selected states |
-| `--brand-cyan` | `#06B6D4` | Electric accent, focus glow, highlights |
-| `--brand-blue` | `#2563EB` | Secondary accent, informational states |
-| `--brand-navy` | `#120B2E` | Dark surfaces, footer, tutor CTA |
-| `--brand-navy-soft` | `#1D1440` | Cards on dark surfaces |
-| `--brand-ink` | `#211B33` | Primary text |
-| `--brand-ink-muted` | `#665E7A` | Secondary text |
-| `--brand-paper` | `#FBF9FF` | Page background |
-| `--brand-white` | `#FFFFFF` | Cards, inverse text |
+| `--brand-navy` | `#112657` | Primary structural ink: dark panels, footer, tutor CTA bands, dark cards |
+| `--brand-navy-soft` | `#1C3A68` | Secondary navy for cards and borders on dark surfaces |
+| `--brand-ink` | `#112657` | Headings and primary body text on light surfaces |
+| `--brand-ink-muted` | `#596879` | Reference muted ink value; components use `--muted-foreground` |
+| `--brand-aqua` | `#007BAB` | Logo ribbon accent: primary CTAs, active nav/filters, focus rings, key data figures |
+| `--brand-ocean` | `#0076A3` | Accessible accent for text links and icons on light surfaces (`4.78:1` on paper) |
+| `--brand-deep` | `#005E7D` | Hover, pressed, and emphasis states for the cyan accent |
+| `--brand-mist` | `#B9DAEA` | Accent tint, borders, and icons on navy surfaces |
+| `--brand-sky` | `#E9F4F9` | Quiet selected, informational, and icon-tile surfaces |
+| `--brand-paper` | `#F5F8FA` | Low-noise page background |
+| `--brand-white` | `#FFFFFF` | Raised cards, inputs, and inverse text |
 
 ### 2.2 Semantic tokens
 
-| Token | Light value | Usage |
+| Token | Light | Usage |
 |---|---|---|
-| `--background` | `#FBF9FF` | Application background |
-| `--foreground` | `#211B33` | Primary text |
+| `--background` | `#F5F8FA` | Application background |
+| `--foreground` | `#112657` | Primary text |
 | `--card` | `#FFFFFF` | Cards and panels |
-| `--card-foreground` | `#211B33` | Card text |
-| `--popover` | `#FFFFFF` | Menus, popovers |
-| `--primary` | `#4C1D95` | Primary buttons, links |
-| `--primary-foreground` | `#FFFFFF` | Text on primary |
-| `--secondary` | `#F4EFFF` | Soft lavender surfaces |
-| `--secondary-foreground` | `#3B1D78` | Text on secondary |
-| `--muted` | `#F3F0FA` | Muted surfaces |
-| `--muted-foreground` | `#665E7A` | Secondary text |
-| `--accent` | `#E9FDFF` | Cyan-tinted hover/selected |
-| `--accent-foreground` | `#0E4E5C` | Text on accent |
-| `--destructive` | `#DC2626` | Error/destructive |
-| `--border` | `#E6DFF4` | Default borders |
-| `--input` | `#E6DFF4` | Input borders |
-| `--ring` | `#7C3AED` | Focus ring |
-| `--success` | `#15803D` | Success text/icon |
-| `--warning` | `#B45309` | Warning text/icon |
-| `--info` | `#1D4ED8` | Informational text/icon |
+| `--popover` | `#FFFFFF` | Menus, sheets, popovers |
+| `--primary` | `#007BAB` | Primary buttons, active navigation/filters, key accents |
+| `--primary-foreground` | `#FFFFFF` | Text/icons on primary (`4.75:1`) |
+| `--secondary` | `#E9F4F9` | Soft cyan-tinted surfaces |
+| `--secondary-foreground` | `#005E7D` | Text on secondary surfaces |
+| `--muted` | `#EEF3F6` | Muted panels and hover fills |
+| `--muted-foreground` | `#596879` | Secondary text and helper copy |
+| `--accent` | `#E9F4F9` | Selected and soft interactive surfaces |
+| `--accent-foreground` | `#005E7D` | Text on accent surfaces |
+| `--destructive` | `#B42318` | Errors and destructive actions |
+| `--success` | `#1D6B47` | Success text and icons |
+| `--warning` | `#8A5300` | Warning text and icons |
+| `--info` | `#0076A3` | Informational text and icons |
+| `--border` | `#D4DEE5` | Default borders and dividers |
+| `--input` | `#C8D4DD` | Input borders |
+| `--ring` | `#007BAB` | Focus rings and text selection |
+
+Dark theme overrides exist in `src/index.css` under `.dark`, using deeper navy surfaces with lifted cyan tones for contrast.
 
 ### 2.3 Usage rules
 
-- Purple is the brand anchor. Do not introduce orange, pink, or teal families outside the defined palette.
-- Cyan is an accent, not a body-text colour on white (contrast is insufficient). Use cyan on navy or as a decorative fill.
-- Success/warning/error colours are functional and always paired with text or an icon.
-- Long-form marketing sections alternate between paper, light lavender, white, and navy. Do not stack more than two saturated surfaces without a neutral break.
-- Gradients may use purple → violet → cyan. Do not create multi-hue rainbow gradients.
-- Ensure 4.5:1 contrast for body text and 3:1 for large text and UI boundaries.
-
-### 2.4 Gradient recipes
-
-```css
-/* Brand action / hero accent */
-linear-gradient(120deg, #4c1d95 0%, #7c3aed 48%, #06b6d4 100%)
-
-/* Deep surface glow */
-radial-gradient(circle at 25% 20%, rgba(124, 58, 237, 0.55), transparent 45%),
-radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.35), transparent 45%)
-
-/* Soft page wash */
-radial-gradient(circle at 15% 10%, rgba(196, 181, 253, 0.45), transparent 38%),
-radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.18), transparent 34%)
-```
+- Keep roughly 85–90% of a viewport low-noise: paper, white, navy text, slate borders, and muted secondary copy.
+- Use cyan (`primary` / `brand-aqua`) where it earns attention:
+  - primary buttons and the main action in a section or form;
+  - active navigation links, tabs, status filters, and selected date/slot controls;
+  - focus rings and selection highlights;
+  - primary data figures such as dashboard counts, booking summaries, average rating, and completion.
+- Use navy for structure: footer, dark marketing bands, dark feature cards, comparison tray, and own-message bubbles. Do not turn every surface cyan.
+- Success, warning, error, and informational states stay functional and are always paired with text or an icon.
+- No gradients are defined or used. No additional hue families beyond navy, cyan, neutral slate, and semantic status colors.
 
 ---
 
@@ -98,80 +90,70 @@ radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.18), transparent 34%)
 
 | Role | Family | Fallback |
 |---|---|---|
-| Display / headings | Plus Jakarta Sans Variable | `ui-sans-serif`, `system-ui`, `sans-serif` |
-| Body / UI | Inter Variable | `ui-sans-serif`, `system-ui`, `sans-serif` |
+| Display / headings | Bricolage Grotesque Variable | `ui-sans-serif`, `system-ui`, `sans-serif` |
+| Body / UI | Source Sans 3 Variable | `ui-sans-serif`, `system-ui`, `sans-serif` |
 
-Both are self-hosted through `@fontsource-variable/*`; no Google Fonts request at runtime.
+Both are self-hosted through `@fontsource-variable/*`; no Google Fonts request is made at runtime.
 
 ### 3.2 Scale
 
-| Style | Size | Line height | Weight | Tracking |
-|---|---|---|---|---|
-| Display XL (hero) | `clamp(3.4rem, 7vw, 7rem)` | `0.88` | 800 | `-0.055em` |
-| Display L | `clamp(2.6rem, 5vw, 4.5rem)` | `0.95` | 800 | `-0.045em` |
-| Display M | `clamp(2.1rem, 3.6vw, 3.25rem)` | `1.02` | 800 | `-0.035em` |
-| Heading 1 | `2.25rem` / 36 px | `1.1` | 750 | `-0.03em` |
-| Heading 2 | `1.75rem` / 28 px | `1.2` | 700 | `-0.02em` |
-| Heading 3 | `1.25rem` / 20 px | `1.3` | 650 | `-0.01em` |
-| Body L | `1.125rem` / 18 px | `1.7` | 400 | `0` |
-| Body | `1rem` / 16 px | `1.65` | 400 | `0` |
-| Body S | `0.875rem` / 14 px | `1.55` | 400 | `0` |
-| Label | `0.75rem` / 12 px | `1.4` | 650 | `0.08em`, uppercase |
+| Style | Typical classes | Usage |
+|---|---|---|
+| Display | `font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.04em]` | Marketing hero and section titles |
+| Page heading | `font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em]` | Workspace and dashboard pages |
+| Card heading | `font-display text-lg font-bold` | Card and panel titles |
+| Body | `text-sm sm:text-base leading-relaxed` | Reading copy, descriptions |
+| Support | `text-xs sm:text-sm text-muted-foreground` | Helper text and metadata |
+| Label | `text-sm font-semibold text-brand-ocean` | Section qualifiers and field labels |
 
 ### 3.3 Rules
 
-- Marketing pages use display type aggressively; functional pages use Heading 1–3 and Body.
-- Headings use `font-display`; body and controls use `font-sans`.
-- Do not use more than three type sizes in one card.
-- Avoid all-caps for paragraphs. All-caps is reserved for the hero, eyebrow labels, and compact badges.
+- Headings use `font-display`; body, controls, tables, and forms use `font-sans`.
+- Do not use all-caps eyebrows or wide tracking on labels.
+- Avoid micro-labels: body copy stays at 14px or larger on mobile where practical.
 - Numerals in tables and prices use tabular figures where supported.
-- Maximum body line length: `65ch` for prose, narrower for cards.
+- Keep prose near `65ch`; cards stay narrower.
+- Use text-balance on headings and text-pretty on paragraphs, as set in the base layer.
 
 ---
 
 ## 4. Spacing, layout, and shape
 
-### 4.1 Spacing scale
+### 4.1 Layout
 
-Use the Tailwind 4 px scale. Preferred section rhythm:
-
-| Context | Padding |
+| Context | Pattern |
 |---|---|
-| Marketing section | `py-20 sm:py-24 lg:py-32` |
-| Compact page header | `pt-16 pb-12 sm:pt-20 lg:pt-24` |
 | Container | `max-w-7xl`, `px-4 sm:px-6 lg:px-8` |
-| Card interior | `p-6 sm:p-8` |
-| Stack gap | `gap-3` (tight), `gap-6` (standard), `gap-10` (sections) |
-| Grid gap | `gap-4 sm:gap-6 lg:gap-8` |
+| Marketing section | `py-16 sm:py-20 lg:py-24` |
+| Compact page header | `py-8 sm:py-12` |
+| Card interior | `p-4 sm:p-6` to `p-6 sm:p-8` |
+| Stack gap | `gap-3` tight, `gap-5` standard, `gap-10` sections |
+| Grid gap | `gap-3` to `gap-5`, wider on marketing two-column layouts |
 
-### 4.2 Container widths
+Container widths: `max-w-7xl` default, `max-w-4xl` long-form prose, `max-w-3xl` centered intros, `max-w-xl` compact forms.
 
-- `max-w-7xl` (80 rem): default page container.
-- `max-w-4xl` (56 rem): long-form prose and legal pages.
-- `max-w-3xl` (48 rem): centered section intros.
-- `max-w-xl` (36 rem): auth and compact forms.
-
-### 4.3 Radii
+### 4.2 Radii
 
 | Token | Value | Usage |
 |---|---|---|
-| `--radius-sm` | `0.75rem` / 12 px | Inputs, small controls |
-| `--radius-md` | `1rem` / 16 px | Buttons that are not pills, nested cards |
-| `--radius-lg` | `1.5rem` / 24 px | Standard cards |
-| `--radius-xl` | `2rem` / 32 px | Feature cards, panels |
-| `--radius-2xl` | `2.75rem` / 44 px | Hero panels, large surfaces |
-| Pill | `9999px` | Buttons, badges, nav shell |
+| `--radius-sm` | `0.375rem` / 6px | Small chips and controls |
+| `--radius-md` | `0.5rem` / 8px | Inputs and compact controls |
+| `--radius-lg` | `0.625rem` / 10px | Buttons and tabs |
+| `--radius-xl` | `0.875rem` / 14px | Cards, panels, sheets, dialogs |
+| `--radius-2xl` | `1.125rem` / 18px | Reserved for large surfaces |
+| `--radius-3xl` | `1.375rem` / 22px | Reserved for large surfaces |
 
-### 4.4 Shadows
+Use `rounded-lg` for controls and `rounded-xl` for panels/cards. Avoid nested boxes with the same radius and shadow, and avoid pill-shaped buttons.
+
+### 4.3 Depth
 
 | Token | Value | Usage |
 |---|---|---|
-| `--shadow-soft` | `0 18px 45px -24px rgba(46, 16, 101, 0.28)` | Cards |
-| `--shadow-lift` | `0 26px 70px -30px rgba(46, 16, 101, 0.38)` | Hover/elevated panels |
-| `--shadow-glow` | `0 20px 60px -22px rgba(109, 40, 217, 0.55)` | Primary CTA/hero card |
-| `--shadow-inset` | `inset 0 1px 0 rgba(255,255,255,0.18)` | Glass highlights |
+| `--shadow-soft` | `0 1px 2px rgba(17,38,87,.05), 0 6px 16px -12px rgba(17,38,87,.16)` | Cards and raised panels |
+| `--shadow-lift` | `0 2px 4px rgba(17,38,87,.06), 0 18px 36px -20px rgba(17,38,87,.24)` | Sticky/floating bars and elevated panels |
+| `--shadow-inset` | `inset 0 1px 2px rgba(17,38,87,.05)` | Inputs |
 
-Keep shadows soft and purple-tinted, never hard black drop shadows.
+Shadows are quiet and navy-tinted. Interaction changes color, not lift or scale.
 
 ---
 
@@ -179,128 +161,95 @@ Keep shadows soft and purple-tinted, never hard black drop shadows.
 
 ### 5.1 Buttons
 
-- Pill shape by default.
-- Height: 44 px default, 36 px small, 52 px large; 44 px icon minimum.
-- Variants: `default` (purple), `gradient` (brand gradient), `secondary` (lavender), `outline`, `ghost`, `dark`, `link`, `destructive`.
-- Hover: slight darken/brighten, lift 1–2 px; active: press down 1 px.
-- Focus: 3 px brand ring with offset.
-- Pending: spinner + unchanged width where practical; disabled state must remain legible.
-- Icons are 16–18 px and never the only label for a destructive action.
+- Shape: `rounded-lg`, height 40px default, 36px small, 48px large, 40px icon.
+- Variants: `default` (cyan ribbon fill, white text, deep hover), `secondary` (sky tint), `outline` (white with slate border), `ghost`, `dark` (navy), `destructive`, `link`.
+- Hover darkens or tints color only; no hover lift, scale, or gradient.
+- Focus: 3px cyan ring (`ring-ring/30`) plus visible outline.
+- Pending: spinner plus unchanged label where practical; disabled state remains legible.
+- Icons are 16–20px and never the only label for a destructive action.
 
 ### 5.2 Badges
 
-- Pill, 28–32 px tall, 12 px semibold label.
-- Variants: neutral lavender, outline, cyan tint, success, warning, danger, inverse.
-- Badges communicate status, not primary actions. Do not make a badge look like a button.
+- Compact rounded rectangles, 12px semibold text.
+- Variants: primary, secondary (sky), outline, cyan (sky/mist tint), success, warning, destructive, inverse.
+- Badges communicate status and never look like primary buttons.
 
-### 5.3 Cards
+### 5.3 Cards and data
 
-- White or lavender surface, 24–32 px radius, 1 px border, soft shadow.
-- Interactive cards lift 4–6 px on hover and expose a visible focus ring.
-- Cards never contain more than one primary action.
-- Dark cards use navy with white text and a cyan/violet glow.
+- White surface, 1px slate border, `rounded-xl`, `shadow-soft` only on primary panels.
+- Cards do not contain nested identical shadow/radius boxes or more than one primary action.
+- Primary KPI numbers use `text-primary`; supporting totals and labels stay ink/muted.
+- Dark cards use navy with white text and mist accents.
+- Progress rings and primary selections use the cyan accent.
 
 ### 5.4 Navigation
 
-- Desktop: floating glass pill, max-width container, logo left, links center, auth actions right.
-- Signed in on desktop: the center links are replaced by a role-specific workspace search form (student tutors, tutor students, admin user accounts) that submits to the filtered destination via `?q=`; below `lg`, the main header menu Sheet carries the full role workspace links with icons and active states (plus role label/description and Dashboard / Log out actions).
-- Workspace dashboards: sticky role sidebar at `lg` and wider; below `lg`, there is no separate workspace card or second menu button — the main header's outlined rounded-xl menu button opens the same role links in a right-hand Sheet that closes on navigation.
-- Active link: subtle lavender fill plus a purple dot or underline.
-- Mobile: logo + menu button; a Radix Dialog sheet from the right with large links and auth actions. Focus is trapped, Escape closes, and the trigger is restored.
-- Header is sticky with `backdrop-blur` and a translucent paper background.
-- Do not hide primary auth actions on mobile; place them in the sheet.
+- Header: sticky, solid `bg-brand-paper` with a bottom border; no backdrop blur or floating glass pill.
+- Desktop links: active item is a cyan primary pill with white text; inactive links are muted with a soft sky hover.
+- Signed-in desktop header: role-specific workspace search replaces public nav links and submits via `?q=`.
+- Workspace/admin sidebar: sticky role navigation; active item uses the cyan primary fill with white text and icon.
+- Mobile: logo plus outlined menu button opening a right-hand Sheet. Public links show a cyan active text/border treatment; workspace links reuse the sidebar nav. Focus is trapped, Escape closes, and focus returns to the trigger.
+- Skip links focus to navy with white text and remain the first tab stop.
 
 ### 5.5 Forms
 
-- Labels always visible; placeholders are examples, not labels.
-- Input height 44–48 px, 12–16 px radius, 1 px border, clear focus ring.
-- Help text above errors; error text is specific and announced.
+- Labels are always visible; placeholders are examples, not labels.
+- Inputs: 44px height, `rounded-md`, 1px slate border, inset shadow, cyan focus ring.
+- Help text appears above errors; errors are specific and announced.
 - Required fields are marked; optional fields are labelled.
-- Disabled and read-only states are visually distinct.
+- Disabled and read-only states are distinct.
 - Submit buttons show pending state and prevent double submission.
 - Destructive actions use a confirmation dialog with an explicit action label.
 
 ### 5.6 Tabs and accordions
 
-- Tabs use Radix; arrow keys move between triggers; the active trigger has a filled pill.
-- Accordions use Radix; the whole header row is the trigger; chevron rotates.
-- Content animates open/close; reduced motion disables the animation.
+- Radix tabs with arrow-key navigation; the active trigger uses the cyan primary fill.
+- Radix accordions: the full header row is the trigger and the chevron rotates.
+- Reduced motion disables open/close animation.
 
 ### 5.7 Feedback states
 
 | State | Pattern |
 |---|---|
 | Loading | Layout-preserving skeletons or inline spinners; never a blank page |
-| Empty | Icon/illustration + honest explanation + relevant next action |
-| Error | Human-readable summary + retry + support path; no stack traces |
-| Success | Inline confirmation and/or toast; do not rely on colour alone |
-| Unauthorized | Explanation + sign-in/role-appropriate link |
-| Offline | Retry and cached-data indication where possible |
+| Empty | Honest explanation plus a relevant next action |
+| Error | Human-readable summary, retry, and support path; no stack traces |
+| Success | Inline confirmation and/or toast; never color alone |
+| Unauthorized | Explanation plus a sign-in or role-appropriate link |
+| Offline | Retry and cached-data indication where available |
 
 ### 5.8 Toasts
 
-- Sonner, top-center on desktop, top on mobile.
-- Success 4 s, error 7 s, actionable messages include a link.
-- Never use a toast as the only error message for a form field.
+- Sonner, top-center on desktop and top on mobile.
+- Success 4s, error 7s; actionable messages include a link.
+- A toast is never the only error message for a form field.
 
 ### 5.9 Empty states and honesty
 
-The master specification forbids fabricated tutors, reviews, statistics, and testimonials. The design system therefore includes a first-class **honest empty state**:
-
 - State what is not available and why.
-- Offer a real next step (become a tutor, read how verification works, return home).
-- Never use lorem ipsum, fake people, fake ratings, or invented counters in production.
-- A "coming soon" notice is acceptable only during a named development phase and must be removed before launch.
+- Offer a real next step.
+- Never use lorem ipsum, fake people, fake ratings, or invented counters.
+- "Coming soon" notices are allowed only for genuinely pending features and must reflect real status.
 
 ---
 
 ## 6. Motion
 
-### 6.1 Principles
-
-1. Motion explains change: entrance, hierarchy, connection, or feedback.
-2. Marketing may be expressive; dashboards are restrained.
-3. Nothing essential depends on animation.
-4. Respect `prefers-reduced-motion` globally and via `MotionConfig reducedMotion="user"`.
-
-### 6.2 Tokens
-
-| Motion | Duration | Easing |
-|---|---|---|
-| Micro feedback (hover, press) | 150–220 ms | `ease-out` |
-| Standard entrance | 500–650 ms | `[0.22, 1, 0.36, 1]` |
-| Page transition | 300–400 ms | `ease-out` |
-| Hero stagger | 80–120 ms between items | `[0.22, 1, 0.36, 1]` |
-| Ambient float | 6–10 s loop | `ease-in-out` |
-| Background blob | 18–24 s loop | `ease-in-out` |
-
-### 6.3 Patterns
-
-- Hero: staggered fade/translate for eyebrow, heading, copy, CTAs, and proof row.
-- Sections: `whileInView` fade/translate with `once: true`, 20% visibility.
-- Cards: hover lift + shadow, 4–6 px maximum.
-- Page change: fade + 8 px rise, 300 ms; no horizontal slide that hides content.
-- Ambient floating cards: slow y-axis drift, 8–14 px.
-- Background gradients: slow scale/translate, never distracting.
-- Use `LazyMotion` with `domAnimation` and `m` components to keep the bundle lean.
-
-### 6.4 Reduced motion
-
-- Disable transforms, parallax, looping floats, and page slides.
-- Keep opacity changes short or remove them.
-- Ensure anchor scrolling is instant.
-- Test with OS-level reduced motion enabled.
+- Motion explains state change; nothing loops or decorates the background.
+- Scroll-reveal animation has been removed; `Reveal` renders content immediately.
+- Hover and press feedback use color transitions of roughly 150ms.
+- Accordions, dialogs, sheets, and menus use short Radix/Tailwind state animations.
+- `prefers-reduced-motion` globally reduces animation and transition durations to near zero and disables smooth scrolling.
 
 ---
 
-## 7. Iconography and illustration
+## 7. Iconography
 
-- Lucide React only; 16 px for inline, 20 px for controls, 24–32 px for feature icons.
-- Icons are decorative unless they carry meaning; pair with text or an accessible label.
-- Custom illustrations are built from CSS/SVG: orbs, rings, grids, subject tiles, abstract book/cap forms.
-- No stock photos of fake tutors. Real profile photos come from verified users in Phase 3.
-- Subject icons: Mathematics (`Sigma`), Science (`FlaskConical`), Languages (`Languages`), Programming (`Code2`), Test Prep (`Target`), Music (`Music2`), Business (`BriefcaseBusiness`), Art (`Palette`).
-- Illustration containers must scale without clipping at 320 px width.
+- Lucide React only: 16px inline, 20px in controls, 24–32px for feature icons.
+- Icons are decorative unless meaningful; pair them with text or an accessible label.
+- No stock photos of fake tutors; real profile photos come from verified users.
+- Accent icons use `text-brand-ocean` or `text-brand-aqua` on light surfaces and mist on navy.
+- No decorative orbs, grids, blobs, or glow effects.
 
 ---
 
@@ -308,34 +257,33 @@ The master specification forbids fabricated tutors, reviews, statistics, and tes
 
 ### 8.1 Marketing pages
 
-- Hero with oversized display type and a visual composition.
-- Alternating paper/lavender/navy sections.
-- One primary CTA per section; secondary actions are links or outline buttons.
-- Generous whitespace, 65ch prose, bold section intros.
-- Trust cues are factual: verification, privacy, online/in-person, real reviews only.
+- Hero with strong display type, a factual search-preview panel, two clear actions, and a trust strip.
+- Alternate white, paper, sky-tinted, and navy bands.
+- One primary cyan CTA per section; secondary actions are outline or ghost buttons/links.
+- White buttons on navy panels; compensate for the dark surface rather than introducing another accent.
+- Trust cues stay factual: verification, online/in-person, direct messaging, real reviews only.
 
-### 8.2 Workspace pages (Phases 3–9)
+### 8.2 Workspace and admin pages
 
 - Page header: title, one-line description, primary action.
-- Filter/search bar in a bordered panel.
-- Content in cards/tables with consistent 24 px radius and 16–24 px padding.
-- Dashboards use a 12-column grid; side navigation collapses to a sheet on mobile.
-- Booking, messaging, and admin screens prioritize density and legibility over gradients.
-- No decorative blobs behind forms or tables.
+- Filter/search controls in bordered panels; selected filters use cyan primary fill.
+- Content in white bordered cards with `rounded-xl` and crisp spacing.
+- Primary KPI figures use cyan; supporting totals remain ink.
+- Dense tables and forms stay quiet with no decorative backgrounds.
+- Side navigation collapses into the same mobile header sheet.
 
-### 8.3 Auth pages (Phase 2)
+### 8.3 Auth pages
 
-- Split layout on desktop: brand panel (navy/gradient) + form panel (white).
-- Single column on mobile with the brand mark at the top.
-- One task per screen; show role selection before the registration form.
+- Compact, centered single-column layout that fits the tested viewports without scrolling.
+- One task per screen; role selection appears before registration.
 - Clear verification and password-recovery messaging.
+- The auth layout uses paper background, white card, and cyan primary actions.
 
 ### 8.4 System states
 
-- Lazy-route fallback: announced status, centered mark, and reduced-motion-safe spinner.
-- Route error: focused heading, non-technical explanation, reload action, and a safe path home. Never expose stack traces or internal identifiers.
-- Empty state: icon, honest title, what will appear later, and the next action available today.
-- 404 remains a distinct page from a runtime error so support can tell them apart.
+- Lazy-route fallback: announced status and reduced-motion-safe spinner.
+- Route error: focused heading, plain-language explanation, reload, and a safe path home.
+- 404 remains a distinct page from a runtime error.
 
 ---
 
@@ -343,27 +291,27 @@ The master specification forbids fabricated tutors, reviews, statistics, and tes
 
 - Confident, warm, direct. Short sentences. No corporate filler.
 - Use "you" and "your"; avoid "users" in customer-facing copy.
-- Explain what is true today. Do not imply a launched feature that is still a phase.
+- Explain what is true today; never imply unlaunched features are live.
 - Error copy: what happened, why, and how to fix it.
-- Empty copy: what will appear, when, and what the user can do now.
-- Never fabricate testimonials, ratings, tutor counts, or "trusted by" logos.
+- Empty copy: what will appear and what the person can do now.
+- Never fabricate testimonials, ratings, tutor counts, or trust logos.
 
 ---
 
-## 10. Accessibility requirements
+## 10. Accessibility
 
-- Semantic landmarks: one `header`, one `main`, one `footer`; skip link to `#main-content`.
+- Semantic landmarks: one `header`, one `main`, one `footer`; skip link targets `#main-content`.
 - Heading order never skips levels for visual convenience.
-- All interactive elements are keyboard reachable with a visible focus ring.
-- Touch targets at least 44 × 44 px.
-- Dialog/Sheet focus trap and Escape handling via Radix.
-- Form errors linked with `aria-describedby`; required state exposed.
-- Status is never conveyed by colour alone.
-- Images have alt text; decorative illustrations are `aria-hidden`.
-- Body text contrast ≥ 4.5:1; large text/UI ≥ 3:1.
+- All interactive elements are keyboard reachable with a visible cyan focus ring.
+- Touch targets aim for 44 × 44px.
+- Dialog/Sheet focus trap and Escape handling use Radix.
+- Form errors are linked with `aria-describedby`; required state is exposed.
+- Status is never conveyed by color alone.
+- Images have alt text; decorative graphics are `aria-hidden`.
+- Body text contrast ≥ 4.5:1; large text and UI boundaries ≥ 3:1.
 - `prefers-reduced-motion` support is mandatory.
 - Zoom to 200% must not cause horizontal scrolling for text content.
-- Test at 320 px, 390 px, 768 px, 1024 px, 1440 px.
+- Test at 320, 390, 768, 1024, and 1440px.
 
 ---
 
@@ -371,14 +319,14 @@ The master specification forbids fabricated tutors, reviews, statistics, and tes
 
 | Breakpoint | Behaviour |
 |---|---|
-| `< 640px` | Single column, stacked hero, compact cards, sheet navigation, 16 px page padding |
-| `640–1023px` | Two-column grids where content allows, larger type, 24 px gutters |
-| `1024–1279px` | Desktop navigation, three-column feature grids, hero split |
+| `< 640px` | Single column, compact spacing, sheet navigation, 16px page padding |
+| `640–1023px` | Two-column grids where content allows, larger type, 24px gutters |
+| `1024–1279px` | Desktop navigation and sidebars, three-column feature grids, split hero |
 | `≥ 1280px` | Full container, largest display type, generous whitespace |
 
-- Never allow horizontal overflow. Use `min-w-0`, `break-words`, and responsive flex wrapping.
-- Illustrations use aspect ratios and percentage positioning, not fixed pixel widths.
-- Sticky headers must account for mobile safe areas.
+- Never allow horizontal overflow; use `min-w-0`, `break-words`, and responsive wrapping.
+- Sticky headers account for mobile safe areas.
+- `/register` must remain centered and fully visible without vertical scrolling at tested viewports.
 
 ---
 
@@ -386,39 +334,20 @@ The master specification forbids fabricated tutors, reviews, statistics, and tes
 
 ### 12.1 Tokens
 
-- All colours, fonts, radii, and shadows are declared in `src/index.css`.
-- Tailwind v4 maps tokens through `@theme inline` to utilities such as `bg-primary`, `text-muted-foreground`, `shadow-soft`, `font-display`.
-- Components must use semantic tokens, not raw hex values, except inside documented gradient/illustration recipes.
+- All colors, fonts, radii, and shadows are declared in `src/index.css`.
+- Tailwind v4 maps tokens through `@theme inline` to utilities such as `bg-primary`, `text-brand-ocean`, `shadow-soft`, and `font-display`.
+- Components use tokens, not raw hex values, except for documented static assets (`public/favicon.svg`, `public/NewLogo.png`, `public/manifest.webmanifest`, and `index.html` theme color).
+- Primary actions use `bg-primary` / `text-primary`; accent text and icons on light backgrounds use `text-brand-ocean` or `text-primary`; dark panels use `bg-brand-navy`.
+- Focus rings inherit `--ring`, which matches the cyan ribbon accent.
 
 ### 12.2 shadcn/ui
 
 - `components.json` follows the shadcn "new-york" style with CSS variables.
 - Components live in `src/components/ui` and are owned by the project.
-- Radix primitives provide behaviour; Tailwind provides styling.
-- The CLI may be used to add components, but generated code is reviewed and adapted to the token system.
+- Radix primitives provide behavior; Tailwind provides styling.
 
-### 12.3 Motion
+### 12.3 Verification
 
-- `AppProviders` wraps the app in `LazyMotion` + `MotionConfig`.
-- Use `m`, not `motion`, while `strict` is enabled.
-- Shared motion helpers live in `src/components/common/motion.tsx`.
-
-### 12.4 Phase 1 acceptance
-
-- Tokens and fonts render correctly.
-- Navigation is responsive and keyboard accessible.
-- Landing page sections exist in the master-spec order.
-- No fabricated tutors, reviews, or metrics.
-- All routes resolve; no dead links or placeholder buttons.
-- Build, typecheck, lint, and tests pass.
-- Screenshots verified at desktop and mobile widths.
-
-### 12.5 Phase 2 account surfaces
-
-- Auth pages reuse `AuthShell` for the editorial intro and `AuthCard` for the working form; at narrow widths they stack into a single reading order.
-- Fields, labels, hints, and errors use `AuthField`; server errors use `FormAlert`; submit actions use `SubmitButton` with a pending label.
-- An unconfigured backend is always named in a visible notice, and credential controls stay disabled. There is no simulated success state.
-- Account data is limited to real Supabase profile/role values: name, email, role, status, timezone, and member-since date.
-- Verification, suspension, missing-profile, and callback-error states use deliberate holding cards rather than dead ends.
-- Destructive or session-ending actions remain text actions with clear labels; the normal sign-out affects the current browser only.
-- Auth pages were reviewed at 320, 390, 768, 1024, and 1440 px; no horizontal overflow or clipped controls.
+- `npm run check` runs typecheck, lint, unit tests, and production build.
+- `npm run e2e:smoke` runs browser smoke tests across desktop Chromium and mobile Chrome.
+- Public and authenticated smoke assertions intentionally rely on existing headings, honest copy, and responsive fits; preserve their meaning when editing layout.

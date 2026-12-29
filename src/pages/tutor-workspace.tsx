@@ -68,11 +68,11 @@ function CompletionRing({ value }: { value: number }) {
       aria-label={`Profile completion: ${clamped} percent`}
       className="relative flex size-20 shrink-0 items-center justify-center rounded-full"
       style={{
-        background: `conic-gradient(var(--brand-ocean) ${clamped * 3.6}deg, var(--brand-sky) 0deg)`,
+        background: `conic-gradient(var(--brand-aqua) ${clamped * 3.6}deg, var(--brand-sky) 0deg)`,
       }}
     >
       <div className="flex size-16 flex-col items-center justify-center rounded-full bg-white">
-        <span className="font-display text-lg font-bold text-brand-ink">{clamped}%</span>
+        <span className="font-display text-lg font-bold text-primary">{clamped}%</span>
         <span className="text-xs font-medium text-muted-foreground">ready</span>
       </div>
     </div>

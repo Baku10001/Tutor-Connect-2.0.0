@@ -4,45 +4,47 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* TutorConnect palette anchored to the logo's navy and ocean blue.
-     Paper = page background, White = raised surface, Ink = primary text,
-     Slate = borders and secondary text, Ocean = primary accent,
-     Aqua = secondary accent for mode/status details. */
-  --brand-ocean: #0b6478;
-  --brand-deep: #084b5a;
-  --brand-mist: #b9d8df;
-  --brand-sky: #eaf3f5;
-  --brand-aqua: #1c7285;
-  --brand-navy: #14253d;
-  --brand-navy-soft: #1d3452;
-  --brand-ink: #17243a;
+  /* TutorConnect palette extracted from the logo: deep navy cap/tau structure
+     (#112657) and a cyan/teal ribbon accent (#007bab). Surfaces stay clean
+     neutral slate so color carries hierarchy rather than decoration.
+     Paper = page background, White = raised surface, Ink/Navy = structure and
+     headers, Slate = borders and secondary text, Aqua = focal ribbon accent,
+     Ocean = accessible accent text/icon tone, Deep = accent hover/pressed. */
+  --brand-navy: #112657;
+  --brand-navy-soft: #1c3a68;
+  --brand-ink: #112657;
   --brand-ink-muted: #596879;
+  --brand-aqua: #007bab;
+  --brand-ocean: #0076a3;
+  --brand-deep: #005e7d;
+  --brand-mist: #b9daea;
+  --brand-sky: #e9f4f9;
   --brand-paper: #f5f8fa;
   --brand-white: #ffffff;
 
   /* Semantic tokens */
   --background: #f5f8fa;
-  --foreground: #17243a;
+  --foreground: #112657;
   --card: #ffffff;
-  --card-foreground: #17243a;
+  --card-foreground: #112657;
   --popover: #ffffff;
-  --popover-foreground: #17243a;
-  --primary: #0b6478;
+  --popover-foreground: #112657;
+  --primary: #007bab;
   --primary-foreground: #ffffff;
-  --secondary: #eaf3f5;
-  --secondary-foreground: #084b5a;
+  --secondary: #e9f4f9;
+  --secondary-foreground: #005e7d;
   --muted: #eef3f6;
   --muted-foreground: #596879;
-  --accent: #eaf3f5;
-  --accent-foreground: #084b5a;
+  --accent: #e9f4f9;
+  --accent-foreground: #005e7d;
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
   --success: #1d6b47;
   --warning: #8a5300;
-  --info: #0b6478;
+  --info: #0076a3;
   --border: #d4dee5;
   --input: #c8d4dd;
-  --ring: #0b6478;
+  --ring: #007bab;
 
   /* Shape and depth: tighter radii, quiet shadows */
   --radius: 0.625rem;
@@ -52,31 +54,40 @@
   --radius-xl: 0.875rem;
   --radius-2xl: 1.125rem;
   --radius-3xl: 1.375rem;
-  --shadow-soft-raw: 0 1px 2px rgba(20, 37, 61, 0.05), 0 6px 16px -12px rgba(20, 37, 61, 0.16);
-  --shadow-lift-raw: 0 2px 4px rgba(20, 37, 61, 0.06), 0 18px 36px -20px rgba(20, 37, 61, 0.24);
-  --shadow-inset-raw: inset 0 1px 2px rgba(20, 37, 61, 0.05);
+  --shadow-soft-raw: 0 1px 2px rgba(17, 38, 87, 0.05), 0 6px 16px -12px rgba(17, 38, 87, 0.16);
+  --shadow-lift-raw: 0 2px 4px rgba(17, 38, 87, 0.06), 0 18px 36px -20px rgba(17, 38, 87, 0.24);
+  --shadow-inset-raw: inset 0 1px 2px rgba(17, 38, 87, 0.05);
 }
 
 .dark {
-  --background: #0e1a2a;
+  --background: #09162f;
   --foreground: #edf4f7;
-  --card: #16273b;
+  --card: #10213d;
   --card-foreground: #edf4f7;
-  --popover: #16273b;
+  --popover: #10213d;
   --popover-foreground: #edf4f7;
-  --primary: #8ccbd7;
-  --primary-foreground: #0a2833;
-  --secondary: #20364e;
+  --brand-navy: #09162f;
+  --brand-navy-soft: #18335c;
+  --brand-ink: #edf4f7;
+  --brand-aqua: #5cc6e8;
+  --brand-ocean: #6fcbe9;
+  --brand-deep: #3ba7cc;
+  --brand-mist: #3c6e86;
+  --brand-sky: #122b45;
+  --brand-paper: #09162f;
+  --primary: #5cc6e8;
+  --primary-foreground: #052433;
+  --secondary: #18335c;
   --secondary-foreground: #e4f1f4;
-  --muted: #1c3046;
+  --muted: #13284a;
   --muted-foreground: #b3c3cf;
-  --accent: #1d3a45;
+  --accent: #123349;
   --accent-foreground: #dcf2f6;
   --destructive: #f27d72;
   --destructive-foreground: #2b140f;
-  --border: rgba(185, 216, 223, 0.18);
-  --input: rgba(185, 216, 223, 0.24);
-  --ring: #8ccbd7;
+  --border: rgba(185, 218, 234, 0.18);
+  --input: rgba(185, 218, 234, 0.24);
+  --ring: #5cc6e8;
 }
 
 @theme inline {
@@ -170,7 +181,7 @@
   }
 
   ::selection {
-    background: rgba(11, 100, 120, 0.18);
+    background: rgba(0, 123, 171, 0.2);
     color: var(--brand-ink);
   }
 
@@ -182,7 +193,7 @@
   @supports (scrollbar-width: thin) {
     html {
       scrollbar-width: thin;
-      scrollbar-color: #b9d8df transparent;
+      scrollbar-color: #b9daea transparent;
     }
   }
 }
