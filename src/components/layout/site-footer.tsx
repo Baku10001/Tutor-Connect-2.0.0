@@ -40,8 +40,8 @@ export function SiteFooter() {
               right tutor, choose your format, and learn without limits.
             </p>
             <p className="mt-5 text-xs leading-relaxed text-white/50">
-              Social channels are not live yet. In-product reporting is available for safety and
-              content concerns.
+              Social channels are launching soon. In-product reporting is available for safety
+              and content concerns.
             </p>
           </div>
 

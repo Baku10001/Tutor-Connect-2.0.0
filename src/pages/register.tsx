@@ -32,41 +32,42 @@ export function RegisterPage() {
   })
 
   return (
-    <Container className="py-12 sm:py-20">
-      <div className="mx-auto max-w-4xl">
-        <div className="max-w-2xl">
-          <p className="text-sm font-semibold text-brand-ocean">Get started</p>
-          <h1 className="mt-2 font-display text-3xl leading-tight font-bold tracking-[-0.04em] text-brand-ink sm:text-4xl">
+    <Container>
+      <div className="mx-auto w-full max-w-4xl">
+        <div className="text-center">
+          <h1 className="font-display text-2xl leading-tight font-bold tracking-[-0.04em] text-brand-ink sm:text-4xl">
             Join TutorConnect. Choose your path.
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p className="mx-auto mt-2 max-w-2xl text-sm leading-snug text-muted-foreground sm:mt-3 sm:text-base sm:leading-relaxed">
             Student and tutor accounts share one login but lead to different onboarding. Tutor
             profiles are reviewed before they can appear in public search.
           </p>
         </div>
 
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
+        <div className="mt-4 grid gap-2.5 sm:mt-8 sm:gap-4 md:grid-cols-2">
           {roles.map(({ title, subtitle, description, icon: Icon, href }) => (
             <section
               key={subtitle}
-              className="flex flex-col rounded-xl border border-border bg-white p-5 shadow-soft sm:p-6"
+              className="flex flex-col rounded-xl border border-border bg-white p-3.5 shadow-soft sm:p-6"
             >
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-brand-ocean">
-                  <Icon className="size-5" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 sm:gap-3">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-brand-ocean sm:size-10">
+                  <Icon className="size-4 sm:size-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-brand-ink">
+                  <h2 className="font-display text-base font-bold tracking-[-0.02em] text-brand-ink sm:text-lg">
                     {title}
                   </h2>
-                  <p className="mt-0.5 text-xs font-medium text-muted-foreground">{subtitle}</p>
+                  <p className="text-xs font-medium text-muted-foreground">{subtitle}</p>
                 </div>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{description}</p>
+              <p className="mt-2 text-sm leading-snug text-muted-foreground sm:mt-4 sm:leading-relaxed">
+                {description}
+              </p>
 
-              <div className="mt-auto pt-5">
-                <Button asChild className="w-full">
+              <div className="mt-auto pt-3 sm:pt-5">
+                <Button asChild size="sm" className="w-full sm:h-10 sm:text-sm">
                   <Link to={href}>
                     Continue as {href.includes('tutor') ? 'a tutor' : 'a student'}
                     <ArrowRight aria-hidden="true" />
@@ -77,7 +78,7 @@ export function RegisterPage() {
           ))}
         </div>
 
-        <p className="mt-6 text-sm text-muted-foreground">
+        <p className="mt-3 text-center text-sm text-muted-foreground sm:mt-6">
           Already have an account?{' '}
           <Link to="/login" className="font-semibold text-brand-ocean hover:underline">
             Log in

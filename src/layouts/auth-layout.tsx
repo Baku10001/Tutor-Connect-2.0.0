@@ -39,13 +39,13 @@ export function AuthLayout() {
         </Container>
       </header>
 
-      <main id="main-content" className="flex w-full flex-1 items-center py-8 sm:py-12">
+      <main id="main-content" className="flex w-full flex-1 items-center py-3 sm:py-8">
         <Suspense fallback={<PageLoader />}>
           <AnimatedOutlet />
         </Suspense>
       </main>
 
-      <footer className="border-t border-border/80 bg-white py-4">
+      <footer className="border-t border-border/80 bg-white py-3">
         <Container className="flex flex-col gap-1 text-center text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:text-left">
           <p>© {currentYear} TutorConnect</p>
           <p>
