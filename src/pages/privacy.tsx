@@ -232,7 +232,7 @@ export function PrivacyPage() {
       title={
         <>
           Your data.{' '}
-          <span className="block text-gradient">Clear boundaries.</span>
+          <span className="block">Clear boundaries.</span>
         </>
       }
       description="What TutorConnect collects, what becomes public, what stays private, and when a reviewed policy with a working privacy contact will replace this summary."
@@ -245,7 +245,7 @@ export function PrivacyPage() {
             <Link to="/contact">contact page</Link> for the current support status.
           </p>
           <p className="mt-3 text-xs">
-            Development preview · This summary has not received formal privacy or legal review.
+            Development preview, This summary has not received formal privacy or legal review.
           </p>
         </>
       }

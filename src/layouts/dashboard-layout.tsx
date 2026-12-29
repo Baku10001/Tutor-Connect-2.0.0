@@ -19,7 +19,7 @@ export function DashboardLayout() {
     <div className="flex min-h-svh flex-col">
       <a
         href="#main-content"
-        className="focus:bg-brand-navy focus:shadow-lift sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
+        className="focus:bg-brand-navy focus:shadow-lift sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
       >
         Skip to content
       </a>
@@ -29,7 +29,7 @@ export function DashboardLayout() {
           <div className="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-5">
             <aside className="hidden lg:block">
               <div className="sticky top-24 space-y-4">
-                <div className="border-border/80 shadow-soft rounded-2xl border bg-white p-4">
+                <div className="border-border/80 shadow-soft rounded-xl border bg-white p-4">
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="secondary">{workspaceRoleCopy[role].label}</Badge>
                     <ShieldCheck className="size-4 text-green-600" aria-hidden="true" />
@@ -37,11 +37,11 @@ export function DashboardLayout() {
                   <p className="font-display text-brand-ink mt-2.5 truncate text-sm font-bold">
                     {profile?.full_name ?? 'Your account'}
                   </p>
-                  <p className="text-muted-foreground mt-1 text-[11px] leading-relaxed">
+                  <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
                     {workspaceRoleCopy[role].description}
                   </p>
                 </div>
-                <div className="border-border/80 shadow-soft rounded-2xl border bg-white p-3">
+                <div className="border-border/80 shadow-soft rounded-xl border bg-white p-3">
                   <DashboardNav role={role} />
                 </div>
               </div>

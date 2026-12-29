@@ -16,7 +16,7 @@ export function LoginPage() {
       title={
         <>
           Log in to{' '}
-          <span className="block text-gradient">TutorConnect.</span>
+          <span className="block">TutorConnect.</span>
         </>
       }
       description="Sign in to manage bookings, messages, learning progress, and the rest of your account."

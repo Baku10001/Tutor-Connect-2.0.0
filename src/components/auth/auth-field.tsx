@@ -20,11 +20,11 @@ export function AuthField({ label, htmlFor, error, hint, optional, children }: A
       </label>
       {children}
       {error ? (
-        <p id={`${htmlFor}-error`} role="alert" className="text-[11px] font-medium text-destructive">
+        <p id={`${htmlFor}-error`} role="alert" className="text-xs font-medium text-destructive">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${htmlFor}-hint`} className="text-[11px] leading-relaxed text-muted-foreground">
+        <p id={`${htmlFor}-hint`} className="text-xs leading-relaxed text-muted-foreground">
           {hint}
         </p>
       ) : null}

@@ -1,4 +1,4 @@
-import { ArrowUpRight, LogOut, Menu, Search } from 'lucide-react'
+import { LogOut, Menu, Search } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -30,24 +30,14 @@ function DesktopNavLink({ item }: { item: NavItem }) {
       end={item.href === '/' || item.end}
       className={({ isActive }) =>
         cn(
-          'relative rounded-full px-3.5 py-2 text-[0.82rem] font-semibold transition-colors',
+          'rounded-lg px-3 py-2 text-sm font-semibold transition-colors',
           isActive
-            ? 'text-brand-navy'
-            : 'text-muted-foreground hover:bg-secondary/70 hover:text-brand-navy',
+            ? 'bg-brand-sky text-brand-deep'
+            : 'text-muted-foreground hover:bg-brand-sky/70 hover:text-brand-ink',
         )
       }
     >
-      {({ isActive }) => (
-        <span className="relative">
-          {item.label}
-          {isActive ? (
-            <span
-              className="bg-brand-violet absolute -bottom-2 left-1/2 size-1 -translate-x-1/2 rounded-full"
-              aria-hidden="true"
-            />
-          ) : null}
-        </span>
-      )}
+      {item.label}
     </NavLink>
   )
 }
@@ -110,13 +100,13 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="from-brand-paper via-brand-paper/85 sticky top-0 z-50 bg-gradient-to-b to-transparent pt-3 pb-3 sm:pt-4">
+    <header className="sticky top-0 z-50 border-b border-border/80 bg-brand-paper">
       <Container>
-        <div className="shadow-soft flex h-16 items-center justify-between gap-3 rounded-full border border-white/80 bg-white/80 px-3 backdrop-blur-xl backdrop-saturate-150 sm:px-4 lg:px-5">
+        <div className="flex h-16 items-center justify-between gap-3">
           <Link
             to={signedIn ? accountHref : '/'}
             aria-label={signedIn ? 'TutorConnect dashboard' : 'TutorConnect home'}
-            className="focus-visible:ring-ring/45 rounded-full focus-visible:ring-[3px] focus-visible:outline-none"
+            className="rounded-md focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none"
           >
             <Logo />
           </Link>
@@ -140,7 +130,7 @@ export function SiteHeader() {
                 name={workspaceSearch.name}
                 type="search"
                 placeholder={workspaceSearch.placeholder}
-                className="border-border/70 bg-secondary/45 text-brand-ink focus-visible:ring-ring/40 h-10 min-w-0 flex-1 rounded-full border px-4 text-sm transition outline-none focus-visible:ring-[3px]"
+                className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-white px-3 text-sm text-brand-ink transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30"
               />
               <Button
                 type="submit"
@@ -152,7 +142,7 @@ export function SiteHeader() {
               </Button>
             </form>
           ) : (
-            <nav className="hidden items-center gap-0.5 lg:flex" aria-label={desktopNavLabel}>
+            <nav className="hidden items-center gap-1 lg:flex" aria-label={desktopNavLabel}>
               {navItems.map((item) => (
                 <DesktopNavLink key={item.href} item={item} />
               ))}
@@ -179,11 +169,8 @@ export function SiteHeader() {
                 <Button asChild variant="ghost" size="sm">
                   <Link to="/login">Log in</Link>
                 </Button>
-                <Button asChild variant="gradient" size="sm">
-                  <Link to="/register">
-                    Sign up
-                    <ArrowUpRight aria-hidden="true" />
-                  </Link>
+                <Button asChild variant="default" size="sm">
+                  <Link to="/register">Create account</Link>
                 </Button>
               </>
             )}
@@ -194,7 +181,7 @@ export function SiteHeader() {
               <Button
                 variant="outline"
                 size="icon"
-                className="shrink-0 rounded-xl lg:hidden"
+                className="shrink-0 lg:hidden"
                 aria-label="Open navigation menu"
               >
                 <Menu className="size-5" aria-hidden="true" />
@@ -240,16 +227,12 @@ export function SiteHeader() {
                       onClick={() => setMobileNavOpen(false)}
                       className={({ isActive }) =>
                         cn(
-                          'border-border/60 font-display flex items-center justify-between border-b py-4 text-lg font-bold tracking-tight transition-colors',
-                          isActive ? 'text-brand-violet' : 'text-brand-ink hover:text-brand-violet',
+                          'flex items-center justify-between border-b border-border/70 py-4 font-display text-lg font-semibold tracking-tight transition-colors',
+                          isActive ? 'text-brand-ocean' : 'text-brand-ink hover:text-brand-ocean',
                         )
                       }
                     >
                       {item.label}
-                      <ArrowUpRight
-                        className="text-muted-foreground size-4"
-                        aria-hidden="true"
-                      />
                     </NavLink>
                   ))}
                 </nav>
@@ -258,10 +241,9 @@ export function SiteHeader() {
               <SheetFooter>
                 {authLoading ? null : signedIn ? (
                   <>
-                    <Button asChild variant="gradient" size="lg" className="w-full">
+                    <Button asChild variant="default" size="lg" className="w-full">
                       <Link to={accountHref} onClick={() => setMobileNavOpen(false)}>
                         Dashboard
-                        <ArrowUpRight aria-hidden="true" />
                       </Link>
                     </Button>
                     <Button
@@ -277,10 +259,9 @@ export function SiteHeader() {
                   </>
                 ) : (
                   <>
-                    <Button asChild variant="gradient" size="lg" className="w-full">
+                    <Button asChild variant="default" size="lg" className="w-full">
                       <Link to="/register" onClick={() => setMobileNavOpen(false)}>
-                        Create an account
-                        <ArrowUpRight aria-hidden="true" />
+                        Create account
                       </Link>
                     </Button>
                     <Button asChild variant="outline" size="lg" className="w-full">
@@ -290,7 +271,7 @@ export function SiteHeader() {
                     </Button>
                   </>
                 )}
-                <p className="text-muted-foreground pt-2 text-center text-xs leading-relaxed">
+                <p className="text-center text-xs leading-relaxed text-muted-foreground">
                   {isSupabaseConfigured
                     ? 'Secure accounts powered by Supabase Auth.'
                     : 'Authentication backend not configured in this build.'}

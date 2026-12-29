@@ -61,7 +61,7 @@ export function AdminCredentialsDialog({ tutor, onOpenChange }: AdminCredentials
     <Dialog open={Boolean(tutor)} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Credentials · {tutor?.full_name}</DialogTitle>
+          <DialogTitle>Credentials, {tutor?.full_name}</DialogTitle>
           <DialogDescription>
             Review the self-reported qualifications and open each private certificate before marking
             it verified. Verification is audited and visible on the public profile.
@@ -80,7 +80,7 @@ export function AdminCredentialsDialog({ tutor, onOpenChange }: AdminCredentials
           ) : (
             <>
               <section>
-                <h3 className="font-display text-sm font-extrabold text-brand-ink">Qualifications</h3>
+                <h3 className="font-display text-sm font-bold text-brand-ink">Qualifications</h3>
                 {qualifications.length === 0 ? (
                   <p className="mt-2 rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
                     This tutor has not added a qualification yet.
@@ -95,15 +95,15 @@ export function AdminCredentialsDialog({ tutor, onOpenChange }: AdminCredentials
                         <p className="text-xs font-bold text-brand-ink">
                           {qualification.qualification}
                         </p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           {qualification.institution}
                           {qualification.field_of_study
-                            ? ` · ${qualification.field_of_study}`
+                            ? `, ${qualification.field_of_study}`
                             : ''}
-                          {qualification.end_year ? ` · ${qualification.end_year}` : ''}
+                          {qualification.end_year ? `, ${qualification.end_year}` : ''}
                         </p>
                         {qualification.description ? (
-                          <p className="mt-1 text-[11px] leading-relaxed text-brand-ink/75">
+                          <p className="mt-1 text-xs leading-relaxed text-brand-ink/75">
                             {qualification.description}
                           </p>
                         ) : null}
@@ -114,7 +114,7 @@ export function AdminCredentialsDialog({ tutor, onOpenChange }: AdminCredentials
               </section>
 
               <section>
-                <h3 className="font-display text-sm font-extrabold text-brand-ink">Certificates</h3>
+                <h3 className="font-display text-sm font-bold text-brand-ink">Certificates</h3>
                 {certificates.length === 0 ? (
                   <EmptyState
                     icon={FileText}
@@ -137,12 +137,12 @@ export function AdminCredentialsDialog({ tutor, onOpenChange }: AdminCredentials
                                 {certificate.is_verified ? 'Verified' : 'Not verified'}
                               </Badge>
                             </div>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            <p className="mt-0.5 text-xs text-muted-foreground">
                               {certificate.issuer || 'Issuer not provided'}
                               {certificate.issued_at
-                                ? ` · issued ${formatDate(certificate.issued_at)}`
+                                ? `, issued ${formatDate(certificate.issued_at)}`
                                 : ''}
-                              {' · '}
+                              {', '}
                               {certificate.file_name}
                             </p>
                           </div>
@@ -191,8 +191,8 @@ export function AdminCredentialsDialog({ tutor, onOpenChange }: AdminCredentials
           )}
         </div>
 
-        <div className="flex items-start gap-2 rounded-xl bg-brand-lavender-soft/50 p-3 text-[11px] leading-relaxed text-brand-ink/75">
-          <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-brand-violet" aria-hidden="true" />
+        <div className="flex items-start gap-2 rounded-xl bg-brand-sky/50 p-3 text-xs leading-relaxed text-brand-ink/75">
+          <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-brand-ocean" aria-hidden="true" />
           Certificate files are private. Opening one creates a short-lived signed link for this
           administrator only.
         </div>

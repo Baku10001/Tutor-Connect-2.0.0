@@ -92,19 +92,19 @@ export function TutorStudentsPage() {
           {students.map((student) => (
             <li
               key={student.student_id}
-              className="rounded-[1.75rem] border border-border/80 bg-white p-4 shadow-soft sm:p-5"
+              className="rounded-xl border border-border/80 bg-white p-4 shadow-soft sm:p-5"
             >
               <div className="flex items-start gap-3">
                 <Avatar src={student.avatar_url} name={student.full_name} size="md" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-display text-sm font-extrabold text-brand-ink">
+                  <p className="truncate font-display text-sm font-bold text-brand-ink">
                     {student.full_name}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
-                    {student.city || 'City not listed'} · {student.sessions} session
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {student.city || 'City not listed'}, {student.sessions} session
                     {student.sessions === 1 ? '' : 's'}
                   </p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Last session {formatDate(student.last_session_at)}
                   </p>
                 </div>

@@ -163,7 +163,7 @@ export function VerifyEmailPanel() {
     return (
       <AuthCard title="Check your inbox" description="Confirming your account status.">
         <div className="space-y-3" role="status" aria-label="Checking email verification">
-          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-24 w-full rounded-xl" />
           <Skeleton className="h-11 w-full" />
           <Skeleton className="h-13 w-full rounded-full" />
         </div>
@@ -182,7 +182,7 @@ export function VerifyEmailPanel() {
           Supabase project and SMTP provider.
         </p>
         <p className="mt-4 text-xs">
-          <Link to="/login" className="font-semibold text-brand-violet hover:underline">
+          <Link to="/login" className="font-semibold text-brand-ocean hover:underline">
             Return to log in
           </Link>
         </p>
@@ -196,14 +196,12 @@ export function VerifyEmailPanel() {
 
     return (
       <AuthCard title="Email confirmed" description="Your address is verified.">
-        <div className="flex flex-col items-center rounded-2xl border border-dashed border-green-200 bg-green-50/70 p-6 text-center">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-white text-green-700 shadow-sm">
-            <CheckCircle2 className="size-6" aria-hidden="true" />
-          </span>
+        <div className="flex flex-col items-center rounded-xl border border-green-200 bg-green-50 p-6 text-center">
+          <CheckCircle2 className="size-6 text-green-700" aria-hidden="true" />
           <p className="mt-4 font-display text-sm font-bold text-brand-ink">
             Your account is ready
           </p>
-          <p className="mt-1.5 max-w-xs text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-muted-foreground">
             {confirmedEmail
               ? `${confirmedEmail} is confirmed. ${
                   signedIn
@@ -219,7 +217,7 @@ export function VerifyEmailPanel() {
         <Link
           to={signedIn ? '/account' : '/login'}
           state={signedIn ? undefined : { email: confirmedEmail || undefined }}
-          className="mt-5 flex h-11 w-full items-center justify-center rounded-full bg-brand-gradient text-sm font-semibold text-white shadow-glow transition-all hover:brightness-105"
+          className="mt-5 flex h-11 w-full items-center justify-center rounded-lg bg-primary text-sm font-semibold text-white transition-colors hover:bg-brand-deep"
         >
           {signedIn ? 'Continue to your account' : 'Continue to log in'}
         </Link>
@@ -241,23 +239,18 @@ export function VerifyEmailPanel() {
           : 'Enter the address used to create your account.'
       }
     >
-      <div className="mb-5 flex flex-col items-center rounded-2xl border border-dashed border-brand-lavender/60 bg-brand-paper p-6 text-center">
-        <span className="flex size-14 items-center justify-center rounded-2xl bg-white text-brand-violet shadow-sm">
-          <MailCheck className="size-6" aria-hidden="true" />
-        </span>
+      <div className="mb-5 flex flex-col items-center rounded-xl border border-brand-mist bg-brand-paper p-6 text-center">
+        <MailCheck className="size-6 text-brand-ocean" aria-hidden="true" />
         <p className="mt-4 font-display text-sm font-bold text-brand-ink">
           {awaitingConfirmation ? 'Verification link sent' : 'Confirm your address'}
         </p>
-        <p className="mt-1.5 max-w-xs text-[11px] leading-relaxed text-muted-foreground">
+        <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-muted-foreground">
           Links expire and can only be used once. Check your spam folder before requesting another
           message.
         </p>
         {pollingForConfirmation ? (
-          <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-brand-violet">
-            <span className="relative flex size-1.5" aria-hidden="true">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-violet/60 motion-reduce:animate-none" />
-              <span className="relative inline-flex size-1.5 rounded-full bg-brand-violet" />
-            </span>
+          <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-brand-ocean">
+            <span className="size-1.5 shrink-0 rounded-full bg-brand-ocean" aria-hidden="true" />
             This page updates automatically once the address is confirmed, even from another device.
           </p>
         ) : null}
@@ -283,8 +276,8 @@ export function VerifyEmailPanel() {
 
         {authenticated ? (
           <div className="flex items-start gap-3 rounded-xl border border-border/70 bg-brand-paper p-3.5">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-violet" aria-hidden="true" />
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-ocean" aria-hidden="true" />
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Signed in as <strong className="font-semibold text-brand-ink">{accountEmail}</strong>.
               Verification must be completed for this address.
             </p>
@@ -318,7 +311,7 @@ export function VerifyEmailPanel() {
         </SubmitButton>
 
         <p className="text-center text-xs">
-          <Link to="/login" className="font-semibold text-muted-foreground hover:text-brand-violet">
+          <Link to="/login" className="font-semibold text-muted-foreground hover:text-brand-ocean">
             Return to log in
           </Link>
         </p>

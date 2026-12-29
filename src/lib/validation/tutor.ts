@@ -1,5 +1,14 @@
 import { z } from 'zod'
 
+import {
+  profileEmailSchema,
+  profileNameSchema,
+  profilePhoneSchema,
+} from '@/lib/validation/common'
+
+const toOptionalNumber = (value: unknown) =>
+  value === '' || value === null || value === undefined ? null : Number(value)
+
 const emptyToNull = (value: unknown) => {
   if (value === '' || value === null || value === undefined) return null
   return value
@@ -8,34 +17,18 @@ const emptyToNull = (value: unknown) => {
 const optionalText = (max: number) =>
   z.preprocess(emptyToNull, z.string().trim().max(max).nullable())
 
-const optionalInteger = (min: number, max: number) =>
-  z.preprocess(
-    (value) => (value === '' || value === null || value === undefined ? null : Number(value)),
-    z.number().int().min(min).max(max).nullable(),
-  )
+const optionalNumber = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(toOptionalNumber, schema.nullable())
 
-const optionalPositive = () =>
-  z.preprocess(
-    (value) => (value === '' || value === null || value === undefined ? null : Number(value)),
-    z.number().positive().max(1000000).nullable(),
-  )
+const optionalInteger = (min: number, max: number) =>
+  optionalNumber(z.number().int().min(min).max(max))
+
+const optionalPositive = () => optionalNumber(z.number().positive().max(1000000))
 
 export const tutorBasicsSchema = z.object({
-  full_name: z.string().trim().min(2, 'Use at least 2 characters.').max(120),
-  phone: z
-    .string()
-    .trim()
-    .max(20)
-    .refine((value) => value === '' || /^[+0-9 ()-]{7,20}$/.test(value), {
-      message: 'Use 7–20 digits and standard phone symbols.',
-    }),
-  alternate_email: z
-    .string()
-    .trim()
-    .max(254)
-    .refine((value) => value === '' || z.string().email().safeParse(value).success, {
-      message: 'Enter a valid email address.',
-    }),
+  full_name: profileNameSchema,
+  phone: profilePhoneSchema,
+  alternate_email: profileEmailSchema,
   city: optionalText(120),
   area: optionalText(160),
   timezone: z.string().trim().min(1).max(80),
@@ -82,9 +75,8 @@ export type QualificationValues = z.infer<typeof qualificationSchema>
 export const teachingModeSchema = z
   .object({
     is_enabled: z.boolean(),
-    hourly_rate: z.preprocess(
-      (value) => (value === '' || value === null || value === undefined ? null : Number(value)),
-      z.number().positive('Enter a rate greater than zero.').max(1000000).nullable(),
+    hourly_rate: optionalNumber(
+      z.number().positive('Enter a rate greater than zero.').max(1000000),
     ),
     default_duration_minutes: z.coerce.number().int().min(30).max(240),
     min_duration_minutes: z.coerce.number().int().min(30).max(240),
@@ -167,23 +159,3 @@ export const certificateSchema = z.object({
 })
 
 export type CertificateValues = z.infer<typeof certificateSchema>
-
-export const reviewSchema = z.object({
-  rating: z.coerce.number().int().min(1, 'Choose a rating.').max(5),
-  review_text: z.string().trim().max(2000),
-})
-
-export type ReviewValues = z.infer<typeof reviewSchema>
-
-export const bookingRequestSchema = z.object({
-  teaching_mode_id: z.string().min(1, 'Choose a teaching mode.'),
-  subject_id: z.string().min(1, 'Choose a subject.'),
-  education_level_id: z.string(),
-  starts_at: z.string().min(1, 'Choose a start time.'),
-  duration_minutes: z.coerce.number().int().min(30).max(240),
-  location_type: z.enum(['online', 'student_place', 'tutor_place', 'external']),
-  location_text: z.string().trim().max(500),
-  student_notes: z.string().trim().max(1000),
-})
-
-export type BookingRequestValues = z.infer<typeof bookingRequestSchema>

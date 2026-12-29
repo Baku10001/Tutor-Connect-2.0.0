@@ -124,12 +124,12 @@ export function AdminReportsPage() {
             {rows.map((report) => (
               <li
                 key={report.id}
-                className="rounded-[1.75rem] border border-border/80 bg-white p-4 shadow-soft sm:p-5"
+                className="rounded-xl border border-border/80 bg-white p-4 shadow-soft sm:p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-display text-sm font-extrabold text-brand-ink">
+                      <p className="font-display text-sm font-bold text-brand-ink">
                         {report.reason}
                       </p>
                       <Badge
@@ -147,19 +147,19 @@ export function AdminReportsPage() {
                       </Badge>
                       <Badge variant="outline">{report.target_type}</Badge>
                     </div>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
-                      Reported by {report.reporter_name} · {formatDateTime(report.created_at)}
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Reported by {report.reporter_name}, {formatDateTime(report.created_at)}
                     </p>
                     {report.details ? (
                       <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-muted-foreground">
                         {report.details}
                       </p>
                     ) : null}
-                    <p className="mt-2 font-mono text-[10px] text-muted-foreground">
+                    <p className="mt-2 font-mono text-xs text-muted-foreground">
                       Target: {report.target_id}
                     </p>
                     {report.resolution_note ? (
-                      <p className="mt-2 rounded-lg bg-brand-paper/70 p-2 text-[11px] text-brand-ink/80">
+                      <p className="mt-2 rounded-lg bg-brand-paper/70 p-2 text-xs text-brand-ink/80">
                         Resolution: {report.resolution_note}
                       </p>
                     ) : null}

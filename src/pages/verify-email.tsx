@@ -16,7 +16,7 @@ export function VerifyEmailPage() {
       title={
         <>
           One click to{' '}
-          <span className="block text-gradient">confirm it’s you.</span>
+          <span className="block">confirm it’s you.</span>
         </>
       }
       description="Every new account confirms its email address before protected account features unlock. Verification links expire, and unverified accounts cannot publish a tutor profile."

@@ -119,10 +119,10 @@ export function AdminStatsPage() {
         ].map(([label, value]) => (
           <div
             key={label}
-            className="rounded-2xl border border-border/70 bg-white p-4 shadow-soft"
+            className="rounded-xl border border-border/70 bg-white p-4 shadow-soft"
           >
-            <p className="font-display text-3xl font-extrabold text-brand-ink">{value}</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">{label}</p>
+            <p className="font-display text-3xl font-bold text-brand-ink">{value}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{label}</p>
           </div>
         ))}
       </div>
@@ -131,10 +131,10 @@ export function AdminStatsPage() {
         {groups.map((group) => (
           <section
             key={group.title}
-            className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft"
+            className="rounded-xl border border-border/80 bg-white p-5 shadow-soft"
           >
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-base font-extrabold text-brand-ink">
+              <h2 className="font-display text-base font-bold text-brand-ink">
                 {group.title}
               </h2>
               <Button asChild variant="ghost" size="sm">
@@ -156,8 +156,8 @@ export function AdminStatsPage() {
         ))}
       </div>
 
-      <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft">
-        <h2 className="font-display text-base font-extrabold text-brand-ink">
+      <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft">
+        <h2 className="font-display text-base font-bold text-brand-ink">
           Completion and safety ratios
         </h2>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -171,7 +171,7 @@ export function AdminStatsPage() {
             Flagged reviews {percent(stats.flagged_reviews, stats.total_reviews)}
           </Badge>
         </div>
-        <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
           Ratios use the same live counts shown above. A zero denominator is displayed as 0%, never
           as an invented baseline.
         </p>

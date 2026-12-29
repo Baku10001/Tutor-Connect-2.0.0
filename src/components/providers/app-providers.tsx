@@ -34,7 +34,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
               toastOptions={{
                 classNames: {
                   toast:
-                    'font-sans rounded-2xl border-border/80 bg-white text-foreground shadow-lift',
+                    'font-sans rounded-xl border-border bg-white text-foreground shadow-lift',
                   title: 'font-display font-bold',
                   description: 'text-muted-foreground',
                 },

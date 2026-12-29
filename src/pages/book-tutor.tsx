@@ -10,7 +10,6 @@ import {
   MapPin,
   MonitorSmartphone,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -234,11 +233,11 @@ export function BookTutorPage() {
   if (createdId) {
     return (
       <Container className="py-12 sm:py-16">
-        <div className="mx-auto max-w-xl rounded-[2rem] border border-border/80 bg-white p-6 text-center shadow-soft sm:p-10">
-          <span className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-green-50 text-green-700">
+        <div className="mx-auto max-w-xl rounded-xl border border-border/80 bg-white p-6 text-center shadow-soft sm:p-10">
+          <span className="mx-auto flex size-16 items-center justify-center rounded-xl bg-green-50 text-green-700">
             <CheckCircle2 className="size-8" aria-hidden="true" />
           </span>
-          <h1 className="mt-5 font-display text-2xl font-extrabold text-brand-ink sm:text-3xl">
+          <h1 className="mt-5 font-display text-2xl font-bold text-brand-ink sm:text-3xl">
             Request sent
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -247,11 +246,8 @@ export function BookTutorPage() {
             notifications.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button asChild variant="gradient">
-              <Link to="/student/bookings">
-                View my bookings
-                <Sparkles aria-hidden="true" />
-              </Link>
+            <Button asChild variant="default">
+              <Link to="/student/bookings">View my bookings</Link>
             </Button>
             <Button asChild variant="outline">
               <Link to={`/tutors/${tutor.tutor_id}`}>Back to profile</Link>
@@ -277,7 +273,7 @@ export function BookTutorPage() {
     <Container className="py-8 sm:py-12">
       <Link
         to={`/tutors/${tutor.tutor_id}`}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-brand-violet"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-brand-ocean"
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />
         Back to {tutor.full_name}
@@ -285,10 +281,10 @@ export function BookTutorPage() {
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-bold tracking-[0.2em] text-brand-violet uppercase">
+          <p className="text-xs font-bold text-brand-ocean">
             Booking request
           </p>
-          <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-brand-ink sm:text-3xl">
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-brand-ink sm:text-3xl">
             Choose a real availability slot
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
@@ -312,8 +308,8 @@ export function BookTutorPage() {
           }}
           noValidate
         >
-          <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-6">
-            <h2 className="font-display text-lg font-extrabold text-brand-ink">1. Service</h2>
+          <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-6">
+            <h2 className="font-display text-lg font-bold text-brand-ink">1. Service</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               Rates are independent per mode. Choose the format that fits how you learn.
             </p>
@@ -333,27 +329,27 @@ export function BookTutorPage() {
                       aria-checked={selected}
                       onClick={() => setModeId(mode.id)}
                       className={cn(
-                        'rounded-2xl border p-4 text-left transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none',
+                        'rounded-xl border p-4 text-left transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none',
                         selected
-                          ? 'border-brand-violet bg-brand-lavender-soft/70'
-                          : 'border-border bg-white hover:border-brand-lavender',
+                          ? 'border-brand-ocean bg-brand-sky/70'
+                          : 'border-border bg-white hover:border-brand-mist',
                       )}
                     >
                       <span className="flex items-center gap-1.5 text-sm font-bold text-brand-ink">
                         {mode.mode === 'online' ? (
-                          <MonitorSmartphone className="size-4 text-brand-violet" aria-hidden="true" />
+                          <MonitorSmartphone className="size-4 text-brand-ocean" aria-hidden="true" />
                         ) : (
-                          <MapPin className="size-4 text-brand-cyan" aria-hidden="true" />
+                          <MapPin className="size-4 text-brand-aqua" aria-hidden="true" />
                         )}
                         {teachingModeLabels[mode.mode]}
                       </span>
-                      <span className="mt-1 block font-display text-lg font-extrabold text-brand-ink">
+                      <span className="mt-1 block font-display text-lg font-bold text-brand-ink">
                         {formatMoney(mode.hourly_rate, mode.currency)}
-                        <span className="ml-1 font-sans text-[10px] font-medium text-muted-foreground">
+                        <span className="ml-1 font-sans text-xs font-medium text-muted-foreground">
                           /hour
                         </span>
                       </span>
-                      <span className="mt-1 block text-[11px] text-muted-foreground">
+                      <span className="mt-1 block text-xs text-muted-foreground">
                         {mode.min_duration_minutes}–{mode.max_duration_minutes} minute sessions
                       </span>
                     </button>
@@ -433,8 +429,8 @@ export function BookTutorPage() {
             </FormField>
           </section>
 
-          <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-6">
-            <h2 className="font-display text-lg font-extrabold text-brand-ink">2. Date and time</h2>
+          <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-6">
+            <h2 className="font-display text-lg font-bold text-brand-ink">2. Date and time</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               Tutor timezone: {tutor.timezone}. Your account timezone: {userTimezone}.
             </p>
@@ -456,14 +452,14 @@ export function BookTutorPage() {
                       'flex min-w-14 shrink-0 flex-col items-center rounded-xl border px-2.5 py-2 text-center transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none',
                       selected
                         ? 'border-brand-navy bg-brand-navy text-white'
-                        : 'border-border bg-white text-brand-ink hover:border-brand-lavender',
+                        : 'border-border bg-white text-brand-ink hover:border-brand-mist',
                     )}
                   >
-                    <span className="text-[9px] font-bold tracking-wider uppercase opacity-70">
+                    <span className="text-xs font-bold opacity-70">
                       {format(day, 'EEE')}
                     </span>
-                    <span className="font-display text-base font-extrabold">{format(day, 'd')}</span>
-                    <span className="text-[9px] opacity-70">{format(day, 'MMM')}</span>
+                    <span className="font-display text-base font-bold">{format(day, 'd')}</span>
+                    <span className="text-xs opacity-70">{format(day, 'MMM')}</span>
                   </button>
                 )
               })}
@@ -485,7 +481,7 @@ export function BookTutorPage() {
                   setStartsAt('')
                 }}
               />
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {format(parseISO(`${date}T12:00:00`), 'EEEE, d MMMM yyyy')}
               </span>
             </div>
@@ -517,8 +513,8 @@ export function BookTutorPage() {
                 </div>
               ) : (
                 <>
-                  <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                    {slots.length} start time{slots.length === 1 ? '' : 's'} · shown in tutor timezone
+                  <p className="text-xs font-semibold tracking-wide text-muted-foreground">
+                    {slots.length} start time{slots.length === 1 ? '' : 's'}, shown in tutor timezone
                   </p>
                   <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Choose a start time">
                     {slots.map((slot) => (
@@ -531,8 +527,8 @@ export function BookTutorPage() {
                         className={cn(
                           'rounded-xl border px-2 py-2 text-xs font-semibold transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none',
                           startsAt === slot.startsAt
-                            ? 'border-brand-violet bg-brand-violet text-white'
-                            : 'border-border bg-white text-brand-ink hover:border-brand-lavender',
+                            ? 'border-brand-ocean bg-brand-ocean text-white'
+                            : 'border-border bg-white text-brand-ink hover:border-brand-mist',
                         )}
                       >
                         {slot.label}
@@ -544,8 +540,8 @@ export function BookTutorPage() {
             </div>
           </section>
 
-          <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-6">
-            <h2 className="font-display text-lg font-extrabold text-brand-ink">3. Where and what</h2>
+          <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-6">
+            <h2 className="font-display text-lg font-bold text-brand-ink">3. Where and what</h2>
             <div className="mt-4 grid gap-3">
               {isInPerson ? (
                 <FormField label="Arrangement" htmlFor="booking-location" required>
@@ -567,7 +563,7 @@ export function BookTutorPage() {
                 </FormField>
               ) : (
                 <div className="rounded-xl bg-secondary/70 p-3 text-xs text-brand-ink">
-                  <MonitorSmartphone className="mr-1.5 inline size-3.5 text-brand-violet" aria-hidden="true" />
+                  <MonitorSmartphone className="mr-1.5 inline size-3.5 text-brand-ocean" aria-hidden="true" />
                   Online session. The classroom link is shared after the tutor accepts.
                 </div>
               )}
@@ -624,13 +620,13 @@ export function BookTutorPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="max-w-md text-[11px] leading-relaxed text-muted-foreground">
+            <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
               Sending this request notifies the tutor. No payment is collected by TutorConnect; the
               lesson fee is agreed directly. The agreed rate is stored on the booking.
             </p>
             <Button
               type="submit"
-              variant="gradient"
+              variant="default"
               size="lg"
               disabled={
                 bookingMutation.isPending ||
@@ -651,11 +647,11 @@ export function BookTutorPage() {
         </form>
 
         <aside className="hidden space-y-4 lg:sticky lg:top-24 lg:block">
-          <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-white p-4 shadow-soft">
+          <div className="flex items-center gap-3 rounded-xl border border-border/80 bg-white p-4 shadow-soft">
             <Avatar src={tutor.avatar_url} name={tutor.full_name} size="md" />
             <div className="min-w-0">
               <p className="truncate font-display text-sm font-bold text-brand-ink">{tutor.full_name}</p>
-              <p className="truncate text-[11px] text-muted-foreground">
+              <p className="truncate text-xs text-muted-foreground">
                 {tutor.headline || 'Verified TutorConnect tutor'}
               </p>
             </div>
@@ -721,9 +717,9 @@ function BookingSummary({
     : null
 
   return (
-    <div className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft">
-      <h2 className="font-display text-base font-extrabold text-brand-ink">Booking summary</h2>
-      <p className="mt-1 text-[11px] text-muted-foreground">
+    <div className="rounded-xl border border-border/80 bg-white p-5 shadow-soft">
+      <h2 className="font-display text-base font-bold text-brand-ink">Booking summary</h2>
+      <p className="mt-1 text-xs text-muted-foreground">
         Nothing is charged or confirmed until the tutor accepts.
       </p>
       <dl className="mt-4 space-y-2.5 text-xs">
@@ -741,7 +737,7 @@ function BookingSummary({
           <dt className="text-muted-foreground">Subject</dt>
           <dd className="text-right font-semibold text-brand-ink">
             {subjectName ?? 'Choose a subject'}
-            {levelName ? ` · ${levelName}` : ''}
+            {levelName ? `, ${levelName}` : ''}
           </dd>
         </div>
         <div className="flex justify-between gap-3">
@@ -774,12 +770,12 @@ function BookingSummary({
         ) : null}
         <div className="flex items-baseline justify-between gap-3 border-t border-border/70 pt-2.5">
           <dt className="font-semibold text-brand-ink">Estimated total</dt>
-          <dd className="text-right font-display text-lg font-extrabold text-brand-ink">
+          <dd className="text-right font-display text-lg font-bold text-brand-ink">
             {formatMoney(total, currency)}
           </dd>
         </div>
       </dl>
-      <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
         Times are converted to your timezone ({userTimezone}) above. The tutor sees the same instant
         in theirs.
       </p>

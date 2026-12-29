@@ -159,21 +159,21 @@ export function TutorProgressPage() {
                   return (
                     <li
                       key={record.id}
-                      className="rounded-[1.75rem] border border-border/80 bg-white p-4 shadow-soft sm:p-5"
+                      className="rounded-xl border border-border/80 bg-white p-4 shadow-soft sm:p-5"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <p className="text-[10px] font-bold tracking-[0.14em] text-brand-violet uppercase">
+                          <p className="text-xs font-bold text-brand-ocean">
                             {formatDate(record.recorded_on)}
                           </p>
-                          <h2 className="mt-1 font-display text-base font-extrabold text-brand-ink">
+                          <h2 className="mt-1 font-display text-base font-bold text-brand-ink">
                             {record.student?.full_name ?? 'Student'}
                           </h2>
                           <div className="mt-1 flex flex-wrap items-center gap-1.5">
                             {record.subjects?.name ? (
                               <Badge variant="secondary">{record.subjects.name}</Badge>
                             ) : null}
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               {record.topics_covered ?? record.lesson_summary ?? 'Lesson record'}
                             </span>
                           </div>
@@ -210,7 +210,7 @@ export function TutorProgressPage() {
                           .filter(([, value]) => Boolean(value))
                           .map(([label, value]) => (
                             <div key={label} className="rounded-xl bg-brand-paper/60 p-3">
-                              <p className="text-[10px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
+                              <p className="text-xs font-bold text-muted-foreground">
                                 {label}
                               </p>
                               <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-brand-ink/80">
@@ -231,11 +231,11 @@ export function TutorProgressPage() {
               event.preventDefault()
               createMutation.mutate()
             }}
-            className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft xl:sticky xl:top-24"
+            className="rounded-xl border border-border/80 bg-white p-5 shadow-soft xl:sticky xl:top-24"
             noValidate
           >
-            <h2 className="flex items-center gap-1.5 font-display text-lg font-extrabold text-brand-ink">
-              <Plus className="size-4 text-brand-violet" aria-hidden="true" />
+            <h2 className="flex items-center gap-1.5 font-display text-lg font-bold text-brand-ink">
+              <Plus className="size-4 text-brand-ocean" aria-hidden="true" />
               New record
             </h2>
             <div className="mt-4 space-y-3">
@@ -339,7 +339,7 @@ export function TutorProgressPage() {
             </div>
             <Button
               type="submit"
-              variant="gradient"
+              variant="default"
               className="mt-4 w-full"
               disabled={createMutation.isPending || (studentsQuery.data ?? []).length === 0}
             >
@@ -351,7 +351,7 @@ export function TutorProgressPage() {
               Save record
             </Button>
             {(studentsQuery.data ?? []).length === 0 ? (
-              <p className="mt-2 text-[10px] text-amber-800">
+              <p className="mt-2 text-xs text-amber-800">
                 You need a student with an accepted booking before recording progress.
               </p>
             ) : null}

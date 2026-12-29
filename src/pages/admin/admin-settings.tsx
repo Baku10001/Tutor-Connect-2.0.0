@@ -118,7 +118,7 @@ export function AdminSettingsPage() {
           {rows.map((setting) => (
             <li
               key={setting.key}
-              className="rounded-2xl border border-border/80 bg-white p-4 shadow-soft"
+              className="rounded-xl border border-border/80 bg-white p-4 shadow-soft"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -129,12 +129,12 @@ export function AdminSettingsPage() {
                     </Badge>
                   </div>
                   {setting.description ? (
-                    <p className="mt-1 text-[11px] text-muted-foreground">{setting.description}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{setting.description}</p>
                   ) : null}
-                  <pre className="mt-2 max-h-28 overflow-auto rounded-lg bg-brand-paper/70 p-2 text-[10px] text-brand-ink/75">
+                  <pre className="mt-2 max-h-28 overflow-auto rounded-lg bg-brand-paper/70 p-2 text-xs text-brand-ink/75">
                     {prettyValue(setting.value)}
                   </pre>
-                  <p className="mt-1 text-[10px] text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Updated {formatDateTime(setting.updated_at)}
                   </p>
                 </div>
@@ -214,7 +214,7 @@ export function AdminSettingsPage() {
               <label className="flex items-center gap-2 rounded-xl border border-border bg-brand-paper/60 p-3 text-xs font-medium text-brand-ink">
                 <input
                   type="checkbox"
-                  className="size-4 accent-brand-violet"
+                  className="size-4 accent-brand-ocean"
                   checked={draft.isPublic}
                   onChange={(event) => setDraft({ ...draft, isPublic: event.target.checked })}
                 />

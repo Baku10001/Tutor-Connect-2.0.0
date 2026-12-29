@@ -21,7 +21,7 @@ export function Pagination({ page, pageSize, total, onPageChange, className }: P
       className={cn('flex flex-wrap items-center justify-between gap-3', className)}
     >
       <p className="text-xs text-muted-foreground">
-        Page <span className="font-semibold text-brand-ink">{page}</span> of {pageCount} ·{' '}
+        Page <span className="font-semibold text-brand-ink">{page}</span> of {pageCount},{' '}
         {total.toLocaleString()} {total === 1 ? 'result' : 'results'}
       </p>
       <div className="flex items-center gap-2">

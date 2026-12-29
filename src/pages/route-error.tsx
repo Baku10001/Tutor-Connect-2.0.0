@@ -22,42 +22,30 @@ export function RouteErrorPage() {
   }, [])
 
   return (
-    <div className="relative isolate flex min-h-svh flex-col overflow-hidden bg-brand-paper">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-40 -left-24 size-[30rem] rounded-full bg-brand-lavender/30 blur-3xl" />
-        <div className="absolute top-1/3 -right-32 size-[28rem] rounded-full bg-brand-cyan/10 blur-3xl" />
-        <div className="absolute inset-0 bg-grid-fine opacity-50 mask-fade-b" />
-      </div>
-
-      <header className="border-b border-border/60 bg-white/55 backdrop-blur-md">
+    <div className="flex min-h-svh flex-col bg-brand-paper">
+      <header className="border-b border-border bg-white">
         <Container className="flex h-20 items-center justify-between gap-4">
           <Link
             to="/"
             aria-label="TutorConnect home"
-            className="rounded-full focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45"
+            className="rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none"
           >
             <Logo />
           </Link>
-          <p className="text-[11px] font-bold tracking-[0.18em] text-muted-foreground uppercase">
-            Secure account platform
-          </p>
+          <p className="text-sm font-medium text-muted-foreground">Secure account platform</p>
         </Container>
       </header>
 
       <main className="flex flex-1 items-center py-16 sm:py-20">
         <Container>
-          <div className="mx-auto max-w-2xl rounded-[2rem] border border-border/80 bg-white/85 p-8 text-center shadow-lift backdrop-blur-sm sm:p-12">
-            <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
-              <AlertTriangle className="size-6" aria-hidden="true" />
-            </span>
+          <div className="mx-auto max-w-2xl rounded-xl border border-border bg-white p-8 text-center shadow-soft sm:p-12">
+            <AlertTriangle className="mx-auto size-7 text-amber-700" aria-hidden="true" />
 
-            <p className="mt-6 text-[11px] font-bold tracking-[0.18em] text-brand-violet uppercase">
-              Page loading issue
-            </p>
+            <p className="mt-5 text-sm font-semibold text-brand-ocean">Page loading issue</p>
             <h1
               ref={headingRef}
               tabIndex={-1}
-              className="mt-3 font-display text-3xl font-extrabold tracking-[-0.04em] text-brand-ink focus:outline-none sm:text-4xl"
+              className="mt-2 font-display text-3xl font-bold tracking-[-0.04em] text-brand-ink focus-visible:ring-[3px] focus-visible:ring-ring/40 sm:text-4xl"
             >
               This page hit a snag.
             </h1>
@@ -69,7 +57,7 @@ export function RouteErrorPage() {
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Button
                 type="button"
-                variant="gradient"
+                variant="default"
                 size="lg"
                 onClick={() => window.location.reload()}
               >
@@ -91,9 +79,9 @@ export function RouteErrorPage() {
         </Container>
       </main>
 
-      <footer className="border-t border-border/60 bg-white/40 py-5">
+      <footer className="border-t border-border bg-white py-5">
         <Container className="text-center text-xs text-muted-foreground">
-          <p>TutorConnect · Secure accounts</p>
+          <p>TutorConnect. Secure accounts.</p>
         </Container>
       </footer>
     </div>

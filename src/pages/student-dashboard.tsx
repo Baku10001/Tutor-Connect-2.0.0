@@ -6,9 +6,9 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock3,
+  GraduationCap,
   Heart,
   Search,
-  Sparkles,
   Target,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -51,7 +51,7 @@ export function StudentDashboardPage() {
           description="Your workspace is ready. Connect the backend to load real bookings, saved tutors, and notifications."
         />
         <EmptyState
-          icon={Sparkles}
+          icon={GraduationCap}
           title="No placeholder statistics"
           description="TutorConnect does not invent upcoming sessions or progress. Link the Supabase project and sign in to see your real account data."
           action={
@@ -87,7 +87,7 @@ export function StudentDashboardPage() {
         title="Student overview"
         description="Your next session, real booking status, and the tutors you chose to keep in one place."
         actions={
-          <Button asChild variant="gradient">
+          <Button asChild variant="default">
             <Link to="/find-tutors">
               <Search aria-hidden="true" />
               Find a tutor
@@ -97,14 +97,12 @@ export function StudentDashboardPage() {
       />
 
       {needsOnboarding ? (
-        <div className="flex flex-col gap-3 rounded-2xl border border-brand-lavender/70 bg-brand-lavender-soft/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-brand-mist bg-brand-sky p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-white text-brand-violet">
-              <Target className="size-4" aria-hidden="true" />
-            </span>
+            <Target className="mt-0.5 size-4 shrink-0 text-brand-ocean" aria-hidden="true" />
             <div>
               <p className="font-display text-sm font-bold text-brand-ink">Finish your learning profile</p>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <p className="mt-0.5 text-sm text-brand-ink/70">
                 Choose your education level and goals. It takes less than a minute.
               </p>
             </div>
@@ -118,7 +116,7 @@ export function StudentDashboardPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid overflow-hidden rounded-xl border border-border bg-white sm:grid-cols-2 xl:grid-cols-4">
         {[
           { label: 'Upcoming sessions', value: dashboard.upcoming_count, icon: CalendarDays, href: '/student/bookings' },
           { label: 'Pending requests', value: dashboard.pending_count, icon: Clock3, href: '/student/bookings' },
@@ -128,31 +126,28 @@ export function StudentDashboardPage() {
           <Link
             key={label}
             to={href}
-            className="group rounded-2xl border border-border/70 bg-white p-4 shadow-soft transition-colors hover:border-brand-lavender"
+            className="flex flex-col gap-1 border-b border-border p-4 transition-colors last:border-b-0 hover:bg-brand-sky/50 sm:border-r sm:[&:nth-child(2n)]:border-r-0 sm:[&:nth-last-child(-n+2)]:border-b-0 xl:border-b-0 xl:[&:nth-child(2n)]:border-r xl:[&:nth-child(4n)]:border-r-0"
           >
-            <div className="flex items-center justify-between">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-brand-violet">
-                <Icon className="size-4" aria-hidden="true" />
-              </span>
-              <ArrowUpRight className="size-3.5 text-muted-foreground/50 transition-colors group-hover:text-brand-violet" aria-hidden="true" />
-            </div>
-            <p className="mt-3 font-display text-2xl font-extrabold text-brand-ink">{value}</p>
-            <p className="text-[11px] text-muted-foreground">{label}</p>
+            <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <Icon className="size-4 text-brand-ocean" aria-hidden="true" />
+              {label}
+            </span>
+            <span className="font-display text-2xl font-bold text-brand-ink">{value}</span>
           </Link>
         ))}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div className="space-y-5">
-          <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-6">
+          <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-lg font-extrabold text-brand-ink">Next session</h2>
+              <h2 className="font-display text-lg font-bold text-brand-ink">Next session</h2>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/student/bookings">All bookings</Link>
               </Button>
             </div>
             {!next ? (
-              <div className="mt-4 rounded-2xl border border-dashed border-border p-6 text-center">
+              <div className="mt-4 rounded-xl border border-dashed border-border p-6 text-center">
                 <CalendarDays className="mx-auto size-6 text-muted-foreground/50" aria-hidden="true" />
                 <p className="mt-2 font-display text-sm font-bold text-brand-ink">Nothing scheduled</p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -163,19 +158,20 @@ export function StudentDashboardPage() {
                 </Button>
               </div>
             ) : (
-              <div className="mt-4 rounded-2xl border border-brand-lavender/60 bg-brand-lavender-soft/40 p-4">
+              <div className="mt-4 rounded-xl border border-brand-mist/60 bg-brand-sky/40 p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="cyan">{teachingModeLabels[next.teaching_mode]}</Badge>
                   <Badge variant="secondary">{bookingStatusLabels[next.status]}</Badge>
                 </div>
-                <p className="mt-2 font-display text-base font-extrabold text-brand-ink">
+                <p className="mt-2 font-display text-base font-bold text-brand-ink">
                   {next.subject_name}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {next.tutor_name ? `${next.tutor_name} · ` : ''}
-                  {formatInTimeZone(new Date(next.starts_at), profile?.timezone || 'UTC', 'EEEE d MMMM, h:mm a')}
-                  {' · '}
-                  {formatMoney(next.total_price, next.currency)}
+                <p className="mt-1 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
+                  {next.tutor_name ? <span>{next.tutor_name}</span> : null}
+                  <span>
+                    {formatInTimeZone(new Date(next.starts_at), profile?.timezone || 'UTC', 'EEEE d MMMM, h:mm a')}
+                  </span>
+                  <span>{formatMoney(next.total_price, next.currency)}</span>
                 </p>
                 <Button asChild variant="default" size="sm" className="mt-3">
                   <Link to="/student/bookings">Open booking</Link>
@@ -184,9 +180,9 @@ export function StudentDashboardPage() {
             )}
           </section>
 
-          <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-6">
+          <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-lg font-extrabold text-brand-ink">Recent notifications</h2>
+              <h2 className="font-display text-lg font-bold text-brand-ink">Recent notifications</h2>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/notifications">View all</Link>
               </Button>
@@ -201,11 +197,11 @@ export function StudentDashboardPage() {
                   <li key={notification.id} className="rounded-xl border border-border/70 p-3">
                     <p className="text-xs font-semibold text-brand-ink">{notification.title}</p>
                     {notification.body ? (
-                      <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">
+                      <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
                         {notification.body}
                       </p>
                     ) : null}
-                    <p className="mt-1 text-[10px] text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {formatDateTime(notification.created_at)}
                     </p>
                   </li>
@@ -220,20 +216,20 @@ export function StudentDashboardPage() {
             Student learning goals and progress records are only visible to you and the tutors you
             book. Public profiles never show your notes.
           </StatusNote>
-          <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft">
-            <h2 className="flex items-center gap-1.5 font-display text-base font-extrabold text-brand-ink">
-              <Bell className="size-4 text-brand-violet" aria-hidden="true" />
+          <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft">
+            <h2 className="flex items-center gap-1.5 font-display text-base font-bold text-brand-ink">
+              <Bell className="size-4 text-brand-ocean" aria-hidden="true" />
               Unread notifications
             </h2>
-            <p className="mt-2 font-display text-3xl font-extrabold text-brand-ink">
+            <p className="mt-2 font-display text-3xl font-bold text-brand-ink">
               {dashboard.unread_notifications}
             </p>
             <Button asChild variant="outline" size="sm" className="mt-3 w-full">
               <Link to="/notifications">Open notification centre</Link>
             </Button>
           </section>
-          <div className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft">
-            <h2 className="font-display text-base font-extrabold text-brand-ink">Keep learning</h2>
+          <div className="rounded-xl border border-border/80 bg-white p-5 shadow-soft">
+            <h2 className="font-display text-base font-bold text-brand-ink">Keep learning</h2>
             <div className="mt-3 space-y-2">
               {[
                 ['/student/materials', 'Lesson materials'],
@@ -243,7 +239,7 @@ export function StudentDashboardPage() {
                 <Link
                   key={href}
                   to={href}
-                  className="flex items-center justify-between rounded-xl border border-border/70 px-3 py-2.5 text-xs font-semibold text-brand-ink transition-colors hover:border-brand-lavender hover:text-brand-violet"
+                  className="flex items-center justify-between rounded-xl border border-border/70 px-3 py-2.5 text-xs font-semibold text-brand-ink transition-colors hover:border-brand-mist hover:text-brand-ocean"
                 >
                   {label}
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />

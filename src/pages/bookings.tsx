@@ -75,7 +75,7 @@ function canJoin(booking: BookingListItem) {
   return now >= start - 15 * 60_000 && now <= end
 }
 
-export function BookingsPage({ role }: BookingsPageProps) {
+function BookingsPage({ role }: BookingsPageProps) {
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [filter, setFilter] = useState<BookingStatus | 'all'>('all')
@@ -222,7 +222,7 @@ export function BookingsPage({ role }: BookingsPageProps) {
         }
         actions={
           role === 'student' ? (
-            <Button asChild variant="gradient">
+            <Button asChild variant="default">
               <Link to="/find-tutors">
                 <CalendarPlus aria-hidden="true" />
                 Book a session
@@ -232,7 +232,7 @@ export function BookingsPage({ role }: BookingsPageProps) {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <dl className="grid overflow-hidden rounded-xl border border-border bg-white sm:grid-cols-3">
         {[
           { label: 'Pending', value: counts.pending, icon: Clock3 },
           { label: 'Upcoming', value: counts.upcoming, icon: CalendarDays },
@@ -240,20 +240,16 @@ export function BookingsPage({ role }: BookingsPageProps) {
         ].map(({ label, value, icon: Icon }) => (
           <div
             key={label}
-            className="flex items-center gap-3 rounded-2xl border border-border/70 bg-white p-4 shadow-soft"
+            className="flex items-center gap-3 border-b border-border px-4 py-3.5 last:border-b-0 sm:border-r sm:border-b-0 sm:last:border-r-0"
           >
-            <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-brand-violet">
-              <Icon className="size-4" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="font-display text-xl font-extrabold text-brand-ink">{value}</p>
-              <p className="text-[11px] text-muted-foreground">{label}</p>
-            </div>
+            <Icon className="size-4 shrink-0 text-brand-ocean" aria-hidden="true" />
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="ml-auto font-display text-xl font-bold text-brand-ink">{value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
 
-      <div className="flex gap-1.5 overflow-x-auto rounded-2xl border border-border/70 bg-white p-1.5 shadow-soft">
+      <div className="flex gap-1.5 overflow-x-auto rounded-xl border border-border/70 bg-white p-1.5 shadow-soft">
         {statusFilters.map((option) => (
           <button
             key={option.value}
@@ -329,7 +325,7 @@ export function BookingsPage({ role }: BookingsPageProps) {
             return (
               <li
                 key={booking.id}
-                className="rounded-[1.75rem] border border-border/80 bg-white p-4 shadow-soft sm:p-5"
+                className="rounded-xl border border-border/80 bg-white p-4 shadow-soft sm:p-5"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex min-w-0 items-start gap-3">
@@ -340,7 +336,7 @@ export function BookingsPage({ role }: BookingsPageProps) {
                     />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="truncate font-display text-base font-extrabold text-brand-ink">
+                        <h2 className="truncate font-display text-base font-bold text-brand-ink">
                           {booking.subject_name}
                         </h2>
                         <Badge variant={bookingStatusVariants[booking.status]}>
@@ -355,39 +351,39 @@ export function BookingsPage({ role }: BookingsPageProps) {
                       </p>
                       <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-brand-ink/80">
                         <span className="inline-flex items-center gap-1">
-                          <CalendarDays className="size-3.5 text-brand-violet" aria-hidden="true" />
+                          <CalendarDays className="size-3.5 text-brand-ocean" aria-hidden="true" />
                           {formatInTimeZone(start, timezone, 'EEE d MMM yyyy')}
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <Clock3 className="size-3.5 text-brand-violet" aria-hidden="true" />
+                          <Clock3 className="size-3.5 text-brand-ocean" aria-hidden="true" />
                           {formatInTimeZone(start, timezone, 'h:mm a')}–
                           {formatInTimeZone(end, timezone, 'h:mm a')} ({booking.duration_minutes} min)
                         </span>
                         <span className="inline-flex items-center gap-1">
                           {booking.teaching_mode === 'online' ? (
-                            <MonitorSmartphone className="size-3.5 text-brand-cyan" aria-hidden="true" />
+                            <MonitorSmartphone className="size-3.5 text-brand-aqua" aria-hidden="true" />
                           ) : (
-                            <MapPin className="size-3.5 text-brand-cyan" aria-hidden="true" />
+                            <MapPin className="size-3.5 text-brand-aqua" aria-hidden="true" />
                           )}
                           {teachingModeLabels[booking.teaching_mode]}
                         </span>
                       </p>
-                      <p className="mt-1 text-[11px] text-muted-foreground">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {locationLabels[booking.location_type]}
-                        {booking.location_text ? ` · ${booking.location_text}` : ''}
+                        {booking.location_text ? `, ${booking.location_text}` : ''}
                       </p>
                       {booking.student_notes ? (
-                        <p className="mt-2 rounded-xl bg-brand-paper/80 p-2.5 text-[11px] leading-relaxed text-brand-ink/75">
+                        <p className="mt-2 rounded-xl bg-brand-paper/80 p-2.5 text-xs leading-relaxed text-brand-ink/75">
                           “{booking.student_notes}”
                         </p>
                       ) : null}
                     </div>
                   </div>
                   <div className="shrink-0 text-left sm:text-right">
-                    <p className="font-display text-lg font-extrabold text-brand-ink">
+                    <p className="font-display text-lg font-bold text-brand-ink">
                       {formatMoney(booking.total_price, booking.currency)}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {formatMoney(booking.agreed_hourly_rate, booking.currency)}/hr agreed rate
                     </p>
                   </div>
@@ -403,7 +399,7 @@ export function BookingsPage({ role }: BookingsPageProps) {
                         'EEE d MMM yyyy, h:mm a',
                       )}
                       {booking.reschedule_request.reason
-                        ? ` · ${booking.reschedule_request.reason}`
+                        ? `, ${booking.reschedule_request.reason}`
                         : ''}
                     </p>
                     {booking.reschedule_request.requested_by !== user?.id ? (
@@ -440,7 +436,7 @@ export function BookingsPage({ role }: BookingsPageProps) {
                         </Button>
                       </div>
                     ) : (
-                      <p className="mt-1 text-[11px] text-amber-900/70">
+                      <p className="mt-1 text-xs text-amber-900/70">
                         Waiting for the other participant to respond.
                       </p>
                     )}
@@ -480,7 +476,7 @@ export function BookingsPage({ role }: BookingsPageProps) {
                   {booking.status === 'accepted' || booking.status === 'rescheduled' ? (
                     <>
                       {booking.classroom_url ? (
-                        <Button asChild size="sm" variant="gradient">
+                        <Button asChild size="sm" variant="default">
                           <Link to={`/classroom/${booking.id}`}>
                             <ExternalLink aria-hidden="true" />
                             {joinable ? 'Join classroom' : 'Classroom'}
@@ -567,7 +563,7 @@ export function BookingsPage({ role }: BookingsPageProps) {
                   {booking.status === 'completed' ? (
                     <Link
                       to={`/student/progress`}
-                      className="text-[11px] font-semibold text-brand-violet hover:underline"
+                      className="text-xs font-semibold text-brand-ocean hover:underline"
                     >
                       View learning record
                     </Link>
@@ -684,7 +680,7 @@ export function BookingsPage({ role }: BookingsPageProps) {
             value={rescheduleReason}
             onChange={(event) => setRescheduleReason(event.target.value)}
           />
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Times use the booking timezone ({rescheduleTarget?.timezone ?? 'UTC'}). The server
             re-checks availability, blocks, and conflicts before changing anything.
           </p>
@@ -757,7 +753,7 @@ export function BookingsPage({ role }: BookingsPageProps) {
             </Button>
             <Button
               type="button"
-              variant="gradient"
+              variant="default"
               disabled={reviewMutation.isPending}
               onClick={() => reviewMutation.mutate()}
             >
@@ -782,5 +778,3 @@ export function StudentBookingsPage() {
 export function TutorBookingsPage() {
   return <BookingsPage role="tutor" />
 }
-
-export default BookingsPage

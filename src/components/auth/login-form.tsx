@@ -120,7 +120,7 @@ export function LoginForm() {
       <div className="flex justify-end">
         <Link
           to="/forgot-password"
-          className="text-xs font-semibold text-brand-violet hover:underline"
+          className="text-xs font-semibold text-brand-ocean hover:underline"
         >
           Forgot your password?
         </Link>
@@ -139,7 +139,7 @@ export function LoginForm() {
         <span className="text-muted-foreground">New to TutorConnect?</span>
         <Link
           to="/register"
-          className="inline-flex items-center gap-1 font-semibold text-brand-ink hover:text-brand-violet"
+          className="inline-flex items-center gap-1 font-semibold text-brand-ink hover:text-brand-ocean"
         >
           Create an account
           <ArrowRight className="size-3.5" aria-hidden="true" />

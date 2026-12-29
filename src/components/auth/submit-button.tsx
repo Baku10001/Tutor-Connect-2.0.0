@@ -21,7 +21,7 @@ export function SubmitButton({
   return (
     <Button
       type="submit"
-      variant="gradient"
+      variant="default"
       size="lg"
       className="w-full"
       disabled={disabled || pending}

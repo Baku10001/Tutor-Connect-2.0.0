@@ -208,12 +208,12 @@ export function TutorAssignmentsPage() {
                 {(assignmentsQuery.data ?? []).map((assignment) => (
                   <li
                     key={assignment.id}
-                    className="rounded-[1.75rem] border border-border/80 bg-white p-4 shadow-soft sm:p-5"
+                    className="rounded-xl border border-border/80 bg-white p-4 shadow-soft sm:p-5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="font-display text-base font-extrabold text-brand-ink">
+                          <h2 className="font-display text-base font-bold text-brand-ink">
                             {assignment.title}
                           </h2>
                           <Badge
@@ -233,7 +233,7 @@ export function TutorAssignmentsPage() {
                         </div>
                         <p className="mt-1 text-xs text-muted-foreground">
                           For {assignment.student?.full_name ?? 'Student'}
-                          {assignment.due_at ? ` · due ${formatDate(assignment.due_at)}` : ''}
+                          {assignment.due_at ? `, due ${formatDate(assignment.due_at)}` : ''}
                         </p>
                         {assignment.description ? (
                           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -278,7 +278,7 @@ export function TutorAssignmentsPage() {
                     ) : null}
 
                     <div className="mt-3 border-t border-border/70 pt-3">
-                      <p className="text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+                      <p className="text-xs font-bold text-muted-foreground">
                         Submission
                       </p>
                       {!assignment.submission ? (
@@ -291,10 +291,10 @@ export function TutorAssignmentsPage() {
                             <Badge variant={assignment.submission.status === 'graded' ? 'success' : 'cyan'}>
                               {submissionStatusLabels[assignment.submission.status]}
                             </Badge>
-                            <p className="text-[11px] text-muted-foreground">
+                            <p className="text-xs text-muted-foreground">
                               Submitted {formatDate(assignment.submission.submitted_at)}
                               {assignment.submission.score !== null
-                                ? ` · Score ${assignment.submission.score}`
+                                ? `, Score ${assignment.submission.score}`
                                 : ''}
                             </p>
                           </div>
@@ -326,7 +326,7 @@ export function TutorAssignmentsPage() {
                             </Button>
                           ) : null}
                           {assignment.submission.feedback ? (
-                            <p className="mt-2 rounded-lg bg-secondary/60 p-2 text-[11px] text-brand-ink/75">
+                            <p className="mt-2 rounded-lg bg-secondary/60 p-2 text-xs text-brand-ink/75">
                               Feedback: {assignment.submission.feedback}
                             </p>
                           ) : null}
@@ -361,11 +361,11 @@ export function TutorAssignmentsPage() {
               event.preventDefault()
               createMutation.mutate()
             }}
-            className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft xl:sticky xl:top-24"
+            className="rounded-xl border border-border/80 bg-white p-5 shadow-soft xl:sticky xl:top-24"
             noValidate
           >
-            <h2 className="flex items-center gap-1.5 font-display text-lg font-extrabold text-brand-ink">
-              <Plus className="size-4 text-brand-violet" aria-hidden="true" />
+            <h2 className="flex items-center gap-1.5 font-display text-lg font-bold text-brand-ink">
+              <Plus className="size-4 text-brand-ocean" aria-hidden="true" />
               New assignment
             </h2>
             <div className="mt-4 space-y-3">
@@ -433,7 +433,7 @@ export function TutorAssignmentsPage() {
               <label className="flex items-center gap-2 rounded-xl border border-border bg-brand-paper/60 p-3 text-xs font-medium text-brand-ink">
                 <input
                   type="checkbox"
-                  className="size-4 accent-brand-violet"
+                  className="size-4 accent-brand-ocean"
                   checked={publish}
                   onChange={(event) => setPublish(event.target.checked)}
                 />
@@ -442,7 +442,7 @@ export function TutorAssignmentsPage() {
             </div>
             <Button
               type="submit"
-              variant="gradient"
+              variant="default"
               className="mt-4 w-full"
               disabled={createMutation.isPending || (studentsQuery.data ?? []).length === 0}
             >
@@ -454,7 +454,7 @@ export function TutorAssignmentsPage() {
               {publish ? 'Publish assignment' : 'Save draft'}
             </Button>
             {(studentsQuery.data ?? []).length === 0 ? (
-              <p className="mt-2 text-[10px] text-amber-800">
+              <p className="mt-2 text-xs text-amber-800">
                 You need a student with an accepted booking before assigning work.
               </p>
             ) : null}

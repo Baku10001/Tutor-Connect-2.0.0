@@ -77,19 +77,19 @@ export function DirectoryFiltersPanel({
   return (
     <aside
       className={cn(
-        'rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft lg:sticky lg:top-24',
+        'rounded-xl border border-border/80 bg-white p-5 shadow-soft lg:sticky lg:top-24',
         className,
       )}
       aria-label="Tutor filters"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-brand-violet">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-brand-ocean">
             <SlidersHorizontal className="size-4" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="font-display text-base font-extrabold text-brand-ink">Filters</h2>
-            <p className="text-[11px] text-muted-foreground">
+            <h2 className="font-display text-base font-bold text-brand-ink">Filters</h2>
+            <p className="text-xs text-muted-foreground">
               {activeCount > 0 ? `${activeCount} active` : 'Narrow the directory'}
             </p>
           </div>
@@ -253,7 +253,7 @@ export function DirectoryFiltersPanel({
         ) : null}
 
         {disabled ? (
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             {loading
               ? 'Loading subject and level options…'
               : 'Filters are disabled because the tutor directory is not connected in this build.'}

@@ -149,7 +149,7 @@ export function AvailabilityManager({ workspace, onSaved, showHeading = false }:
     <div className="space-y-5">
       {showHeading ? (
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-brand-ink sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-brand-ink sm:text-3xl">
             Availability
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
@@ -159,16 +159,16 @@ export function AvailabilityManager({ workspace, onSaved, showHeading = false }:
         </div>
       ) : null}
 
-      <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-7">
+      <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-7">
         <div className="flex items-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-brand-violet">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-brand-ocean">
             <CalendarPlus className="size-4" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="font-display text-lg font-extrabold text-brand-ink">
+            <h2 className="font-display text-lg font-bold text-brand-ink">
               Recurring weekly availability
             </h2>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Times use your profile timezone: {workspace.base.timezone}.
             </p>
           </div>
@@ -244,7 +244,7 @@ export function AvailabilityManager({ workspace, onSaved, showHeading = false }:
         )}
 
         <div className="mt-5">
-          <h3 className="text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase">
+          <h3 className="text-xs font-bold text-muted-foreground">
             Published slots
           </h3>
           {workspace.availability.length === 0 ? (
@@ -264,11 +264,11 @@ export function AvailabilityManager({ workspace, onSaved, showHeading = false }:
                   <span className="text-xs text-brand-ink">
                     <span className="font-semibold">{dayLabels[slot.day_of_week]}</span>
                     <span className="ml-2 text-muted-foreground">
-                      {slot.start_time.slice(0, 5)}–{slot.end_time.slice(0, 5)} ·{' '}
+                      {slot.start_time.slice(0, 5)}–{slot.end_time.slice(0, 5)},{' '}
                       {modeName(slot.teaching_mode_id)}
                     </span>
                     {!slot.is_active ? (
-                      <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
+                      <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
                         inactive
                       </span>
                     ) : null}
@@ -298,16 +298,16 @@ export function AvailabilityManager({ workspace, onSaved, showHeading = false }:
         </div>
       </section>
 
-      <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-7">
+      <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-7">
         <div className="flex items-center gap-2">
           <span className="flex size-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
             <CalendarOff className="size-4" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="font-display text-lg font-extrabold text-brand-ink">
+            <h2 className="font-display text-lg font-bold text-brand-ink">
               Blocked dates and times
             </h2>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Use your profile timezone. A block overrides recurring availability.
             </p>
           </div>
@@ -388,7 +388,7 @@ export function AvailabilityManager({ workspace, onSaved, showHeading = false }:
                   </span>
                   <span className="ml-2 text-amber-900/70">
                     {modeName(block.teaching_mode_id)}
-                    {block.reason ? ` · ${block.reason}` : ''}
+                    {block.reason ? `, ${block.reason}` : ''}
                   </span>
                 </span>
                 <Button

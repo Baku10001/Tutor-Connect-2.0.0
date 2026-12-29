@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Loader2, Sparkles } from 'lucide-react'
+import { ArrowRight, Loader2 } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { FormField } from '@/components/common/form-field'
@@ -58,14 +58,14 @@ export function StudentOnboardingPage() {
         title={
           <>
             What are you working towards,{' '}
-            <span className="text-gradient">{profile?.full_name.split(/\s+/)[0] ?? 'there'}</span>?
+            <span className="text-brand-ocean">{profile?.full_name.split(/\s+/)[0] ?? 'there'}</span>?
           </>
         }
         description="These details personalise your workspace and help you filter tutors by the right education level. You can change them later in settings."
       />
 
       {!isSupabaseConfigured ? (
-        <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           Save is disabled until a Supabase project is linked. The form still shows the real fields
           that will be stored; nothing is submitted or fabricated.
         </p>
@@ -73,7 +73,7 @@ export function StudentOnboardingPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-5 rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-7"
+        className="space-y-5 rounded-xl border border-border bg-white p-5 shadow-soft sm:p-7"
         noValidate
       >
         <FormField
@@ -116,29 +116,27 @@ export function StudentOnboardingPage() {
         </FormField>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-5">
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
+          <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
             Your goals are visible only to you and tutors you book. They are never shown on a public
             profile.
           </p>
-          <Button type="submit" variant="gradient" disabled={saving || !isSupabaseConfigured}>
+          <Button type="submit" variant="default" disabled={saving || !isSupabaseConfigured}>
             {saving ? (
               <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-            ) : (
-              <Sparkles aria-hidden="true" />
-            )}
+            ) : null}
             Save and continue
             <ArrowRight aria-hidden="true" />
           </Button>
         </div>
       </form>
 
-      <div className="rounded-2xl border border-border/70 bg-white/70 p-4 text-xs leading-relaxed text-muted-foreground">
-        You can skip this step — the workspace still works. TutorConnect never invents learning
+      <div className="rounded-xl border border-border bg-white p-4 text-sm leading-relaxed text-muted-foreground">
+        You can skip this step and the workspace will still work. TutorConnect never invents learning
         levels or recommendations; the level list comes from the platform catalogue.
       </div>
       <div className="flex justify-center">
         <Button asChild variant="ghost" size="sm">
-          <a href="/student">Skip for now</a>
+          <Link to="/student">Skip for now</Link>
         </Button>
       </div>
     </div>

@@ -1,7 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Camera, KeyRound, Loader2, Save, ShieldCheck } from 'lucide-react'
-import imageCompression from 'browser-image-compression'
 import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -17,9 +16,15 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { timezoneOptions } from '@/config/timezones'
 import { useDocumentMeta } from '@/hooks/use-document-meta'
+import {
+  avatarAccept,
+  avatarHelpText,
+  compressAvatarFile,
+  validateAvatarFile,
+} from '@/lib/profile-avatar'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { toMessage } from '@/lib/supabase/data'
-import { passwordSchema } from '@/lib/validation/common'
+import { passwordSchema, profileEmailSchema, profileNameSchema, profilePhoneSchema } from '@/lib/validation/common'
 import { updatePassword } from '@/lib/supabase/auth'
 import { useAuth } from '@/providers/auth-provider'
 import {
@@ -32,24 +37,12 @@ import {
 import { roleLabels } from '@/types/auth'
 
 const profileSchema = z.object({
-  full_name: z.string().trim().min(2, 'Use at least 2 characters.').max(120),
+  full_name: profileNameSchema,
   city: z.string().trim().max(120),
   area: z.string().trim().max(160),
   timezone: z.string().trim().min(1).max(80),
-  phone: z
-    .string()
-    .trim()
-    .max(20)
-    .refine((value) => value === '' || /^[+0-9 ()-]{7,20}$/.test(value), {
-      message: 'Use 7–20 digits and standard phone symbols.',
-    }),
-  alternate_email: z
-    .string()
-    .trim()
-    .max(254)
-    .refine((value) => value === '' || z.string().email().safeParse(value).success, {
-      message: 'Enter a valid email address.',
-    }),
+  phone: profilePhoneSchema,
+  alternate_email: profileEmailSchema,
 })
 
 type ProfileValues = z.infer<typeof profileSchema>
@@ -143,25 +136,14 @@ export function SettingsPage() {
 
   async function handleAvatar(file: File | undefined) {
     if (!file || !user) return
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      toast.error('Choose a JPEG, PNG, or WebP image.')
-      return
-    }
-    if (file.size > 8 * 1024 * 1024) {
-      toast.error('Choose an image smaller than 8 MB.')
+    const validationError = validateAvatarFile(file)
+    if (validationError) {
+      toast.error(validationError)
       return
     }
     setUploading(true)
     try {
-      const compressed = await imageCompression(file, {
-        maxWidthOrHeight: 1024,
-        maxSizeMB: 1.5,
-        useWebWorker: true,
-        fileType: 'image/webp',
-      })
-      const renamed = new File([compressed], `${file.name.replace(/\.[^.]+$/, '')}.webp`, {
-        type: 'image/webp',
-      })
+      const renamed = await compressAvatarFile(file)
       const url = await uploadAvatar(user.id, renamed)
       await saveAvatarUrl(user.id, url)
       await refreshProfile()
@@ -191,12 +173,12 @@ export function SettingsPage() {
         </StatusNote>
       ) : null}
 
-      <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-7">
+      <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <Avatar src={profile.avatar_url} name={profile.full_name} size="xl" />
             <div className="min-w-0">
-              <p className="font-display text-lg font-extrabold text-brand-ink">{profile.full_name}</p>
+              <p className="font-display text-lg font-bold text-brand-ink">{profile.full_name}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 {role ? <Badge variant="secondary">{roleLabels[role]}</Badge> : null}
                 <Badge variant={profile.account_status === 'active' ? 'success' : 'warning'}>
@@ -226,23 +208,23 @@ export function SettingsPage() {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept={avatarAccept}
               className="sr-only"
               aria-label="Upload a profile photo"
               onChange={(event) => void handleAvatar(event.target.files?.[0])}
             />
-            <p className="mt-1 text-[10px] text-muted-foreground">JPEG, PNG, or WebP · up to 8 MB</p>
+            <p className="mt-1 text-xs text-muted-foreground">{avatarHelpText}</p>
           </div>
         </div>
       </section>
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-7"
+        className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-7"
         noValidate
       >
-        <h2 className="font-display text-xl font-extrabold text-brand-ink">Profile and contact</h2>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <h2 className="font-display text-xl font-bold text-brand-ink">Profile and contact</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
           Your full name and city are public on tutor profiles. Phone and alternate email are always
           private.
         </p>
@@ -306,14 +288,14 @@ export function SettingsPage() {
 
       <form
         onSubmit={handlePasswordSubmit(onChangePassword)}
-        className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-7"
+        className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-7"
         noValidate
       >
-        <h2 className="flex items-center gap-1.5 font-display text-xl font-extrabold text-brand-ink">
-          <KeyRound className="size-4 text-brand-violet" aria-hidden="true" />
+        <h2 className="flex items-center gap-1.5 font-display text-xl font-bold text-brand-ink">
+          <KeyRound className="size-4 text-brand-ocean" aria-hidden="true" />
           Password
         </h2>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 text-sm text-muted-foreground">
           Changing your password signs out other sessions the next time each one refreshes. Use at
           least 8 characters with a letter and a number.
         </p>
@@ -348,7 +330,7 @@ export function SettingsPage() {
           </FormField>
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-5">
-          <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="size-3.5 text-green-600" aria-hidden="true" />
             Passwords are hashed by Supabase Auth and never stored by TutorConnect.
           </p>

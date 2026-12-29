@@ -122,7 +122,7 @@ export function AdminSubjectsPage() {
             <Button asChild variant="outline">
               <Link to="/admin">Back to overview</Link>
             </Button>
-            <Button type="button" variant="gradient" onClick={() => setDraft({ ...blankDraft })}>
+            <Button type="button" variant="default" onClick={() => setDraft({ ...blankDraft })}>
               <Plus aria-hidden="true" />
               New subject
             </Button>
@@ -173,10 +173,10 @@ export function AdminSubjectsPage() {
         />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-border/80 bg-white shadow-soft">
+          <div className="overflow-x-auto rounded-xl border border-border/80 bg-white shadow-soft">
             <table className="w-full min-w-[44rem] text-left text-xs">
               <caption className="sr-only">Subject catalogue</caption>
-              <thead className="border-b border-border/70 bg-brand-paper/60 text-[10px] tracking-[0.12em] text-muted-foreground uppercase">
+              <thead className="border-b border-border/70 bg-brand-paper/60 text-xs text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-bold">Subject</th>
                   <th scope="col" className="px-4 py-3 font-bold">Category</th>
@@ -190,19 +190,19 @@ export function AdminSubjectsPage() {
                   <tr key={subject.id} className="border-b border-border/50 last:border-0">
                     <td className="px-4 py-3">
                       <p className="font-semibold text-brand-ink">{subject.name}</p>
-                      <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">
+                      <p className="mt-0.5 font-mono text-xs text-muted-foreground">
                         {subject.slug}
                       </p>
                       {subject.description ? (
-                        <p className="mt-1 line-clamp-2 max-w-md text-[11px] text-muted-foreground">
+                        <p className="mt-1 line-clamp-2 max-w-md text-xs text-muted-foreground">
                           {subject.description}
                         </p>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3 text-[11px] text-muted-foreground">
+                    <td className="px-4 py-3 text-xs text-muted-foreground">
                       {subject.category_name ?? 'Uncategorised'}
                     </td>
-                    <td className="px-4 py-3 text-[11px] text-brand-ink">
+                    <td className="px-4 py-3 text-xs text-brand-ink">
                       {subject.tutor_count}
                     </td>
                     <td className="px-4 py-3">
@@ -215,7 +215,7 @@ export function AdminSubjectsPage() {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-[10px]"
+                        className="h-7 px-2 text-xs"
                         onClick={() =>
                           setDraft({
                             id: subject.id,
@@ -314,13 +314,13 @@ export function AdminSubjectsPage() {
                 className={cn(
                   'flex items-center gap-2 rounded-xl border p-3 text-xs font-medium transition-colors',
                   draft.isActive
-                    ? 'border-brand-violet bg-brand-lavender-soft/50 text-brand-ink'
+                    ? 'border-brand-ocean bg-brand-sky/50 text-brand-ink'
                     : 'border-border bg-brand-paper/60 text-brand-ink/70',
                 )}
               >
                 <input
                   type="checkbox"
-                  className="size-4 accent-brand-violet"
+                  className="size-4 accent-brand-ocean"
                   checked={draft.isActive}
                   onChange={(event) => setDraft({ ...draft, isActive: event.target.checked })}
                 />

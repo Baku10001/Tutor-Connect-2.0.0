@@ -18,7 +18,7 @@ function upsertMeta(selector: string, attrs: Record<string, string>) {
 
 export function useDocumentMeta({ title, description, noIndex = false }: DocumentMeta) {
   useEffect(() => {
-    document.title = title === 'TutorConnect' ? title : `${title} · TutorConnect`
+    document.title = title === 'TutorConnect' ? title : `${title} | TutorConnect`
 
     if (description) {
       upsertMeta('meta[name="description"]', { name: 'description', content: description })

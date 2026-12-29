@@ -75,7 +75,7 @@ export function ResetPasswordPanel() {
         <p className="mt-4 text-xs">
           <Link
             to="/login"
-            className="inline-flex items-center gap-1 font-semibold text-brand-violet hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-brand-ocean hover:underline"
           >
             <ArrowLeft className="size-3" aria-hidden="true" />
             Return to log in
@@ -107,14 +107,14 @@ export function ResetPasswordPanel() {
             : 'The password changed, but session cleanup could not be confirmed.'
         }
       >
-        <div className="flex flex-col items-center rounded-2xl border border-dashed border-green-200 bg-green-50/70 p-6 text-center">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-white text-green-700 shadow-sm">
+        <div className="flex flex-col items-center rounded-xl border border-dashed border-green-200 bg-green-50/70 p-6 text-center">
+          <span className="flex size-14 items-center justify-center rounded-xl bg-white text-green-700 shadow-sm">
             <CheckCircle2 className="size-6" aria-hidden="true" />
           </span>
           <p className="mt-4 font-display text-sm font-bold text-brand-ink">
             Your new password is active
           </p>
-          <p className="mt-1.5 max-w-xs text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-muted-foreground">
             {sessionsRevoked
               ? 'Existing sessions have been revoked. Sign in again with the new password to continue.'
               : 'The new password is active, but session cleanup could not be confirmed. Sign in again and change the password if you are unsure.'}
@@ -149,14 +149,14 @@ export function ResetPasswordPanel() {
           </p>
           <Link
             to="/forgot-password"
-            className="flex h-11 w-full items-center justify-center rounded-full bg-brand-gradient text-sm font-semibold text-white shadow-glow transition-all hover:brightness-105"
+            className="flex h-11 w-full items-center justify-center rounded-lg bg-primary text-sm font-semibold text-white transition-colors hover:bg-brand-deep"
           >
             Request a new recovery link
           </Link>
           <p className="text-center text-xs">
             <Link
               to="/login"
-              className="inline-flex items-center gap-1 font-semibold text-muted-foreground hover:text-brand-violet"
+              className="inline-flex items-center gap-1 font-semibold text-muted-foreground hover:text-brand-ocean"
             >
               <ArrowLeft className="size-3" aria-hidden="true" />
               Return to log in
@@ -218,7 +218,7 @@ export function ResetPasswordPanel() {
         <p className="text-center text-xs">
           <Link
             to="/login"
-            className="inline-flex items-center gap-1 font-semibold text-muted-foreground hover:text-brand-violet"
+            className="inline-flex items-center gap-1 font-semibold text-muted-foreground hover:text-brand-ocean"
           >
             <ArrowLeft className="size-3" aria-hidden="true" />
             Return to log in

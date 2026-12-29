@@ -16,7 +16,7 @@ export function TutorRegisterPage() {
       title={
         <>
           Teach with{' '}
-          <span className="block text-gradient">a real profile.</span>
+          <span className="block">a real profile.</span>
         </>
       }
       description="Create your tutor account, complete your profile, and apply for verification before publishing."

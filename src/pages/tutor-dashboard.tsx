@@ -97,7 +97,7 @@ export function TutorDashboardPage() {
               </Link>
             </Button>
             {dashboard.is_published ? (
-              <Button asChild variant="gradient">
+              <Button asChild variant="default">
                 <Link to={`/tutors/${profile?.id ?? ''}`}>
                   <Eye aria-hidden="true" />
                   View public profile
@@ -109,9 +109,9 @@ export function TutorDashboardPage() {
       />
 
       {!verified || !dashboard.is_published || dashboard.profile_completion_pct < 80 ? (
-        <div className="border-border/80 flex flex-col gap-3 rounded-2xl border bg-brand-lavender-soft/55 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-border/80 flex flex-col gap-3 rounded-xl border bg-brand-sky/55 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-brand-violet">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-brand-ocean">
               {dashboard.verification_status === 'pending' ? (
                 <Loader2 className="size-4 motion-reduce:animate-none" aria-hidden="true" />
               ) : (
@@ -128,8 +128,8 @@ export function TutorDashboardPage() {
                     ? 'Verification under review'
                     : 'Finish verification to appear in the directory'}
               </p>
-              <p className="text-muted-foreground mt-0.5 text-[11px] leading-relaxed sm:truncate">
-                {dashboard.profile_completion_pct}% complete · Verify, publish, add a priced service, and set availability.
+              <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed sm:truncate">
+                {dashboard.profile_completion_pct}% complete, Verify, publish, add a priced service, and set availability.
               </p>
             </div>
           </div>
@@ -152,14 +152,14 @@ export function TutorDashboardPage() {
           <Link
             key={label}
             to={href}
-            className="focus-visible:ring-ring/40 border-border/70 group flex min-h-24 items-center gap-3 rounded-xl border bg-white px-3 py-3 transition-colors hover:border-brand-lavender focus-visible:ring-[3px] focus-visible:outline-none sm:min-h-20"
+            className="focus-visible:ring-ring/40 border-border/70 group flex min-h-24 items-center gap-3 rounded-xl border bg-white px-3 py-3 transition-colors hover:border-brand-mist focus-visible:ring-[3px] focus-visible:outline-none sm:min-h-20"
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-brand-violet">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-brand-ocean">
               <Icon className="size-4" aria-hidden="true" />
             </span>
             <span className="min-w-0">
-              <span className="font-display text-brand-ink block text-xl font-extrabold leading-none sm:text-2xl">{value}</span>
-              <span className="text-muted-foreground mt-1 block text-[10px] leading-tight sm:text-[11px]">{label}</span>
+              <span className="font-display text-brand-ink block text-xl font-bold leading-none sm:text-2xl">{value}</span>
+              <span className="text-muted-foreground mt-1 block text-xs leading-tight sm:text-xs">{label}</span>
             </span>
           </Link>
         ))}
@@ -167,9 +167,9 @@ export function TutorDashboardPage() {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div className="space-y-5">
-          <section className="border-border/80 rounded-2xl border bg-white p-4 shadow-soft sm:p-5">
+          <section className="border-border/80 rounded-xl border bg-white p-4 shadow-soft sm:p-5">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-brand-ink text-lg font-extrabold">Next session</h2>
+              <h2 className="font-display text-brand-ink text-lg font-bold">Next session</h2>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/tutor/bookings">All bookings</Link>
               </Button>
@@ -186,18 +186,18 @@ export function TutorDashboardPage() {
                 </Button>
               </div>
             ) : (
-              <div className="mt-4 rounded-2xl border border-brand-lavender/60 bg-brand-lavender-soft/40 p-4">
+              <div className="mt-4 rounded-xl border border-brand-mist/60 bg-brand-sky/40 p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="cyan">{teachingModeLabels[next.teaching_mode]}</Badge>
                   <Badge variant="secondary">{bookingStatusLabels[next.status]}</Badge>
                 </div>
-                <p className="mt-2 font-display text-base font-extrabold text-brand-ink">
+                <p className="mt-2 font-display text-base font-bold text-brand-ink">
                   {next.subject_name}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {next.student_name ? `${next.student_name} · ` : ''}
+                  {next.student_name ? `${next.student_name}, ` : ''}
                   {formatInTimeZone(new Date(next.starts_at), profile?.timezone || 'UTC', 'EEEE d MMMM, h:mm a')}
-                  {' · '}
+                  {', '}
                   {formatMoney(next.total_price, next.currency)}
                 </p>
                 <Button asChild variant="default" size="sm" className="mt-3">
@@ -207,9 +207,9 @@ export function TutorDashboardPage() {
             )}
           </section>
 
-          <section className="border-border/80 rounded-2xl border bg-white p-4 shadow-soft sm:p-5">
+          <section className="border-border/80 rounded-xl border bg-white p-4 shadow-soft sm:p-5">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-brand-ink text-lg font-extrabold">Recent notifications</h2>
+              <h2 className="font-display text-brand-ink text-lg font-bold">Recent notifications</h2>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/notifications">View all</Link>
               </Button>
@@ -224,11 +224,11 @@ export function TutorDashboardPage() {
                   <li key={notification.id} className="border-border/70 rounded-xl border px-3 py-2.5">
                     <p className="text-brand-ink text-xs font-semibold">{notification.title}</p>
                     {notification.body ? (
-                      <p className="text-muted-foreground mt-0.5 line-clamp-2 text-[11px]">
+                      <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs">
                         {notification.body}
                       </p>
                     ) : null}
-                    <time className="text-muted-foreground mt-1 block text-[10px]" dateTime={notification.created_at}>
+                    <time className="text-muted-foreground mt-1 block text-xs" dateTime={notification.created_at}>
                       {formatDateTime(notification.created_at)}
                     </time>
                   </li>
@@ -239,8 +239,8 @@ export function TutorDashboardPage() {
         </div>
 
         <aside className="space-y-4">
-          <section className="border-border/80 rounded-2xl border bg-white p-4 shadow-soft sm:p-5">
-            <h2 className="font-display text-brand-ink text-base font-extrabold">Teaching record</h2>
+          <section className="border-border/80 rounded-xl border bg-white p-4 shadow-soft sm:p-5">
+            <h2 className="font-display text-brand-ink text-base font-bold">Teaching record</h2>
             <dl className="mt-3 space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <dt className="flex items-center gap-1.5 text-muted-foreground">
@@ -267,7 +267,7 @@ export function TutorDashboardPage() {
                 </dd>
               </div>
             </dl>
-            <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               This is an agreed booking value, not a payout. TutorConnect does not process payments.
             </p>
           </section>
@@ -277,8 +277,8 @@ export function TutorDashboardPage() {
             with a clear reason keeps your calendar honest and informs the student.
           </StatusNote>
 
-          <div className="border-border/80 rounded-2xl border bg-white p-4 shadow-soft sm:p-5">
-            <h2 className="font-display text-brand-ink text-base font-extrabold">Quick links</h2>
+          <div className="border-border/80 rounded-xl border bg-white p-4 shadow-soft sm:p-5">
+            <h2 className="font-display text-brand-ink text-base font-bold">Quick links</h2>
             <div className="mt-3 space-y-2">
               {[
                 ['/tutor/availability', 'Manage availability'],
@@ -289,7 +289,7 @@ export function TutorDashboardPage() {
                 <Link
                   key={href}
                   to={href}
-                  className="focus-visible:ring-ring/40 flex min-h-11 items-center justify-between rounded-xl border border-border/70 px-3 py-2.5 text-xs font-semibold text-brand-ink transition-colors hover:border-brand-lavender hover:text-brand-violet focus-visible:ring-[3px] focus-visible:outline-none"
+                  className="focus-visible:ring-ring/40 flex min-h-11 items-center justify-between rounded-xl border border-border/70 px-3 py-2.5 text-xs font-semibold text-brand-ink transition-colors hover:border-brand-mist hover:text-brand-ocean focus-visible:ring-[3px] focus-visible:outline-none"
                 >
                   {label}
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />

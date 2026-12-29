@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Loader2, Sparkles, UserPlus } from 'lucide-react'
+import { AlertTriangle, KeyRound, Loader2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -139,15 +139,15 @@ export function CreateAccountDialog({ open, onOpenChange }: CreateAccountDialogP
               </div>
             ) : null}
 
-            <dl className="border-border/80 bg-brand-paper/50 space-y-3 rounded-2xl border p-4 text-sm">
+            <dl className="border-border/80 bg-brand-paper/50 space-y-3 rounded-xl border p-4 text-sm">
               <div>
-                <dt className="text-muted-foreground text-[10px] font-bold tracking-[0.14em] uppercase">
+                <dt className="text-muted-foreground text-xs font-bold">
                   Email address
                 </dt>
                 <dd className="text-brand-ink mt-1 font-semibold break-all">{created.email}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground text-[10px] font-bold tracking-[0.14em] uppercase">
+                <dt className="text-muted-foreground text-xs font-bold">
                   Temporary password
                 </dt>
                 <dd className="text-brand-ink mt-1 font-mono font-semibold break-all">
@@ -155,7 +155,7 @@ export function CreateAccountDialog({ open, onOpenChange }: CreateAccountDialogP
                 </dd>
               </div>
               <div>
-                <dt className="text-muted-foreground text-[10px] font-bold tracking-[0.14em] uppercase">
+                <dt className="text-muted-foreground text-xs font-bold">
                   Role
                 </dt>
                 <dd className="text-brand-ink mt-1 font-semibold">{roleLabels[created.role]}</dd>
@@ -168,7 +168,7 @@ export function CreateAccountDialog({ open, onOpenChange }: CreateAccountDialogP
             </p>
 
             <DialogFooter>
-              <Button type="button" variant="gradient" onClick={handleClose}>
+              <Button type="button" variant="default" onClick={handleClose}>
                 Done
               </Button>
             </DialogFooter>
@@ -291,7 +291,7 @@ export function CreateAccountDialog({ open, onOpenChange }: CreateAccountDialogP
                     disabled={mutation.isPending}
                     onClick={generatePassword}
                   >
-                    <Sparkles aria-hidden="true" />
+                    <KeyRound aria-hidden="true" />
                     Generate
                   </Button>
                 </div>
@@ -315,7 +315,7 @@ export function CreateAccountDialog({ open, onOpenChange }: CreateAccountDialogP
                 />
               </FormField>
 
-              <p className="border-border/70 bg-brand-paper/60 text-muted-foreground rounded-xl border p-3 text-[11px] leading-relaxed">
+              <p className="border-border/70 bg-brand-paper/60 text-muted-foreground rounded-xl border p-3 text-xs leading-relaxed">
                 Only student and tutor roles can be created here. Administrator access remains
                 server-bootstrap only, and every created account is written to the admin audit
                 trail.
@@ -336,7 +336,7 @@ export function CreateAccountDialog({ open, onOpenChange }: CreateAccountDialogP
                 >
                   Cancel
                 </Button>
-                <Button type="submit" variant="gradient" disabled={mutation.isPending}>
+                <Button type="submit" variant="default" disabled={mutation.isPending}>
                   {mutation.isPending ? (
                     <Loader2
                       className="animate-spin motion-reduce:animate-none"

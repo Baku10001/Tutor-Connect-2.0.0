@@ -98,32 +98,32 @@ export function AdminDashboardPage() {
           <Link
             key={label}
             to={href}
-            className="group rounded-2xl border border-border/70 bg-white p-4 shadow-soft transition-colors hover:border-brand-lavender"
+            className="group rounded-xl border border-border/70 bg-white p-4 shadow-soft transition-colors hover:border-brand-mist"
           >
             <div className="flex items-center justify-between">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-brand-violet">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-brand-ocean">
                 <Icon className="size-4" aria-hidden="true" />
               </span>
               <ArrowUpRight
-                className="size-3.5 text-muted-foreground/50 transition-colors group-hover:text-brand-violet"
+                className="size-3.5 text-muted-foreground/50 transition-colors group-hover:text-brand-ocean"
                 aria-hidden="true"
               />
             </div>
-            <p className="mt-3 font-display text-2xl font-extrabold text-brand-ink">{value}</p>
-            <p className="text-[11px] text-muted-foreground">{label}</p>
+            <p className="mt-3 font-display text-2xl font-bold text-brand-ink">{value}</p>
+            <p className="text-xs text-muted-foreground">{label}</p>
           </Link>
         ))}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-6">
-          <h2 className="font-display text-lg font-extrabold text-brand-ink">Administration areas</h2>
+        <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-6">
+          <h2 className="font-display text-lg font-bold text-brand-ink">Administration areas</h2>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {links.map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
                 to={href}
-                className="flex items-center gap-2.5 rounded-xl border border-border/70 px-3 py-3 text-xs font-semibold text-brand-ink transition-colors hover:border-brand-lavender hover:text-brand-violet"
+                className="flex items-center gap-2.5 rounded-xl border border-border/70 px-3 py-3 text-xs font-semibold text-brand-ink transition-colors hover:border-brand-mist hover:text-brand-ocean"
               >
                 <Icon className="size-4 shrink-0" aria-hidden="true" />
                 {label}
@@ -133,20 +133,20 @@ export function AdminDashboardPage() {
         </section>
 
         <aside className="space-y-4">
-          <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft">
-            <h2 className="font-display text-base font-extrabold text-brand-ink">Unread admin alerts</h2>
-            <p className="mt-2 font-display text-3xl font-extrabold text-brand-ink">
+          <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft">
+            <h2 className="font-display text-base font-bold text-brand-ink">Unread admin alerts</h2>
+            <p className="mt-2 font-display text-3xl font-bold text-brand-ink">
               {stats.unread_admin_notifications}
             </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground">
               Notifications addressed to administrator accounts.
             </p>
             <Button asChild variant="outline" size="sm" className="mt-3 w-full">
               <Link to="/notifications">Open notifications</Link>
             </Button>
           </section>
-          <div className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft">
-            <h2 className="font-display text-base font-extrabold text-brand-ink">Platform totals</h2>
+          <div className="rounded-xl border border-border/80 bg-white p-5 shadow-soft">
+            <h2 className="font-display text-base font-bold text-brand-ink">Platform totals</h2>
             <dl className="mt-3 space-y-2 text-xs">
               {[
                 ['All accounts', stats.total_users],

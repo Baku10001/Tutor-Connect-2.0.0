@@ -25,7 +25,7 @@ export function FormField({
 }: FormFieldProps) {
   return (
     <div className={cn('space-y-2', className)}>
-      <label htmlFor={htmlFor} className="text-xs font-semibold text-brand-ink">
+      <label htmlFor={htmlFor} className="text-sm font-semibold text-brand-ink">
         {label}
         {required ? <span className="ml-0.5 text-destructive">*</span> : null}
         {optional ? (
@@ -34,11 +34,11 @@ export function FormField({
       </label>
       {children}
       {error ? (
-        <p id={`${htmlFor}-error`} role="alert" className="text-[11px] font-medium text-destructive">
+        <p id={`${htmlFor}-error`} role="alert" className="text-xs font-medium text-destructive">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${htmlFor}-hint`} className="text-[11px] leading-relaxed text-muted-foreground">
+        <p id={`${htmlFor}-hint`} className="text-sm leading-relaxed text-muted-foreground">
           {hint}
         </p>
       ) : null}

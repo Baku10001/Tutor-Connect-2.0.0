@@ -25,23 +25,14 @@ export function SectionHeading({
   return (
     <div className={cn('max-w-3xl', centered && 'mx-auto text-center', className)}>
       {eyebrow ? (
-        <div
-          className={cn(
-            'inline-flex items-center gap-2.5 text-[11px] font-bold tracking-[0.22em] uppercase',
-            dark ? 'text-brand-lavender' : 'text-brand-violet',
-          )}
-        >
-          <span
-            className={cn('h-px w-7', dark ? 'bg-brand-lavender/50' : 'bg-brand-violet/35')}
-            aria-hidden="true"
-          />
+        <p className={cn('text-sm font-semibold', dark ? 'text-brand-mist' : 'text-brand-ocean')}>
           {eyebrow}
-        </div>
+        </p>
       ) : null}
 
       <h2
         className={cn(
-          'mt-4 font-display text-[clamp(2rem,3.8vw,3.35rem)] leading-[1.02] font-extrabold tracking-[-0.04em]',
+          'mt-2 font-display text-[clamp(1.8rem,3.2vw,2.75rem)] leading-[1.08] font-bold tracking-[-0.035em]',
           dark ? 'text-white' : 'text-brand-ink',
         )}
       >
@@ -51,9 +42,9 @@ export function SectionHeading({
       {description ? (
         <p
           className={cn(
-            'mt-5 max-w-2xl text-base leading-relaxed sm:text-lg',
+            'mt-4 max-w-2xl text-base leading-relaxed',
             centered && 'mx-auto',
-            dark ? 'text-white/65' : 'text-muted-foreground',
+            dark ? 'text-white/70' : 'text-muted-foreground',
           )}
         >
           {description}

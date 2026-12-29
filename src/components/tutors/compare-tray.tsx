@@ -50,9 +50,9 @@ export function CompareTray() {
   return (
     <>
       <div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:px-6 sm:pb-5">
-        <div className="mx-auto flex max-w-4xl flex-col gap-3 rounded-[1.5rem] border border-brand-navy/10 bg-brand-navy p-3.5 text-white shadow-lift sm:flex-row sm:items-center sm:justify-between sm:p-4">
+        <div className="mx-auto flex max-w-4xl flex-col gap-3 rounded-xl border border-brand-navy/10 bg-brand-navy p-3.5 text-white shadow-lift sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-brand-lavender uppercase">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-brand-mist">
               <ArrowLeftRight className="size-3.5" aria-hidden="true" />
               Compare
             </span>
@@ -67,7 +67,7 @@ export function CompareTray() {
                       type="button"
                       onClick={() => remove(tutor.tutor_id)}
                       aria-label={`Remove ${tutor.full_name} from comparison`}
-                      className="flex size-6 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-brand-cyan/70 focus-visible:outline-none"
+                      className="flex size-6 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-brand-aqua/70 focus-visible:outline-none"
                     >
                       <X className="size-3" aria-hidden="true" />
                     </button>
@@ -87,7 +87,7 @@ export function CompareTray() {
             </Button>
             <Button
               type="button"
-              variant="gradient"
+              variant="default"
               size="sm"
               onClick={() => setOpen(true)}
               disabled={tutors.length < 2}
@@ -120,14 +120,14 @@ export function CompareTray() {
                 <caption className="sr-only">Comparison of selected tutors</caption>
                 <thead>
                   <tr>
-                    <th scope="col" className="w-32 border-b border-border/70 px-2 py-3 text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
+                    <th scope="col" className="w-32 border-b border-border/70 px-2 py-3 text-xs font-bold text-muted-foreground">
                       Tutor
                     </th>
                     {tutors.map((tutor) => (
                       <th key={tutor.tutor_id} scope="col" className="border-b border-border/70 px-2 py-3 align-top">
                         <div className="flex flex-col items-start gap-2">
                           <Avatar src={tutor.avatar_url} name={tutor.full_name} size="md" />
-                          <Link to={`/tutors/${tutor.tutor_id}`} className="font-display text-sm font-bold text-brand-ink hover:text-brand-violet">
+                          <Link to={`/tutors/${tutor.tutor_id}`} className="font-display text-sm font-bold text-brand-ink hover:text-brand-ocean">
                             {tutor.full_name}
                           </Link>
                         </div>
@@ -184,7 +184,7 @@ export function CompareTray() {
                     },
                   ].map((row) => (
                     <tr key={row.label} className="align-top">
-                      <th scope="row" className="border-b border-border/60 px-2 py-3 text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+                      <th scope="row" className="border-b border-border/60 px-2 py-3 text-xs font-bold text-muted-foreground">
                         {row.label}
                       </th>
                       {tutors.map((tutor) => (
@@ -199,7 +199,7 @@ export function CompareTray() {
             </div>
           )}
 
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Comparison stays on this browser only. Open a profile to check qualifications,
             availability, and reviews before requesting a session.
           </p>

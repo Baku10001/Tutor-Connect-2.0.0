@@ -35,7 +35,7 @@ const requirements = [
   'A profile photo and a clear biography.',
   'At least one qualification and one certificate file.',
   'The subjects and education levels you teach.',
-  'Online, in-person, or both — with a rate for each mode.',
+  'Online, in-person, or both, with a rate for each mode.',
   'Weekly availability in your own timezone.',
   'A completed verification review before publishing.',
 ]
@@ -110,13 +110,13 @@ export function BecomeTutorPage() {
         title={
           <>
             Teach what you love.{' '}
-            <span className="block text-gradient">Reach students everywhere.</span>
+            <span className="block">Reach students everywhere.</span>
           </>
         }
-        description="TutorConnect gives you a professional profile, independent pricing, and a booking workflow that respects your schedule. Verification keeps the marketplace honest — and your certificates private."
+        description="TutorConnect gives you a professional profile, independent pricing, and a booking workflow that respects your schedule. Verification keeps the marketplace honest and your certificates private."
         actions={
           <>
-            <Button asChild variant="gradient">
+            <Button asChild variant="default">
               <Link to="/register/tutor">
                 Start your application
                 <ArrowUpRight aria-hidden="true" />
@@ -136,11 +136,9 @@ export function BecomeTutorPage() {
           ].map(({ icon: Icon, label }) => (
             <div
               key={label}
-              className="flex items-center gap-3 rounded-xl border border-white/80 bg-white/75 px-4 py-3 text-xs font-semibold text-brand-ink shadow-sm backdrop-blur-sm"
+              className="flex items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-sm font-semibold text-brand-ink"
             >
-              <span className="flex size-8 items-center justify-center rounded-lg bg-secondary text-brand-violet">
-                <Icon className="size-4" aria-hidden="true" />
-              </span>
+              <Icon className="size-4 shrink-0 text-brand-ocean" aria-hidden="true" />
               {label}
             </div>
           ))}
@@ -160,7 +158,7 @@ export function BecomeTutorPage() {
               <ul className="mt-8 space-y-3.5">
                 {requirements.map((requirement) => (
                   <li key={requirement} className="flex items-start gap-3 text-sm text-brand-ink/80">
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-brand-violet">
+                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-brand-ocean">
                       <Check className="size-3" aria-hidden="true" />
                     </span>
                     {requirement}
@@ -168,8 +166,8 @@ export function BecomeTutorPage() {
                 ))}
               </ul>
 
-              <div className="mt-8 rounded-2xl border border-brand-blue/20 bg-blue-50/75 p-5 text-sm leading-relaxed text-blue-950/80">
-                <h3 className="font-display font-bold text-blue-950">Apply through your tutor workspace</h3>
+              <div className="mt-8 rounded-xl border border-brand-ocean/20 bg-brand-sky p-5 text-sm leading-relaxed text-brand-deep">
+                <h3 className="font-display font-bold text-brand-deep">Apply through your tutor workspace</h3>
                 <p className="mt-1.5">
                   Create a tutor account, complete your profile and credentials, then submit it for
                   manual review. Approval is required before your profile can be published.
@@ -181,14 +179,10 @@ export function BecomeTutorPage() {
             </Reveal>
 
             <Reveal delay={0.08}>
-              <div className="relative isolate overflow-hidden rounded-[2rem] border border-border/80 bg-white p-6 shadow-lift sm:p-8">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-20 -right-20 size-52 rounded-full bg-brand-lavender/25 blur-3xl"
-                />
+              <div className="rounded-xl border border-border bg-white p-6 shadow-soft sm:p-8">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-[11px] font-bold tracking-[0.18em] text-brand-violet uppercase">
+                    <p className="text-xs font-bold text-brand-ocean">
                       Your profile
                     </p>
                     <h3 className="mt-1.5 font-display text-xl font-bold text-brand-ink">
@@ -234,7 +228,7 @@ export function BecomeTutorPage() {
                 </div>
 
                 <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
-                  Service areas are shown — never a tutor’s home address. Exact in-person locations
+                  Service areas are shown, never a tutor’s home address. Exact in-person locations
                   are agreed privately between the student and tutor.
                 </p>
               </div>
@@ -249,7 +243,7 @@ export function BecomeTutorPage() {
             <SectionHeading
               eyebrow="Your tools"
               title="Everything the teaching side needs."
-              description="Rates, availability, requests, and learning support are part of the tutor workspace — not bolted-on afterthoughts."
+              description="Rates, availability, requests, and learning support are part of the tutor workspace, not bolted-on afterthoughts."
               tone="dark"
             />
           </Reveal>
@@ -257,13 +251,11 @@ export function BecomeTutorPage() {
           <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {tools.map(({ icon: Icon, title, description }, index) => (
               <Reveal key={title} delay={index * 0.04} className="h-full">
-                <div className="flex h-full gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur-sm">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-brand-lavender">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
+                <div className="flex h-full gap-3 border-t border-white/15 pt-5">
+                  <Icon className="mt-0.5 size-5 shrink-0 text-brand-mist" aria-hidden="true" />
                   <div>
-                    <h3 className="font-display text-sm font-bold text-white">{title}</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-white/55">{description}</p>
+                    <h3 className="font-display text-base font-bold text-white">{title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-white/70">{description}</p>
                   </div>
                 </div>
               </Reveal>
@@ -282,7 +274,7 @@ export function BecomeTutorPage() {
                 description="Manual review is not a bottleneck we hide. It is the quality bar that makes a verified profile meaningful."
               />
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button asChild variant="gradient">
+                <Button asChild variant="default">
                   <Link to="/register/tutor">
                     Apply to teach
                     <ArrowUpRight aria-hidden="true" />
@@ -297,18 +289,16 @@ export function BecomeTutorPage() {
             <ol className="space-y-4">
               {journey.map(({ icon: Icon, title, description }, index) => (
                 <Reveal key={title} delay={index * 0.06}>
-                  <li className="flex items-center gap-4 rounded-2xl border border-border/80 bg-white p-5 shadow-soft">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-violet">
-                      <Icon className="size-5" aria-hidden="true" />
+                  <li className="flex items-start gap-4 border-b border-border py-4 last:border-b-0">
+                    <span className="mt-0.5 font-display text-sm font-bold text-muted-foreground">
+                      {index + 1}.
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-3">
-                        <h3 className="font-display text-sm font-bold text-brand-ink">{title}</h3>
-                        <span className="font-display text-xs font-bold tracking-widest text-brand-lavender">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      <h3 className="flex items-center gap-2 font-display text-base font-bold text-brand-ink">
+                        <Icon className="size-4 text-brand-ocean" aria-hidden="true" />
+                        {title}
+                      </h3>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                         {description}
                       </p>
                     </div>
@@ -331,7 +321,7 @@ export function BecomeTutorPage() {
               />
             </Reveal>
             <Reveal delay={0.08}>
-              <Accordion type="single" collapsible className="rounded-2xl border border-border/80 bg-white px-5 shadow-soft sm:px-6">
+              <Accordion type="single" collapsible className="rounded-xl border border-border/80 bg-white px-5 shadow-soft sm:px-6">
                 {tutorFaqs.map((faq) => (
                   <AccordionItem key={faq.question} value={faq.question}>
                     <AccordionTrigger>{faq.question}</AccordionTrigger>
@@ -346,21 +336,17 @@ export function BecomeTutorPage() {
 
       <section className="py-16 sm:py-20">
         <Container>
-          <div className="relative isolate overflow-hidden rounded-[2rem] bg-brand-gradient p-8 text-white shadow-glow sm:p-12 lg:p-16">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-grid-dark opacity-30"
-            />
-            <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div className="rounded-xl bg-brand-navy p-8 text-white sm:p-12 lg:p-16">
+            <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
               <div>
-                <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] uppercase">
+                <p className="flex items-center gap-2 text-sm font-semibold text-brand-mist">
                   <GraduationCap className="size-4" aria-hidden="true" />
                   Free to join
-                </div>
-                <h2 className="mt-4 max-w-2xl font-display text-3xl leading-[1.02] font-extrabold tracking-[-0.04em] sm:text-4xl">
+                </p>
+                <h2 className="mt-3 max-w-2xl font-display text-3xl leading-tight font-bold tracking-[-0.03em] sm:text-4xl">
                   Ready to build a tutoring profile that means something?
                 </h2>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
                   Applications open when tutor onboarding launches. Until then, review the
                   verification process and prepare your qualifications.
                 </p>
@@ -368,7 +354,7 @@ export function BecomeTutorPage() {
               <Button
                 asChild
                 size="lg"
-                className="w-fit bg-white text-brand-navy shadow-lift hover:bg-brand-lavender-soft"
+                className="w-fit bg-white text-brand-navy hover:bg-brand-sky"
               >
                 <Link to="/register/tutor">
                   Start your application

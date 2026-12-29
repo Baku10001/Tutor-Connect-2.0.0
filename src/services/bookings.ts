@@ -1,6 +1,5 @@
 import type {
   Booking,
-  BookingEvent,
   BookingListItem,
   BookingStatus,
   BusySlot,
@@ -34,22 +33,35 @@ export async function fetchTutorDashboard(): Promise<TutorDashboard> {
   return data as TutorDashboard
 }
 
-export async function fetchStudentBookings(studentId: string): Promise<BookingListItem[]> {
+type BookingRow = Booking & {
+  reviews: { id: string; rating: number }[] | null
+  classrooms: { status: BookingListItem['classroom_status']; room_url: string | null }[] | null
+}
+
+type BookingListAudience = {
+  ownerField: 'student_id' | 'tutor_id'
+  counterpartField: 'student_id' | 'tutor_id'
+  counterpartFallback: string
+  listError: string
+  profileError: string
+}
+
+async function fetchBookingList(
+  userId: string,
+  audience: BookingListAudience,
+): Promise<BookingListItem[]> {
   const supabase = getSupabaseClient()
   const { data, error } = await supabase
     .from('bookings')
     .select('*, reviews(id, rating), classrooms(status, room_url)')
-    .eq('student_id', studentId)
+    .eq(audience.ownerField, userId)
     .order('starts_at', { ascending: false })
-  throwIfError(error, 'Could not load your bookings.')
+  throwIfError(error, audience.listError)
 
-  const rows = (data ?? []) as (Booking & {
-    reviews: { id: string; rating: number }[] | null
-    classrooms: { status: BookingListItem['classroom_status']; room_url: string | null }[] | null
-  })[]
+  const rows = (data ?? []) as BookingRow[]
   if (rows.length === 0) return []
 
-  const counterpartIds = Array.from(new Set(rows.map((row) => row.tutor_id)))
+  const counterpartIds = Array.from(new Set(rows.map((row) => row[audience.counterpartField])))
   const [profilesResult, rescheduleResult] = await Promise.all([
     supabase.from('profiles').select('id, full_name, avatar_url').in('id', counterpartIds),
     supabase
@@ -61,7 +73,7 @@ export async function fetchStudentBookings(studentId: string): Promise<BookingLi
       )
       .eq('status', 'pending'),
   ])
-  throwIfError(profilesResult.error, 'Could not load the tutor names on your bookings.')
+  throwIfError(profilesResult.error, audience.profileError)
   throwIfError(rescheduleResult.error, 'Could not load pending reschedule requests.')
 
   const profiles = new Map(
@@ -79,13 +91,13 @@ export async function fetchStudentBookings(studentId: string): Promise<BookingLi
   return rows.map((row) => {
     const review = nestedOne(row.reviews)
     const classroom = nestedOne(row.classrooms)
-    const tutor = profiles.get(row.tutor_id)
+    const counterpart = profiles.get(row[audience.counterpartField])
     return {
       ...row,
       agreed_hourly_rate: Number(row.agreed_hourly_rate),
       total_price: Number(row.total_price),
-      counterpart_name: tutor?.full_name ?? 'Tutor',
-      counterpart_avatar_url: tutor?.avatar_url ?? null,
+      counterpart_name: counterpart?.full_name ?? audience.counterpartFallback,
+      counterpart_avatar_url: counterpart?.avatar_url ?? null,
       review_id: review?.id ?? null,
       review_rating: review ? Number(review.rating) : null,
       classroom_status: classroom?.status ?? null,
@@ -95,64 +107,23 @@ export async function fetchStudentBookings(studentId: string): Promise<BookingLi
   })
 }
 
-export async function fetchTutorBookings(tutorId: string): Promise<BookingListItem[]> {
-  const supabase = getSupabaseClient()
-  const { data, error } = await supabase
-    .from('bookings')
-    .select('*, reviews(id, rating), classrooms(status, room_url)')
-    .eq('tutor_id', tutorId)
-    .order('starts_at', { ascending: false })
-  throwIfError(error, 'Could not load the booking list.')
+export function fetchStudentBookings(studentId: string): Promise<BookingListItem[]> {
+  return fetchBookingList(studentId, {
+    ownerField: 'student_id',
+    counterpartField: 'tutor_id',
+    counterpartFallback: 'Tutor',
+    listError: 'Could not load your bookings.',
+    profileError: 'Could not load the tutor names on your bookings.',
+  })
+}
 
-  const rows = (data ?? []) as (Booking & {
-    reviews: { id: string; rating: number }[] | null
-    classrooms: { status: BookingListItem['classroom_status']; room_url: string | null }[] | null
-  })[]
-  if (rows.length === 0) return []
-
-  const counterpartIds = Array.from(new Set(rows.map((row) => row.student_id)))
-  const [profilesResult, rescheduleResult] = await Promise.all([
-    supabase.from('profiles').select('id, full_name, avatar_url').in('id', counterpartIds),
-    supabase
-      .from('booking_reschedule_requests')
-      .select('*')
-      .in(
-        'booking_id',
-        rows.map((row) => row.id),
-      )
-      .eq('status', 'pending'),
-  ])
-  throwIfError(profilesResult.error, 'Could not load the student names on your bookings.')
-  throwIfError(rescheduleResult.error, 'Could not load pending reschedule requests.')
-
-  const profiles = new Map(
-    ((profilesResult.data ?? []) as { id: string; full_name: string; avatar_url: string | null }[]).map(
-      (profile) => [profile.id, profile],
-    ),
-  )
-  const reschedules = new Map(
-    ((rescheduleResult.data ?? []) as RescheduleRequest[]).map((request) => [
-      request.booking_id,
-      request,
-    ]),
-  )
-
-  return rows.map((row) => {
-    const review = nestedOne(row.reviews)
-    const classroom = nestedOne(row.classrooms)
-    const student = profiles.get(row.student_id)
-    return {
-      ...row,
-      agreed_hourly_rate: Number(row.agreed_hourly_rate),
-      total_price: Number(row.total_price),
-      counterpart_name: student?.full_name ?? 'Student',
-      counterpart_avatar_url: student?.avatar_url ?? null,
-      review_id: review?.id ?? null,
-      review_rating: review ? Number(review.rating) : null,
-      classroom_status: classroom?.status ?? null,
-      classroom_url: classroom?.room_url ?? null,
-      reschedule_request: reschedules.get(row.id) ?? null,
-    }
+export function fetchTutorBookings(tutorId: string): Promise<BookingListItem[]> {
+  return fetchBookingList(tutorId, {
+    ownerField: 'tutor_id',
+    counterpartField: 'student_id',
+    counterpartFallback: 'Student',
+    listError: 'Could not load the booking list.',
+    profileError: 'Could not load the student names on your bookings.',
   })
 }
 
@@ -166,17 +137,6 @@ export async function fetchBooking(bookingId: string): Promise<Booking | null> {
     agreed_hourly_rate: Number((data as Booking).agreed_hourly_rate),
     total_price: Number((data as Booking).total_price),
   }
-}
-
-export async function fetchBookingEvents(bookingId: string): Promise<BookingEvent[]> {
-  const supabase = getSupabaseClient()
-  const { data, error } = await supabase
-    .from('booking_events')
-    .select('*')
-    .eq('booking_id', bookingId)
-    .order('created_at', { ascending: true })
-  throwIfError(error, 'Could not load the booking history.')
-  return (data ?? []) as BookingEvent[]
 }
 
 export async function createBooking(values: {
@@ -285,20 +245,10 @@ export async function fetchNotifications(limit = 50): Promise<Notification[]> {
   return (data ?? []) as Notification[]
 }
 
-export async function syncUpcomingSessionNotifications() {
+async function syncUpcomingSessionNotifications() {
   const supabase = getSupabaseClient()
   const { error } = await supabase.rpc('sync_upcoming_session_notifications')
   throwIfError(error, 'Could not refresh upcoming-session reminders.')
-}
-
-export async function fetchUnreadNotificationCount() {
-  const supabase = getSupabaseClient()
-  const { count, error } = await supabase
-    .from('notifications')
-    .select('id', { count: 'exact', head: true })
-    .is('read_at', null)
-  throwIfError(error, 'Could not count unread notifications.')
-  return count ?? 0
 }
 
 export async function markNotificationRead(notificationId: string) {

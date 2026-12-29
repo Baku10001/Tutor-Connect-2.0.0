@@ -82,9 +82,9 @@ export function SubjectsCard({ workspace, subjects, levels, onSaved }: SubjectsC
   return (
     <section
       aria-labelledby="subjects-heading"
-      className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-7"
+      className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-7"
     >
-      <h2 id="subjects-heading" className="font-display text-xl font-extrabold text-brand-ink">
+      <h2 id="subjects-heading" className="font-display text-xl font-bold text-brand-ink">
         Subjects and levels
       </h2>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -105,7 +105,7 @@ export function SubjectsCard({ workspace, subjects, levels, onSaved }: SubjectsC
             </option>
             {availableSubjects.map((subject) => (
               <option key={subject.id} value={subject.id}>
-                {subject.category_name ? `${subject.name} · ${subject.category_name}` : subject.name}
+                {subject.category_name ? `${subject.name}, ${subject.category_name}` : subject.name}
               </option>
             ))}
           </Select>
@@ -138,14 +138,14 @@ export function SubjectsCard({ workspace, subjects, levels, onSaved }: SubjectsC
           {workspace.subjects.map((subject) => {
             const currentLevelIds = subject.levels.map((level) => level.id)
             return (
-              <li key={subject.id} className="rounded-2xl border border-border/70 p-4">
+              <li key={subject.id} className="rounded-xl border border-border/70 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="flex items-center gap-1.5 font-display text-sm font-bold text-brand-ink">
-                      <BookOpen className="size-4 text-brand-violet" aria-hidden="true" />
+                      <BookOpen className="size-4 text-brand-ocean" aria-hidden="true" />
                       {subject.name}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       {subject.levels.length > 0
                         ? `${subject.levels.length} level${subject.levels.length === 1 ? '' : 's'} selected`
                         : 'Choose at least one level below'}
@@ -178,10 +178,10 @@ export function SubjectsCard({ workspace, subjects, levels, onSaved }: SubjectsC
                         disabled={pending}
                         aria-pressed={active}
                         className={cn(
-                          'inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none disabled:opacity-60',
+                          'inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none disabled:opacity-60',
                           active
-                            ? 'border-brand-violet/30 bg-brand-lavender-soft text-brand-violet'
-                            : 'border-border bg-white text-muted-foreground hover:border-brand-lavender hover:text-brand-ink',
+                            ? 'border-brand-ocean/30 bg-brand-sky text-brand-ocean'
+                            : 'border-border bg-white text-muted-foreground hover:border-brand-mist hover:text-brand-ink',
                         )}
                       >
                         {active ? <Check className="size-3" aria-hidden="true" /> : null}
@@ -200,8 +200,8 @@ export function SubjectsCard({ workspace, subjects, levels, onSaved }: SubjectsC
         <div className="mt-4 flex flex-wrap gap-1.5">
           {workspace.subjects.flatMap((subject) =>
             subject.levels.map((level) => (
-              <Badge key={`${subject.id}-${level.id}`} variant="secondary" className="text-[10px]">
-                {subject.name} · {level.name}
+              <Badge key={`${subject.id}-${level.id}`} variant="secondary" className="text-xs">
+                {subject.name}, {level.name}
               </Badge>
             )),
           )}

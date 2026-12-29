@@ -60,20 +60,6 @@ export function formatDateTime(value: string | null | undefined) {
   })
 }
 
-export function formatTime(value: string | null | undefined) {
-  return formatDate(value, { hour: 'numeric', minute: '2-digit' })
-}
-
-export function formatDayAndTime(value: string | null | undefined) {
-  return formatDate(value, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-}
-
 export function initials(fullName: string | null | undefined) {
   if (!fullName) return 'TC'
   return (
@@ -107,11 +93,6 @@ export function isUuid(value: string | null | undefined) {
     value &&
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value),
   )
-}
-
-export function clampPage(page: number, pageSize: number, total: number) {
-  const lastPage = Math.max(1, Math.ceil(total / pageSize))
-  return Math.min(Math.max(1, page), lastPage)
 }
 
 export function plural(count: number, singular: string, pluralForm = `${singular}s`) {

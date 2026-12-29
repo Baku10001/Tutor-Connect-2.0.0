@@ -190,11 +190,11 @@ export function ClassroomPage() {
       <PageHeading
         eyebrow="Secure session room"
         title={booking.subject_name}
-        description={`${teachingModeLabels[booking.teaching_mode]} · ${formatInTimeZone(
+        description={`${teachingModeLabels[booking.teaching_mode]}, ${formatInTimeZone(
           new Date(booking.starts_at),
           timezone,
           'EEEE d MMMM, h:mm a',
-        )} · ${booking.duration_minutes} minutes`}
+        )}, ${booking.duration_minutes} minutes`}
         actions={
           <Button asChild variant="outline">
             <Link to={viewerIsTutor ? '/tutor/bookings' : '/student/bookings'}>
@@ -207,16 +207,16 @@ export function ClassroomPage() {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
         <div className="space-y-4">
-          <section className="overflow-hidden rounded-[1.75rem] border border-border/80 bg-white shadow-soft">
+          <section className="overflow-hidden rounded-xl border border-border/80 bg-white shadow-soft">
             <div className="relative flex min-h-64 flex-col items-center justify-center bg-brand-navy p-8 text-center text-white">
-              <span className="flex size-16 items-center justify-center rounded-2xl bg-white/10">
+              <span className="flex size-16 items-center justify-center rounded-xl bg-white/10">
                 {classroom ? (
                   <Video className="size-7" aria-hidden="true" />
                 ) : (
                   <MonitorPlay className="size-7" aria-hidden="true" />
                 )}
               </span>
-              <p className="mt-4 font-display text-xl font-extrabold">
+              <p className="mt-4 font-display text-xl font-bold">
                 {isEnded
                   ? 'This session has ended'
                   : isLive
@@ -225,7 +225,7 @@ export function ClassroomPage() {
                       ? 'Meeting room ready'
                       : 'Waiting for a meeting link'}
               </p>
-              <p className="mt-1.5 max-w-md text-xs leading-relaxed text-white/70">
+              <p className="mt-1.5 max-w-md text-sm leading-relaxed text-white/70">
                 {isEnded
                   ? 'The room is closed. Contact your counterpart through messages if you need to follow up.'
                   : isLive
@@ -240,7 +240,7 @@ export function ClassroomPage() {
               <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
                 {classroom && !isEnded ? (
                   isLive ? (
-                    <Button asChild variant="gradient" size="lg">
+                    <Button asChild variant="default" size="lg">
                       <a href={classroom.room_url ?? '#'} target="_blank" rel="noreferrer">
                         <ExternalLink aria-hidden="true" />
                         Open meeting room
@@ -249,7 +249,7 @@ export function ClassroomPage() {
                   ) : (
                     <Button
                       type="button"
-                      variant="gradient"
+                      variant="default"
                       size="lg"
                       disabled={!withinWindow || startMutation.isPending}
                       onClick={() => {
@@ -298,20 +298,20 @@ export function ClassroomPage() {
 
             <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
               <div>
-                <p className="text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+                <p className="text-xs font-bold text-muted-foreground">
                   Meeting provider
                 </p>
                 <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-brand-ink">
                   {providerLabel}
                   {classroom?.provider === 'jitsi' ? (
-                    <Badge variant="warning" className="text-[9px]">
+                    <Badge variant="warning" className="text-xs">
                       Free public service
                     </Badge>
                   ) : null}
                 </p>
                 {classroom?.room_url ? (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <code className="max-w-full truncate rounded-lg bg-secondary px-2 py-1 text-[10px] text-brand-ink/70">
+                    <code className="max-w-full truncate rounded-lg bg-secondary px-2 py-1 text-xs text-brand-ink/70">
                       {classroom.room_url}
                     </code>
                     <Button
@@ -331,13 +331,13 @@ export function ClassroomPage() {
                     </Button>
                   </div>
                 ) : (
-                  <p className="mt-1.5 text-xs text-muted-foreground">
+                  <p className="mt-1.5 text-sm text-muted-foreground">
                     No link yet. {viewerIsTutor ? 'Add one below.' : 'Check back soon.'}
                   </p>
                 )}
               </div>
               <div>
-                <p className="text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+                <p className="text-xs font-bold text-muted-foreground">
                   Session status
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -356,8 +356,8 @@ export function ClassroomPage() {
                     {isEnded ? 'Ended' : isLive ? 'Live' : classroom ? 'Scheduled' : 'No room'}
                   </Badge>
                 </div>
-                <p className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
-                  <Clock3 className="size-3" aria-hidden="true" />
+                <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
+                  <Clock3 className="size-3.5" aria-hidden="true" />
                   {formatInTimeZone(new Date(booking.starts_at), timezone, 'd MMM, h:mm a')} –{' '}
                   {formatInTimeZone(new Date(booking.ends_at), timezone, 'h:mm a')}
                 </p>
@@ -366,12 +366,12 @@ export function ClassroomPage() {
           </section>
 
           {viewerIsTutor ? (
-            <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-6">
-              <h2 className="flex items-center gap-1.5 font-display text-lg font-extrabold text-brand-ink">
-                <Link2 className="size-4 text-brand-violet" aria-hidden="true" />
+            <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-6">
+              <h2 className="flex items-center gap-1.5 font-display text-lg font-bold text-brand-ink">
+                <Link2 className="size-4 text-brand-ocean" aria-hidden="true" />
                 Meeting link
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                 Use a provider you trust, such as Google Meet, Zoom, or your own Jitsi deployment.
                 The link must start with <code>https://</code>. As a free fallback, TutorConnect can
                 create a room on the public Jitsi Meet service.
@@ -471,18 +471,18 @@ export function ClassroomPage() {
         </div>
 
         <aside className="space-y-4">
-          <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft">
-            <h2 className="font-display text-base font-extrabold text-brand-ink">Participants</h2>
+          <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft">
+            <h2 className="font-display text-base font-bold text-brand-ink">Participants</h2>
             <ul className="mt-3 space-y-3">
               {participants.map((participant) => (
                 <li key={participant.id} className="flex items-center gap-2.5">
                   <Avatar src={participant.avatar_url} name={participant.full_name} size="md" />
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-brand-ink">
+                    <p className="truncate text-sm font-semibold text-brand-ink">
                       {participant.full_name}
                       {participant.id === user?.id ? ' (you)' : ''}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {participant.id === booking.tutor_id ? 'Tutor' : 'Student'}
                     </p>
                   </div>
@@ -496,9 +496,9 @@ export function ClassroomPage() {
             ) : null}
           </section>
 
-          <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft">
-            <h2 className="font-display text-base font-extrabold text-brand-ink">Booking</h2>
-            <dl className="mt-3 space-y-2 text-xs">
+          <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft">
+            <h2 className="font-display text-base font-bold text-brand-ink">Booking</h2>
+            <dl className="mt-3 space-y-2 text-sm">
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-muted-foreground">Agreed total</dt>
                 <dd className="font-semibold text-brand-ink">
@@ -516,7 +516,7 @@ export function ClassroomPage() {
                 </dd>
               </div>
             </dl>
-            <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               TutorConnect records the agreed price. It never collects card details or holds funds.
             </p>
           </section>

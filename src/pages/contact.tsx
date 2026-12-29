@@ -14,7 +14,7 @@ const supportTopics = [
     icon: LifeBuoy,
     title: 'Product & account questions',
     description:
-      'Questions about registration, profiles, bookings, or how verification works. Check the FAQ first — it covers the current scope honestly.',
+      'Questions about registration, profiles, bookings, or how verification works. Check the FAQ first because it covers the current scope honestly.',
   },
   {
     icon: ShieldCheck,
@@ -44,7 +44,7 @@ export function ContactPage() {
         title={
           <>
             Contact the project.{' '}
-            <span className="block text-gradient">Know what is monitored.</span>
+            <span className="block">Know what is monitored.</span>
           </>
         }
         description="The product has in-app reporting, but a monitored support inbox and formal response expectations are not published yet."
@@ -61,18 +61,13 @@ export function ContactPage() {
                   description="These categories map to real product areas. Where a channel does not exist yet, the answer will say so instead of routing you to a dead address."
                 />
 
-                <ul className="mt-8 space-y-4">
+                <ul className="mt-8 divide-y divide-border border-y border-border">
                   {supportTopics.map(({ icon: Icon, title, description }) => (
-                    <li
-                      key={title}
-                      className="flex gap-4 rounded-2xl border border-border/80 bg-white p-5 shadow-soft"
-                    >
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-violet">
-                        <Icon className="size-5" aria-hidden="true" />
-                      </span>
+                    <li key={title} className="flex gap-3 py-5">
+                      <Icon className="mt-0.5 size-5 shrink-0 text-brand-ocean" aria-hidden="true" />
                       <div>
-                        <h3 className="font-display text-sm font-bold text-brand-ink">{title}</h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                        <h3 className="font-display text-base font-bold text-brand-ink">{title}</h3>
+                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                           {description}
                         </p>
                       </div>
@@ -82,7 +77,7 @@ export function ContactPage() {
 
                 <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
                   <Mail className="mt-0.5 size-4 shrink-0 text-amber-700" aria-hidden="true" />
-                  <p className="text-xs leading-relaxed text-amber-900/80">
+                  <p className="text-sm leading-relaxed text-amber-900/80">
                     <strong className="font-semibold">No support email is published yet.</strong> A
                     working inbox and response target have not been published. We will not display
                     an address that nobody monitors.
@@ -92,17 +87,13 @@ export function ContactPage() {
             </Reveal>
 
             <Reveal delay={0.08}>
-              <div className="rounded-[2rem] border border-border/80 bg-white p-6 shadow-lift sm:p-8">
-                <div className="flex items-center justify-between gap-3">
+              <div className="rounded-xl border border-border bg-white p-6 shadow-soft sm:p-8">
+                <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-bold tracking-[0.18em] text-brand-violet uppercase">
-                      Message preview
-                    </p>
-                    <h3 className="mt-1.5 font-display text-xl font-bold text-brand-ink">
-                      Contact form
-                    </h3>
+                    <h3 className="font-display text-xl font-bold text-brand-ink">Contact form</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">Message preview</p>
                   </div>
-                  <span className="rounded-full border border-border bg-secondary px-2.5 py-1 text-[10px] font-bold tracking-wide text-secondary-foreground uppercase">
+                  <span className="rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground">
                     Not connected
                   </span>
                 </div>
@@ -114,7 +105,7 @@ export function ContactPage() {
                 >
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <label htmlFor="contact-name" className="text-xs font-semibold text-brand-ink">
+                      <label htmlFor="contact-name" className="text-sm font-semibold text-brand-ink">
                         Full name
                       </label>
                       <Input id="contact-name" name="name" autoComplete="name" placeholder="Your name" disabled />
@@ -122,7 +113,7 @@ export function ContactPage() {
                     <div className="space-y-2">
                       <label
                         htmlFor="contact-email"
-                        className="text-xs font-semibold text-brand-ink"
+                        className="text-sm font-semibold text-brand-ink"
                       >
                         Email
                       </label>
@@ -138,7 +129,7 @@ export function ContactPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <label htmlFor="contact-topic" className="text-xs font-semibold text-brand-ink">
+                    <label htmlFor="contact-topic" className="text-sm font-semibold text-brand-ink">
                       Topic
                     </label>
                     <select
@@ -154,7 +145,7 @@ export function ContactPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <label htmlFor="contact-message" className="text-xs font-semibold text-brand-ink">
+                    <label htmlFor="contact-message" className="text-sm font-semibold text-brand-ink">
                       Message
                     </label>
                     <Textarea
@@ -165,14 +156,14 @@ export function ContactPage() {
                     />
                   </div>
 
-                  <Button type="submit" variant="gradient" size="lg" className="w-full" disabled>
+                  <Button type="submit" variant="default" size="lg" className="w-full" disabled>
                     Send message
                     <ArrowUpRight aria-hidden="true" />
                   </Button>
 
                   <p
                     id="contact-form-note"
-                    className="text-center text-[11px] leading-relaxed text-muted-foreground"
+                    className="text-center text-sm leading-relaxed text-muted-foreground"
                   >
                     This form is a layout preview. Delivery is enabled when the support workflow
                     launches; submissions are not stored or sent today.
@@ -182,15 +173,15 @@ export function ContactPage() {
             </Reveal>
           </div>
 
-          <div className="mt-12 rounded-2xl border border-brand-blue/20 bg-blue-50/75 p-5 text-sm leading-relaxed text-blue-950/80">
-            <h2 className="font-display font-bold text-blue-950">Support status</h2>
+          <div className="mt-12 rounded-xl border border-brand-ocean/20 bg-brand-sky p-5 text-sm leading-relaxed text-brand-deep">
+            <h2 className="font-display font-bold text-brand-deep">Support status</h2>
             <p className="mt-1.5">
               The form above is a non-submitting preview. No support email is monitored. Use in-app
               reporting for safety or content concerns, and do not send sensitive documents by email.
             </p>
           </div>
 
-          <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-border/80 bg-brand-paper p-6 sm:flex-row sm:items-center">
+          <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-xl border border-border bg-white p-6 sm:flex-row sm:items-center">
             <p className="text-sm text-muted-foreground">
               Looking for how verification, bookings, or payments work?
             </p>

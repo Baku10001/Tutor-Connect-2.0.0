@@ -15,22 +15,20 @@ export function PhaseNotice({ phase, title, children, className }: PhaseNoticePr
   return (
     <div
       className={cn(
-        'flex gap-4 rounded-2xl border border-brand-blue/20 bg-blue-50/75 p-5 text-blue-950 sm:p-6',
+        'flex gap-3 rounded-xl border border-brand-ocean/20 bg-brand-sky p-5 text-brand-deep sm:p-6',
         className,
       )}
       role="note"
     >
-      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-brand-blue shadow-sm">
-        <Info className="size-4.5" aria-hidden="true" />
-      </span>
+      <Info className="mt-0.5 size-4 shrink-0 text-brand-ocean" aria-hidden="true" />
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="font-display text-sm font-bold sm:text-base">{title}</p>
-          <Badge variant="outline" className="border-blue-200 bg-white/80 text-blue-800">
+          <p className="font-display text-sm font-semibold sm:text-base">{title}</p>
+          <Badge variant="outline" className="border-brand-mist bg-white text-brand-deep">
             {phase}
           </Badge>
         </div>
-        <div className="mt-1.5 text-sm leading-relaxed text-blue-950/75">{children}</div>
+        <div className="mt-1.5 text-sm leading-relaxed text-brand-deep/85">{children}</div>
       </div>
     </div>
   )

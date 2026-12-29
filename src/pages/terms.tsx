@@ -205,7 +205,7 @@ export function TermsPage() {
       title={
         <>
           The rules of the{' '}
-          <span className="block text-gradient">learning marketplace.</span>
+          <span className="block">learning marketplace.</span>
         </>
       }
       description="A plain-language summary of how TutorConnect is intended to work, what each participant is responsible for, and what is still being finalized before launch."
@@ -219,7 +219,7 @@ export function TermsPage() {
             <Link to="/contact">contact status</Link>. Do not send identity documents by email.
           </p>
           <p className="mt-3 text-xs">
-            Development preview · Formal legal review is pending. This summary is not legal advice.
+            Development preview, Formal legal review is pending. This summary is not legal advice.
           </p>
         </>
       }

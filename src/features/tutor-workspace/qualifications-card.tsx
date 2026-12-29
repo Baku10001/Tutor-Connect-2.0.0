@@ -93,9 +93,9 @@ export function QualificationsCard({ workspace, onSaved }: QualificationsCardPro
   return (
     <section
       aria-labelledby="qualifications-heading"
-      className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-7"
+      className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-7"
     >
-      <h2 id="qualifications-heading" className="font-display text-xl font-extrabold text-brand-ink">
+      <h2 id="qualifications-heading" className="font-display text-xl font-bold text-brand-ink">
         Qualifications
       </h2>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -114,11 +114,11 @@ export function QualificationsCard({ workspace, onSaved }: QualificationsCardPro
                 <p className="font-display text-sm font-bold text-brand-ink">
                   {qualification.qualification}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   {qualification.institution}
-                  {qualification.field_of_study ? ` · ${qualification.field_of_study}` : ''}
+                  {qualification.field_of_study ? `, ${qualification.field_of_study}` : ''}
                   {qualification.start_year || qualification.end_year
-                    ? ` · ${qualification.start_year ?? ''}${qualification.end_year ? `–${qualification.end_year}` : ''}`
+                    ? `, ${qualification.start_year ?? ''}${qualification.end_year ? `–${qualification.end_year}` : ''}`
                     : ''}
                 </p>
               </div>
@@ -157,12 +157,12 @@ export function QualificationsCard({ workspace, onSaved }: QualificationsCardPro
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="mt-5 grid gap-3 rounded-2xl border border-border/70 bg-brand-paper/50 p-4 sm:grid-cols-2"
+        className="mt-5 grid gap-3 rounded-xl border border-border/70 bg-brand-paper/50 p-4 sm:grid-cols-2"
         noValidate
       >
         <div className="flex items-center justify-between gap-2 sm:col-span-2">
           <p className="flex items-center gap-1.5 font-display text-sm font-bold text-brand-ink">
-            <GraduationCap className="size-4 text-brand-violet" aria-hidden="true" />
+            <GraduationCap className="size-4 text-brand-ocean" aria-hidden="true" />
             {editing ? 'Edit qualification' : 'Add a qualification'}
           </p>
           {editing ? (

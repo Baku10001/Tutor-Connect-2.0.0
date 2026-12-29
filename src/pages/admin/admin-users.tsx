@@ -120,7 +120,7 @@ export function AdminUsersPage() {
           <>
             <Button
               type="button"
-              variant="gradient"
+              variant="default"
               disabled={!isSupabaseConfigured}
               onClick={() => setCreateOpen(true)}
             >
@@ -135,7 +135,7 @@ export function AdminUsersPage() {
       />
 
       <form
-        className="grid gap-3 rounded-2xl border border-border/70 bg-white p-4 shadow-soft sm:grid-cols-2 lg:grid-cols-[10rem_10rem_minmax(0,1fr)_auto]"
+        className="grid gap-3 rounded-xl border border-border/70 bg-white p-4 shadow-soft sm:grid-cols-2 lg:grid-cols-[10rem_10rem_minmax(0,1fr)_auto]"
         onSubmit={(event) => {
           event.preventDefault()
           const next = searchInput.trim()
@@ -204,10 +204,10 @@ export function AdminUsersPage() {
         />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-border/80 bg-white shadow-soft">
+          <div className="overflow-x-auto rounded-xl border border-border/80 bg-white shadow-soft">
             <table className="w-full min-w-[52rem] text-left text-xs">
               <caption className="sr-only">User accounts</caption>
-              <thead className="border-b border-border/70 bg-brand-paper/60 text-[10px] tracking-[0.12em] text-muted-foreground uppercase">
+              <thead className="border-b border-border/70 bg-brand-paper/60 text-xs text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-bold">Account</th>
                   <th scope="col" className="px-4 py-3 font-bold">Role</th>
@@ -223,17 +223,17 @@ export function AdminUsersPage() {
                     <tr key={account.user_id} className="border-b border-border/50 last:border-0">
                       <td className="px-4 py-3">
                         <p className="font-semibold text-brand-ink">{account.full_name}</p>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        <p className="mt-0.5 text-xs text-muted-foreground">
                           {account.email ?? 'Email not exposed'}
                         </p>
                         {account.city ? (
-                          <p className="text-[10px] text-muted-foreground">{account.city}</p>
+                          <p className="text-xs text-muted-foreground">{account.city}</p>
                         ) : null}
                       </td>
                       <td className="px-4 py-3">
                         <Badge variant="secondary">{roleLabels[account.role]}</Badge>
                         {account.tutor_verification_status ? (
-                          <p className="mt-1 text-[10px] text-muted-foreground">
+                          <p className="mt-1 text-xs text-muted-foreground">
                             Tutor: {account.tutor_verification_status}
                           </p>
                         ) : null}
@@ -243,12 +243,12 @@ export function AdminUsersPage() {
                           {account.account_status}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3 text-[11px] text-muted-foreground">
+                      <td className="px-4 py-3 text-xs text-muted-foreground">
                         {formatDate(account.created_at)}
                       </td>
                       <td className="px-4 py-3">
                         {self ? (
-                          <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                          <span className="flex items-center gap-1 text-xs text-muted-foreground">
                             <ShieldCheck className="size-3.5" aria-hidden="true" />
                             Your own account
                           </span>
@@ -259,7 +259,7 @@ export function AdminUsersPage() {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                className="h-7 px-2 text-[10px]"
+                                className="h-7 px-2 text-xs"
                                 disabled={statusMutation.isPending}
                                 onClick={() => {
                                   setStatusTarget({ account, status: 'active' })
@@ -273,7 +273,7 @@ export function AdminUsersPage() {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                className="h-7 px-2 text-[10px]"
+                                className="h-7 px-2 text-xs"
                                 disabled={statusMutation.isPending}
                                 onClick={() => {
                                   setStatusTarget({ account, status: 'suspended' })
@@ -288,7 +288,7 @@ export function AdminUsersPage() {
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                className="h-7 px-2 text-[10px] text-destructive hover:bg-red-50 hover:text-destructive"
+                                className="h-7 px-2 text-xs text-destructive hover:bg-red-50 hover:text-destructive"
                                 disabled={statusMutation.isPending}
                                 onClick={() => {
                                   setStatusTarget({ account, status: 'deleted' })
@@ -305,7 +305,7 @@ export function AdminUsersPage() {
                                     type="button"
                                     variant="ghost"
                                     size="sm"
-                                    className="h-7 px-2 text-[10px]"
+                                    className="h-7 px-2 text-xs"
                                   >
                                     Make tutor
                                   </Button>
@@ -327,7 +327,7 @@ export function AdminUsersPage() {
                                     type="button"
                                     variant="ghost"
                                     size="sm"
-                                    className="h-7 px-2 text-[10px]"
+                                    className="h-7 px-2 text-xs"
                                   >
                                     Make student
                                   </Button>

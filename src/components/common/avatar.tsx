@@ -4,10 +4,10 @@ import { initials } from '@/lib/supabase/data'
 import { cn } from '@/lib/utils'
 
 const sizeClasses = {
-  sm: 'size-9 text-xs rounded-xl',
-  md: 'size-12 text-sm rounded-2xl',
-  lg: 'size-16 text-lg rounded-2xl',
-  xl: 'size-24 text-2xl rounded-[1.75rem]',
+  sm: 'size-9 text-xs rounded-lg',
+  md: 'size-12 text-sm rounded-lg',
+  lg: 'size-16 text-lg rounded-xl',
+  xl: 'size-24 text-2xl rounded-xl',
 } as const
 
 type AvatarProps = {
@@ -22,7 +22,7 @@ export function Avatar({ src, name, size = 'md', className, imageClassName }: Av
   return (
     <span
       className={cn(
-        'relative flex shrink-0 items-center justify-center overflow-hidden bg-brand-gradient font-display font-extrabold text-white shadow-soft',
+        'relative flex shrink-0 items-center justify-center overflow-hidden bg-brand-sky font-display font-semibold text-brand-deep',
         sizeClasses[size],
         className,
       )}

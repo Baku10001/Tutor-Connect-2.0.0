@@ -16,17 +16,17 @@ export function Logo({ className, tone = 'default' }: LogoProps) {
         aria-hidden="true"
         width={505}
         height={480}
-        className="h-12 w-auto shrink-0"
+        className="h-11 w-auto shrink-0"
       />
 
       <span
         className={cn(
-          'font-display text-[1.08rem] font-extrabold tracking-[-0.04em]',
+          'font-display text-[1.08rem] font-bold tracking-[-0.03em]',
           inverse ? 'text-white' : 'text-brand-navy',
         )}
       >
         Tutor
-        <span className={inverse ? 'text-brand-lavender' : 'text-brand-violet'}>Connect</span>
+        <span className={inverse ? 'text-brand-mist' : 'text-brand-ocean'}>Connect</span>
       </span>
     </span>
   )

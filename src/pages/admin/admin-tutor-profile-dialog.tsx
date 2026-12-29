@@ -39,7 +39,7 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
     <Dialog open={Boolean(tutor)} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Profile review · {tutor?.full_name}</DialogTitle>
+          <DialogTitle>Profile review, {tutor?.full_name}</DialogTitle>
           <DialogDescription>
             Full profile content submitted for verification. This includes unpublished details such
             as unverified certificates and disabled services.
@@ -57,11 +57,11 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
             />
           ) : detail ? (
             <>
-              <section className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-brand-paper/40 p-4 sm:flex-row sm:items-start">
+              <section className="flex flex-col gap-4 rounded-xl border border-border/70 bg-brand-paper/40 p-4 sm:flex-row sm:items-start">
                 <Avatar src={detail.avatar_url} name={detail.full_name} size="lg" />
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-display text-base font-extrabold text-brand-ink">
+                    <h3 className="font-display text-base font-bold text-brand-ink">
                       {detail.full_name}
                     </h3>
                     <Badge
@@ -83,23 +83,23 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
                     ) : null}
                   </div>
                   <p className="text-xs text-brand-ink/80">{detail.headline || 'No headline'}</p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {detail.email || 'No email on file'}
                     {detail.city
-                      ? ` · ${detail.city}${detail.area ? `, ${detail.area}` : ''}`
+                      ? `, ${detail.city}${detail.area ? `, ${detail.area}` : ''}`
                       : ''}{' '}
-                    · {detail.timezone}
+                   , {detail.timezone}
                   </p>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     <span>{detail.experience_years} years experience</span>
                     <span>{detail.profile_completion_pct}% complete</span>
                     <span>
-                      {detail.average_rating.toFixed(1)} rating · {detail.review_count} review
+                      {detail.average_rating.toFixed(1)} rating, {detail.review_count} review
                       {detail.review_count === 1 ? '' : 's'}
                     </span>
                     <span>{detail.completed_sessions} completed sessions</span>
                   </div>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     {detail.submitted_at ? (
                       <span>Submitted {formatDate(detail.submitted_at)}</span>
                     ) : (
@@ -110,7 +110,7 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
                     ) : null}
                   </div>
                   {detail.rejection_reason ? (
-                    <p className="rounded-lg bg-red-50 p-2 text-[11px] text-red-800">
+                    <p className="rounded-lg bg-red-50 p-2 text-xs text-red-800">
                       Previous rejection: {detail.rejection_reason}
                     </p>
                   ) : null}
@@ -118,7 +118,7 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
               </section>
 
               <section className="space-y-2">
-                <h3 className="font-display text-sm font-extrabold text-brand-ink">Biography</h3>
+                <h3 className="font-display text-sm font-bold text-brand-ink">Biography</h3>
                 {detail.bio ? (
                   <p className="whitespace-pre-line rounded-xl border border-border/70 bg-white p-3 text-xs leading-relaxed text-brand-ink/80">
                     {detail.bio}
@@ -131,7 +131,7 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
               </section>
 
               <section className="space-y-2">
-                <h3 className="font-display text-sm font-extrabold text-brand-ink">
+                <h3 className="font-display text-sm font-bold text-brand-ink">
                   Teaching approach
                 </h3>
                 {detail.teaching_methodology ? (
@@ -145,13 +145,13 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
                 )}
                 {detail.intro_video_url ? (
                   <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Video className="size-3.5 text-brand-violet" aria-hidden="true" />
+                    <Video className="size-3.5 text-brand-ocean" aria-hidden="true" />
                     {safeVideoUrl ? (
                       <a
                         href={safeVideoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-semibold text-brand-violet hover:underline"
+                        className="font-semibold text-brand-ocean hover:underline"
                       >
                         Intro video
                         <ExternalLink className="ml-1 inline size-3" aria-hidden="true" />
@@ -164,7 +164,7 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
               </section>
 
               <section className="space-y-2">
-                <h3 className="font-display text-sm font-extrabold text-brand-ink">Subjects</h3>
+                <h3 className="font-display text-sm font-bold text-brand-ink">Subjects</h3>
                 {detail.subjects.length === 0 ? (
                   <p className="rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
                     No subjects selected.
@@ -178,10 +178,10 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
                       >
                         <span className="font-semibold text-brand-ink">{subject.name}</span>
                         {!subject.is_active ? (
-                          <span className="ml-1 text-[10px] text-muted-foreground">(inactive)</span>
+                          <span className="ml-1 text-xs text-muted-foreground">(inactive)</span>
                         ) : null}
                         {subject.levels.length > 0 ? (
-                          <p className="mt-0.5 text-[10px] text-muted-foreground">
+                          <p className="mt-0.5 text-xs text-muted-foreground">
                             {subject.levels.map((level) => level.name).join(', ')}
                           </p>
                         ) : null}
@@ -192,7 +192,7 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
               </section>
 
               <section className="space-y-2">
-                <h3 className="font-display text-sm font-extrabold text-brand-ink">
+                <h3 className="font-display text-sm font-bold text-brand-ink">
                   Services and pricing
                 </h3>
                 {detail.modes.length === 0 ? (
@@ -219,28 +219,28 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
                               : `${formatMoney(mode.hourly_rate, mode.currency)} / hour`}
                           </span>
                         </div>
-                        <p className="mt-1 text-[11px] text-muted-foreground">
-                          {mode.min_duration_minutes}-{mode.max_duration_minutes} min · default{' '}
-                          {mode.default_duration_minutes} min · {mode.duration_step_minutes} min
-                          steps · up to {mode.max_students_per_session} student
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {mode.min_duration_minutes}-{mode.max_duration_minutes} min, default{' '}
+                          {mode.default_duration_minutes} min, {mode.duration_step_minutes} min
+                          steps, up to {mode.max_students_per_session} student
                           {mode.max_students_per_session === 1 ? '' : 's'}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        <p className="mt-0.5 text-xs text-muted-foreground">
                           Travel {mode.travel_available ? 'available' : 'not offered'}
                           {mode.travel_available
                             ? ` (${formatMoney(mode.travel_fee, mode.currency)})`
                             : ''}
-                          {' · '}Students visit {mode.student_visits ? 'allowed' : 'not allowed'}
-                          {' · '}External meetings{' '}
+                          {', '}Students visit {mode.student_visits ? 'allowed' : 'not allowed'}
+                          {', '}External meetings{' '}
                           {mode.external_meeting_allowed ? 'allowed' : 'not allowed'}
                         </p>
                         {mode.online_description ? (
-                          <p className="mt-1 whitespace-pre-line text-[11px] leading-relaxed text-brand-ink/75">
+                          <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-brand-ink/75">
                             {mode.online_description}
                           </p>
                         ) : null}
                         {mode.service_area_notes ? (
-                          <p className="mt-1 whitespace-pre-line text-[11px] leading-relaxed text-brand-ink/75">
+                          <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-brand-ink/75">
                             Service notes: {mode.service_area_notes}
                           </p>
                         ) : null}
@@ -251,7 +251,7 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
               </section>
 
               <section className="space-y-2">
-                <h3 className="font-display text-sm font-extrabold text-brand-ink">
+                <h3 className="font-display text-sm font-bold text-brand-ink">
                   Service areas and availability
                 </h3>
                 {detail.service_areas.length > 0 ? (
@@ -259,17 +259,17 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
                     {detail.service_areas.map((area) => (
                       <li
                         key={area.id}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-white px-2.5 py-1 text-[11px] text-brand-ink/80"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-white px-2.5 py-1 text-xs text-brand-ink/80"
                       >
-                        <MapPin className="size-3 text-brand-violet" aria-hidden="true" />
+                        <MapPin className="size-3 text-brand-ocean" aria-hidden="true" />
                         {[area.area, area.city].filter(Boolean).join(', ')}
-                        {area.travel_fee > 0 ? ` · ${formatMoney(area.travel_fee)} travel` : ''}
-                        {!area.is_active ? ' · inactive' : ''}
+                        {area.travel_fee > 0 ? `, ${formatMoney(area.travel_fee)} travel` : ''}
+                        {!area.is_active ? ', inactive' : ''}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-[11px] text-muted-foreground">No service areas listed.</p>
+                  <p className="text-xs text-muted-foreground">No service areas listed.</p>
                 )}
                 {detail.availability.length === 0 ? (
                   <p className="rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
@@ -280,7 +280,7 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
                     {detail.availability.map((slot) => (
                       <li
                         key={slot.id}
-                        className="rounded-xl border border-border/70 bg-white px-3 py-2 text-[11px] text-brand-ink/80"
+                        className="rounded-xl border border-border/70 bg-white px-3 py-2 text-xs text-brand-ink/80"
                       >
                         <span className="font-semibold text-brand-ink">
                           {dayLabels[slot.day_of_week] ?? `Day ${slot.day_of_week}`}
@@ -288,18 +288,18 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
                         {slot.start_time}–{slot.end_time} ({slot.timezone})
                         {slot.teaching_mode_id && modeNames.get(slot.teaching_mode_id) ? (
                           <span className="text-muted-foreground">
-                            {' · '}
+                            {', '}
                             {teachingModeLabels[modeNames.get(slot.teaching_mode_id)!]}
                           </span>
                         ) : null}
                         {slot.valid_from || slot.valid_to ? (
-                          <span className="block text-[10px] text-muted-foreground">
+                          <span className="block text-xs text-muted-foreground">
                             Valid {slot.valid_from ? formatDate(slot.valid_from) : 'any time'} to{' '}
                             {slot.valid_to ? formatDate(slot.valid_to) : 'ongoing'}
                           </span>
                         ) : null}
                         {!slot.is_active ? (
-                          <span className="text-[10px] text-muted-foreground"> · inactive</span>
+                          <span className="text-xs text-muted-foreground">, inactive</span>
                         ) : null}
                       </li>
                     ))}
@@ -308,7 +308,7 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
               </section>
 
               <section className="space-y-2">
-                <h3 className="font-display text-sm font-extrabold text-brand-ink">
+                <h3 className="font-display text-sm font-bold text-brand-ink">
                   Qualifications
                 </h3>
                 {detail.qualifications.length === 0 ? (
@@ -325,17 +325,17 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
                         <p className="text-xs font-bold text-brand-ink">
                           {qualification.qualification}
                         </p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           {qualification.institution}
                           {qualification.field_of_study
-                            ? ` · ${qualification.field_of_study}`
+                            ? `, ${qualification.field_of_study}`
                             : ''}
                           {qualification.start_year || qualification.end_year
-                            ? ` · ${qualification.start_year ?? '?'}–${qualification.end_year ?? '?'}`
+                            ? `, ${qualification.start_year ?? '?'}–${qualification.end_year ?? '?'}`
                             : ''}
                         </p>
                         {qualification.description ? (
-                          <p className="mt-1 whitespace-pre-line text-[11px] leading-relaxed text-brand-ink/75">
+                          <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-brand-ink/75">
                             {qualification.description}
                           </p>
                         ) : null}
@@ -346,7 +346,7 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
               </section>
 
               <section className="space-y-2">
-                <h3 className="font-display text-sm font-extrabold text-brand-ink">Certificates</h3>
+                <h3 className="font-display text-sm font-bold text-brand-ink">Certificates</h3>
                 {detail.certificates.length === 0 ? (
                   <p className="rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
                     No certificates uploaded.
@@ -360,12 +360,12 @@ export function AdminTutorProfileDialog({ tutor, onOpenChange }: AdminTutorProfi
                       >
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-brand-ink">{certificate.title}</p>
-                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          <p className="mt-0.5 text-xs text-muted-foreground">
                             {certificate.issuer || 'Issuer not provided'}
                             {certificate.issued_at
-                              ? ` · issued ${formatDate(certificate.issued_at)}`
+                              ? `, issued ${formatDate(certificate.issued_at)}`
                               : ''}
-                            {' · '}
+                            {', '}
                             {certificate.file_name} ({formatFileSize(certificate.size_bytes)})
                           </p>
                         </div>

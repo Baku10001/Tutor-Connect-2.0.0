@@ -117,11 +117,11 @@ export function ReportDialog({
               placeholder="Add only the details an administrator needs. Do not include passwords or private documents."
             />
           </FormField>
-          <p className="text-[10px] text-muted-foreground">{details.length} / 2,000 characters</p>
+          <p className="text-xs text-muted-foreground">{details.length} / 2,000 characters</p>
         </div>
 
-        <div className="flex items-start gap-2 rounded-xl bg-brand-lavender-soft/50 p-3 text-[11px] leading-relaxed text-brand-ink/75">
-          <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-brand-violet" aria-hidden="true" />
+        <div className="flex items-start gap-2 rounded-xl bg-brand-sky/50 p-3 text-xs leading-relaxed text-brand-ink/75">
+          <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-brand-ocean" aria-hidden="true" />
           Your identity is visible only to administrators handling the report.
         </div>
 

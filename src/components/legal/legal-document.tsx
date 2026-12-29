@@ -36,7 +36,7 @@ export function LegalDocument({
         <Container>
           <div className="grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
             <aside className="lg:sticky lg:top-28 lg:self-start">
-              <p className="text-[11px] font-bold tracking-[0.18em] text-brand-violet uppercase">
+              <p className="text-xs font-bold text-brand-ocean">
                 On this page
               </p>
               <nav aria-label="Document sections" className="mt-4">
@@ -45,9 +45,9 @@ export function LegalDocument({
                     <li key={section.id}>
                       <a
                         href={`#${section.id}`}
-                        className="group flex gap-2.5 text-xs leading-relaxed text-muted-foreground transition-colors hover:text-brand-violet"
+                        className="group flex gap-2.5 text-xs leading-relaxed text-muted-foreground transition-colors hover:text-brand-ocean"
                       >
-                        <span className="font-display font-bold text-brand-lavender">
+                        <span className="font-display font-bold text-brand-mist">
                           {String(index + 1).padStart(2, '0')}
                         </span>
                         {section.title}
@@ -56,7 +56,7 @@ export function LegalDocument({
                   ))}
                 </ol>
               </nav>
-              <p className="mt-6 rounded-xl border border-border/70 bg-brand-paper p-3 text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mt-6 rounded-xl border border-border/70 bg-brand-paper p-3 text-xs leading-relaxed text-muted-foreground">
                 {status}
               </p>
             </aside>
@@ -72,7 +72,7 @@ export function LegalDocument({
                 {sections.map((section, index) => (
                   <section key={section.id} id={section.id} className="scroll-mt-28">
                     <div className="flex items-baseline gap-3">
-                      <span className="font-display text-xs font-extrabold tracking-widest text-brand-lavender">
+                      <span className="font-display text-xs font-bold text-brand-mist">
                         {String(index + 1).padStart(2, '0')}
                       </span>
                       <h2 className="font-display text-xl font-bold tracking-tight text-brand-ink sm:text-2xl">
@@ -82,10 +82,10 @@ export function LegalDocument({
                     <div
                       className={cn(
                         'mt-3 space-y-3 pl-0 text-sm leading-relaxed text-muted-foreground sm:pl-8',
-                        '[&_a]:font-semibold [&_a]:text-brand-violet [&_a]:underline-offset-4 [&_a:hover]:underline',
+                        '[&_a]:font-semibold [&_a]:text-brand-ocean [&_a]:underline-offset-4 [&_a:hover]:underline',
                         '[&_li]:relative [&_li]:pl-5 [&_strong]:font-semibold [&_strong]:text-brand-ink',
                         '[&_ul]:space-y-2',
-                        '[&_ul>li]:before:absolute [&_ul>li]:before:top-[0.62em] [&_ul>li]:before:left-0 [&_ul>li]:before:size-1.5 [&_ul>li]:before:rounded-full [&_ul>li]:before:bg-brand-violet/70',
+                        '[&_ul>li]:before:absolute [&_ul>li]:before:top-[0.62em] [&_ul>li]:before:left-0 [&_ul>li]:before:size-1.5 [&_ul>li]:before:rounded-full [&_ul>li]:before:bg-brand-ocean/70',
                       )}
                     >
                       {section.body}
@@ -95,7 +95,7 @@ export function LegalDocument({
               </div>
 
               {footer ? (
-                <div className="mt-12 rounded-2xl border border-border/80 bg-white p-6 text-sm leading-relaxed text-muted-foreground shadow-soft">
+                <div className="mt-12 rounded-xl border border-border/80 bg-white p-6 text-sm leading-relaxed text-muted-foreground shadow-soft">
                   {footer}
                 </div>
               ) : null}

@@ -77,7 +77,7 @@ export function DashboardNav({
               'focus-visible:ring-ring/40 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:ring-[3px] focus-visible:outline-none',
               isActive
                 ? 'bg-brand-navy shadow-soft text-white'
-                : 'text-brand-ink/70 hover:bg-secondary hover:text-brand-violet',
+                : 'text-brand-ink/70 hover:bg-secondary hover:text-brand-ocean',
             )
           }
         >

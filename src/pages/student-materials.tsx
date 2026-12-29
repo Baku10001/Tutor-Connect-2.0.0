@@ -80,20 +80,20 @@ export function StudentMaterialsPage() {
           {(query.data ?? []).map((material) => (
             <li
               key={material.id}
-              className="rounded-[1.75rem] border border-border/80 bg-white p-4 shadow-soft sm:p-5"
+              className="rounded-xl border border-border/80 bg-white p-4 shadow-soft sm:p-5"
             >
               <div className="flex items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-violet">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-ocean">
                   <FileText className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
                   <p className="font-display text-sm font-bold text-brand-ink">{material.title}</p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
-                    {materialTypeLabels[material.material_type]} ·{' '}
-                    {formatFileSize(material.size_bytes)} · {formatDate(material.created_at)}
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {materialTypeLabels[material.material_type]},{' '}
+                    {formatFileSize(material.size_bytes)}, {formatDate(material.created_at)}
                   </p>
                   {material.subjects?.name ? (
-                    <Badge variant="secondary" className="mt-1.5 text-[10px]">
+                    <Badge variant="secondary" className="mt-1.5 text-xs">
                       {material.subjects.name}
                     </Badge>
                   ) : null}

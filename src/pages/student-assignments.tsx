@@ -169,12 +169,12 @@ export function StudentAssignmentsPage() {
             return (
               <li
                 key={assignment.id}
-                className="rounded-[1.75rem] border border-border/80 bg-white p-4 shadow-soft sm:p-5"
+                className="rounded-xl border border-border/80 bg-white p-4 shadow-soft sm:p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-display text-base font-extrabold text-brand-ink">
+                      <h2 className="font-display text-base font-bold text-brand-ink">
                         {assignment.title}
                       </h2>
                       <Badge
@@ -196,9 +196,9 @@ export function StudentAssignmentsPage() {
                         <Badge variant="outline">{assignment.subjects.name}</Badge>
                       ) : null}
                     </div>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {assignment.tutor?.full_name ?? 'Your tutor'}
-                      {assignment.due_at ? ` · due ${formatDateTime(assignment.due_at)}` : ''}
+                      {assignment.due_at ? `, due ${formatDateTime(assignment.due_at)}` : ''}
                     </p>
                     {assignment.description ? (
                       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -235,12 +235,12 @@ export function StudentAssignmentsPage() {
                 {submission ? (
                   <div className="mt-3 rounded-xl border border-border/70 p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+                      <p className="text-xs font-bold text-muted-foreground">
                         Your submission
                       </p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {formatDateTime(submission.submitted_at)}
-                        {submission.score !== null ? ` · Score ${submission.score}` : ''}
+                        {submission.score !== null ? `, Score ${submission.score}` : ''}
                       </p>
                     </div>
                     {submission.content ? (
@@ -264,10 +264,10 @@ export function StudentAssignmentsPage() {
                     ) : null}
                     {submission.feedback ? (
                       <div className="mt-2 rounded-lg bg-secondary/60 p-2.5">
-                        <p className="text-[10px] font-bold text-brand-violet uppercase">
+                        <p className="text-xs font-bold text-brand-ocean">
                           Tutor feedback
                         </p>
-                        <p className="mt-1 whitespace-pre-line text-[11px] leading-relaxed text-brand-ink/80">
+                        <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-brand-ink/80">
                           {submission.feedback}
                         </p>
                       </div>
@@ -298,7 +298,7 @@ export function StudentAssignmentsPage() {
                           : 'Closed'}
                   </Button>
                   {assignment.status !== 'published' && !submission ? (
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       This assignment is not open for submission.
                     </span>
                   ) : null}
@@ -336,7 +336,7 @@ export function StudentAssignmentsPage() {
             placeholder="Your answer, working, or a summary of the attached file…"
             aria-label="Assignment submission"
           />
-          <p className="text-[10px] text-muted-foreground">{content.length} / 10,000 characters</p>
+          <p className="text-xs text-muted-foreground">{content.length} / 10,000 characters</p>
           <div>
             <label
               htmlFor="submission-file"
@@ -352,14 +352,14 @@ export function StudentAssignmentsPage() {
               onChange={(event) => chooseFile(event.target.files?.[0])}
             />
             {fileError ? (
-              <p role="alert" className="mt-1 text-[11px] text-red-800">
+              <p role="alert" className="mt-1 text-xs text-red-800">
                 {fileError}
               </p>
             ) : (
-              <p className="mt-1 text-[10px] break-words text-muted-foreground">
-                PDF, DOCX, TXT, JPEG, or PNG · up to 20 MB
+              <p className="mt-1 text-xs break-words text-muted-foreground">
+                PDF, DOCX, TXT, JPEG, or PNG, up to 20 MB
                 {target?.submission?.attachment_path && !file
-                  ? ` · keeping ${fileName(target.submission.attachment_path)}`
+                  ? `, keeping ${fileName(target.submission.attachment_path)}`
                   : ''}
               </p>
             )}

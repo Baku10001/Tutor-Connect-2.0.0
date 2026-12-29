@@ -32,11 +32,11 @@ function AccountState({
   return (
     <div className="py-16 sm:py-20">
       <Container>
-        <div className="mx-auto max-w-xl rounded-[2rem] border border-border/80 bg-white p-8 text-center shadow-lift sm:p-10">
-          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
+        <div className="mx-auto max-w-xl rounded-xl border border-border/80 bg-white p-8 text-center shadow-lift sm:p-10">
+          <span className="mx-auto flex size-14 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
             <ShieldAlert className="size-6" aria-hidden="true" />
           </span>
-          <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-brand-ink">
+          <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-brand-ink">
             {title}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{description}</p>

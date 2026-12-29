@@ -33,7 +33,7 @@ export function TutorPaymentsPage() {
         agreed rate, not proof of payment.
       </StatusNote>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="divide-y divide-border rounded-xl border border-border bg-white">
         {[
           {
             icon: Wallet,
@@ -51,21 +51,18 @@ export function TutorPaymentsPage() {
             body: 'If a session did not happen as agreed, cancel or reschedule inside TutorConnect so the history reflects it. Use the report flow for safety concerns.',
           },
         ].map(({ icon: Icon, title, body }) => (
-          <section
-            key={title}
-            className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft"
-          >
-            <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-brand-violet">
-              <Icon className="size-4" aria-hidden="true" />
-            </span>
-            <h2 className="mt-3 font-display text-base font-extrabold text-brand-ink">{title}</h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{body}</p>
+          <section key={title} className="flex gap-4 p-5 sm:p-6">
+            <Icon className="mt-0.5 size-4 shrink-0 text-brand-ocean" aria-hidden="true" />
+            <div>
+              <h2 className="font-display text-base font-bold text-brand-ink">{title}</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{body}</p>
+            </div>
           </section>
         ))}
       </div>
 
-      <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-7">
-        <h2 className="font-display text-xl font-extrabold text-brand-ink">Recommended practice</h2>
+      <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-7">
+        <h2 className="font-display text-xl font-bold text-brand-ink">Recommended practice</h2>
         <ol className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
           {[
             'State the fee and cancellation expectations in your own words before the first session.',
@@ -74,7 +71,7 @@ export function TutorPaymentsPage() {
             'Never publish bank details, wallet IDs, or private addresses on your public profile.',
           ].map((item, index) => (
             <li key={item} className="flex gap-3">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-bold text-brand-violet">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-brand-ocean">
                 {index + 1}
               </span>
               {item}

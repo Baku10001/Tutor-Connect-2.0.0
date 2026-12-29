@@ -26,21 +26,17 @@ export function EmptyState({
     <div
       className={cn(
         'rounded-xl border border-dashed p-8 text-center sm:p-12',
-        dark ? 'border-white/15 bg-white/5' : 'border-brand-lavender/60 bg-white/60',
+        dark ? 'border-white/15 bg-white/5' : 'border-border bg-white',
         className,
       )}
     >
-      <span
-        className={cn(
-          'mx-auto flex size-14 items-center justify-center rounded-2xl',
-          dark ? 'bg-white/10 text-brand-lavender' : 'bg-secondary text-brand-violet',
-        )}
-      >
-        <Icon className="size-6" aria-hidden="true" />
-      </span>
+      <Icon
+        className={cn('mx-auto size-6', dark ? 'text-brand-mist' : 'text-brand-ocean')}
+        aria-hidden="true"
+      />
       <h3
         className={cn(
-          'mt-5 font-display text-xl font-bold tracking-tight',
+          'mt-3 font-display text-xl font-bold tracking-tight',
           dark ? 'text-white' : 'text-brand-ink',
         )}
       >

@@ -16,7 +16,7 @@ export function ResetPasswordPage() {
       title={
         <>
           A fresh start,{' '}
-          <span className="block text-gradient">securely.</span>
+          <span className="block">securely.</span>
         </>
       }
       description="This page only accepts a valid, time-limited recovery session. A normal login session cannot be used here to change a forgotten password."

@@ -1,5 +1,5 @@
-import '@fontsource-variable/inter'
-import '@fontsource-variable/plus-jakarta-sans'
+import '@fontsource-variable/bricolage-grotesque'
+import '@fontsource-variable/source-sans-3'
 import './index.css'
 
 import { StrictMode } from 'react'

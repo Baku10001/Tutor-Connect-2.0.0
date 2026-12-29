@@ -16,7 +16,7 @@ export function ForgotPasswordPage() {
       title={
         <>
           Locked out?{' '}
-          <span className="block text-gradient">Recovery starts here.</span>
+          <span className="block">Recovery starts here.</span>
         </>
       }
       description="Enter your email and we'll send you a reset link."

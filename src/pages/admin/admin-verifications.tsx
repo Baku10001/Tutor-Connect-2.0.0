@@ -97,7 +97,7 @@ export function AdminVerificationsPage() {
       />
 
       <form
-        className="grid gap-3 rounded-2xl border border-border/70 bg-white p-4 shadow-soft sm:grid-cols-[10rem_minmax(0,1fr)_auto]"
+        className="grid gap-3 rounded-xl border border-border/70 bg-white p-4 shadow-soft sm:grid-cols-[10rem_minmax(0,1fr)_auto]"
         onSubmit={(event) => {
           event.preventDefault()
           setPage(1)
@@ -156,14 +156,14 @@ export function AdminVerificationsPage() {
             {rows.map((tutor) => (
               <li
                 key={tutor.tutor_id}
-                className="rounded-[1.75rem] border border-border/80 bg-white p-4 shadow-soft sm:p-5"
+                className="rounded-xl border border-border/80 bg-white p-4 shadow-soft sm:p-5"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex min-w-0 items-start gap-3">
                     <Avatar src={tutor.avatar_url} name={tutor.full_name} size="lg" />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="font-display text-base font-extrabold text-brand-ink">
+                        <h2 className="font-display text-base font-bold text-brand-ink">
                           {tutor.full_name}
                         </h2>
                         <Badge
@@ -183,9 +183,9 @@ export function AdminVerificationsPage() {
                       </div>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {tutor.headline || 'No headline'}
-                        {tutor.city ? ` · ${tutor.city}${tutor.area ? `, ${tutor.area}` : ''}` : ''}
+                        {tutor.city ? `, ${tutor.city}${tutor.area ? `, ${tutor.area}` : ''}` : ''}
                       </p>
-                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                         <span>{tutor.experience_years} years experience</span>
                         <span>{tutor.profile_completion_pct}% profile complete</span>
                         <span>
@@ -198,12 +198,12 @@ export function AdminVerificationsPage() {
                         </span>
                       </div>
                       {tutor.submitted_at ? (
-                        <p className="mt-1 text-[10px] text-muted-foreground">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           Submitted {formatDate(tutor.submitted_at)}
                         </p>
                       ) : null}
                       {tutor.rejection_reason ? (
-                        <p className="mt-2 rounded-lg bg-red-50 p-2 text-[11px] text-red-800">
+                        <p className="mt-2 rounded-lg bg-red-50 p-2 text-xs text-red-800">
                           Previous rejection: {tutor.rejection_reason}
                         </p>
                       ) : null}

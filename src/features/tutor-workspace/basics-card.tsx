@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Camera, Loader2, Save } from 'lucide-react'
-import imageCompression from 'browser-image-compression'
 import { useRef, useState } from 'react'
 import { useForm, type Resolver } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -11,6 +10,12 @@ import { Button } from '@/components/ui/button'
 import { Input, Textarea } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { timezoneOptions } from '@/config/timezones'
+import {
+  avatarAccept,
+  avatarHelpText,
+  compressAvatarFile,
+  validateAvatarFile,
+} from '@/lib/profile-avatar'
 import { toMessage } from '@/lib/supabase/data'
 import {
   tutorBasicsSchema,
@@ -89,26 +94,15 @@ export function BasicsCard({ workspace, contact, onSaved }: BasicsCardProps) {
 
   async function handleAvatar(file: File | undefined) {
     if (!file) return
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      toast.error('Choose a JPEG, PNG, or WebP image.')
-      return
-    }
-    if (file.size > 8 * 1024 * 1024) {
-      toast.error('Choose an image smaller than 8 MB.')
+    const validationError = validateAvatarFile(file)
+    if (validationError) {
+      toast.error(validationError)
       return
     }
 
     setUploading(true)
     try {
-      const compressed = await imageCompression(file, {
-        maxWidthOrHeight: 1024,
-        maxSizeMB: 1.5,
-        useWebWorker: true,
-        fileType: 'image/webp',
-      })
-      const renamed = new File([compressed], `${file.name.replace(/\.[^.]+$/, '')}.webp`, {
-        type: 'image/webp',
-      })
+      const renamed = await compressAvatarFile(file)
       const url = await uploadAvatar(workspace.tutor.user_id, renamed)
       await saveAvatarUrl(workspace.tutor.user_id, url)
       await refreshProfile()
@@ -125,11 +119,11 @@ export function BasicsCard({ workspace, contact, onSaved }: BasicsCardProps) {
   return (
     <section
       aria-labelledby="profile-basics-heading"
-      className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-7"
+      className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-7"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 id="profile-basics-heading" className="font-display text-xl font-extrabold text-brand-ink">
+          <h2 id="profile-basics-heading" className="font-display text-xl font-bold text-brand-ink">
             Profile and contact
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -157,12 +151,12 @@ export function BasicsCard({ workspace, contact, onSaved }: BasicsCardProps) {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept={avatarAccept}
               className="sr-only"
               aria-label="Upload a profile photo"
               onChange={(event) => void handleAvatar(event.target.files?.[0])}
             />
-            <p className="mt-1 text-[10px] text-muted-foreground">JPEG, PNG, or WebP · up to 8 MB</p>
+            <p className="mt-1 text-xs text-muted-foreground">{avatarHelpText}</p>
           </div>
         </div>
       </div>

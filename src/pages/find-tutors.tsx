@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { AlertCircle, GraduationCap, Search, Sparkles, UsersRound } from 'lucide-react'
+import { AlertCircle, GraduationCap, Search, UsersRound } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -108,17 +108,14 @@ export function FindTutorsPage() {
           eyebrow="Find your tutor"
           title={
             <>
-              The right tutor, <span className="text-gradient block">one clear search away.</span>
+              The right tutor, <span className="block">one clear search away.</span>
             </>
           }
-          description="Every published profile is manually verified. Search by subject, level, mode, rate, experience, rating, availability, and city — then compare the shortlist that fits how you learn."
+          description="Every published profile is manually verified. Search by subject, level, mode, rate, experience, rating, availability, and city, then compare the shortlist that fits how you learn."
           actions={
             <>
-              <Button asChild variant="gradient">
-                <Link to="/register/student">
-                  Create a student account
-                  <Sparkles aria-hidden="true" />
-                </Link>
+              <Button asChild variant="default">
+                <Link to="/register/student">Create a student account</Link>
               </Button>
               <Button asChild variant="outline">
                 <Link to="/become-a-tutor">Apply as a tutor</Link>
@@ -126,7 +123,7 @@ export function FindTutorsPage() {
             </>
           }
         >
-          <div className="grid gap-3 sm:grid-cols-3">
+          <ul className="grid gap-4 border-t border-border pt-5 sm:grid-cols-3">
             {[
               {
                 icon: UsersRound,
@@ -144,22 +141,15 @@ export function FindTutorsPage() {
                 description: 'Request a time from the tutor’s recurring weekly schedule.',
               },
             ].map(({ icon: Icon, title, description }) => (
-              <div
-                key={title}
-                className="flex gap-3 rounded-2xl border border-white/70 bg-white/65 p-4 backdrop-blur-sm"
-              >
-                <span className="bg-secondary text-brand-violet flex size-9 shrink-0 items-center justify-center rounded-xl">
-                  <Icon className="size-4" aria-hidden="true" />
-                </span>
+              <li key={title} className="flex gap-3">
+                <Icon className="mt-0.5 size-4 shrink-0 text-brand-ocean" aria-hidden="true" />
                 <div>
-                  <p className="font-display text-brand-ink text-sm font-bold">{title}</p>
-                  <p className="text-muted-foreground mt-1 text-[11px] leading-relaxed">
-                    {description}
-                  </p>
+                  <p className="font-display text-brand-ink text-sm font-semibold">{title}</p>
+                  <p className="text-muted-foreground mt-1 text-sm leading-relaxed">{description}</p>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </PageIntro>
       ) : null}
 
@@ -194,7 +184,7 @@ export function FindTutorsPage() {
             />
 
             <div className="min-w-0">
-              <div className="border-border/70 flex flex-col gap-3 rounded-2xl border bg-white/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="border-border flex flex-col gap-3 rounded-xl border bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="font-display text-brand-ink text-sm font-bold">
                     {isSupabaseConfigured
@@ -203,9 +193,9 @@ export function FindTutorsPage() {
                         : `${plural(total, 'tutor')} found`
                       : 'Directory unavailable'}
                   </p>
-                  <p className="text-muted-foreground mt-0.5 text-[11px]">
+                  <p className="text-muted-foreground mt-0.5 text-xs">
                     {activeCount > 0
-                      ? `${activeCount} filter${activeCount === 1 ? '' : 's'} applied · they stay in the address bar so you can share this search.`
+                      ? `${activeCount} filter${activeCount === 1 ? '' : 's'} applied. They stay in the address bar so you can share this search.`
                       : 'Filters stay in the address bar so a search can be revisited or shared.'}
                   </p>
                 </div>
@@ -240,7 +230,7 @@ export function FindTutorsPage() {
                   <Badge variant="cyan">
                     {filters.mode === 'online' ? 'Online learning' : 'In-person learning'}
                   </Badge>
-                  <p className="text-muted-foreground text-[11px]">
+                  <p className="text-muted-foreground text-xs">
                     Showing tutors who offer this teaching mode at a configured rate.
                   </p>
                 </div>
@@ -317,7 +307,7 @@ export function FindTutorsPage() {
               </div>
 
               {isSupabaseConfigured && catalogQuery.isError ? (
-                <p className="mt-4 text-[11px] text-amber-800">
+                <p className="mt-4 text-xs text-amber-800">
                   Subject and level filters could not be loaded. Keyword, mode, price, and city
                   filters still work.
                 </p>

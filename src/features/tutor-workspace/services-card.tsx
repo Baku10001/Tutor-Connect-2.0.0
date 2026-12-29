@@ -67,13 +67,13 @@ export function ServicesCard({ workspace, onSaved }: ServicesCardProps) {
   return (
     <section
       aria-labelledby="services-heading"
-      className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-7"
+      className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-7"
     >
-      <h2 id="services-heading" className="font-display text-xl font-extrabold text-brand-ink">
+      <h2 id="services-heading" className="font-display text-xl font-bold text-brand-ink">
         Teaching services and pricing
       </h2>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-        Online and in-person classes are independent. Enable either, both, or neither — and set a
+        Online and in-person classes are independent. Enable either, both, or neither, and set a
         different rate for each. Disabled services never show a price.
       </p>
 
@@ -82,12 +82,12 @@ export function ServicesCard({ workspace, onSaved }: ServicesCardProps) {
         <TeachingModeCard workspace={workspace} mode="in_person" onSaved={onSaved} />
       </div>
 
-      <div className="mt-6 rounded-2xl border border-border/70 bg-brand-paper/50 p-4 sm:p-5">
-        <h3 className="flex items-center gap-1.5 font-display text-base font-extrabold text-brand-ink">
-          <MapPin className="size-4 text-brand-cyan" aria-hidden="true" />
+      <div className="mt-6 rounded-xl border border-border/70 bg-brand-paper/50 p-4 sm:p-5">
+        <h3 className="flex items-center gap-1.5 font-display text-base font-bold text-brand-ink">
+          <MapPin className="size-4 text-brand-aqua" aria-hidden="true" />
           In-person service areas
         </h3>
-        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
           Use city and neighbourhood only. Exact home addresses are never collected or published
           here. Students see approximate areas, not a private address.
         </p>
@@ -113,7 +113,7 @@ export function ServicesCard({ workspace, onSaved }: ServicesCardProps) {
                       </span>
                       <span className="ml-2 text-muted-foreground">
                         {area.radius_km ? `${area.radius_km} km radius` : 'City-wide'}
-                        {area.travel_fee > 0 ? ` · travel ${area.travel_fee} NPR` : ''}
+                        {area.travel_fee > 0 ? `, travel ${area.travel_fee} NPR` : ''}
                       </span>
                     </span>
                     <ConfirmDialog

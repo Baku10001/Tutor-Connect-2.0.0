@@ -1,28 +1,22 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, GraduationCap } from 'lucide-react'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
+import { Link } from 'react-router-dom'
 
 import { AuthField } from '@/components/auth/auth-field'
-import { FormAlert } from '@/components/auth/form-alert'
 import { PasswordInput } from '@/components/auth/password-input'
+import { RegistrationErrorAlert } from '@/components/auth/registration-error-alert'
 import { SubmitButton } from '@/components/auth/submit-button'
 import { Input } from '@/components/ui/input'
 import { educationLevels } from '@/config/education-levels'
+import { useRegistrationSubmit } from '@/hooks/use-registration-submit'
 import { cn } from '@/lib/utils'
 import { signUpStudent } from '@/lib/supabase/auth'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
-import { getAuthErrorMessage, isExistingAccountError } from '@/lib/supabase/errors'
-import { rememberPendingVerification } from '@/lib/auth/verification'
 import { studentRegisterSchema, type StudentRegisterValues } from '@/lib/validation/auth'
 
 export function StudentRegisterForm() {
   const backendReady = isSupabaseConfigured
-  const navigate = useNavigate()
-  const [serverError, setServerError] = useState<string | null>(null)
-  const [existingAccount, setExistingAccount] = useState(false)
   const {
     register,
     handleSubmit,
@@ -39,67 +33,21 @@ export function StudentRegisterForm() {
     },
   })
 
-  async function onSubmit(values: StudentRegisterValues) {
-    setServerError(null)
-    setExistingAccount(false)
-
-    try {
-      const { data, error } = await signUpStudent({
+  const { serverError, existingAccount, onSubmit } = useRegistrationSubmit(
+    (values: StudentRegisterValues) =>
+      signUpStudent({
         fullName: values.fullName,
         email: values.email,
         password: values.password,
         phone: values.phone,
         educationLevel: values.educationLevel,
-      })
-
-      if (error) {
-        setExistingAccount(isExistingAccountError(error))
-        setServerError(getAuthErrorMessage(error))
-        return
-      }
-
-      if (data.session) {
-        toast.success('Student account created.')
-        navigate('/account', { replace: true })
-        return
-      }
-
-      const userId = data.user?.id
-      if (userId) {
-        rememberPendingVerification({ email: values.email, userId })
-      }
-
-      toast.success('Account created. Check your email to verify it.')
-      navigate('/verify-email', {
-        replace: true,
-        state: { email: values.email, userId },
-      })
-    } catch (error) {
-      setServerError(
-        getAuthErrorMessage(
-          error instanceof Error ? error : null,
-          'Could not reach the authentication service. Check your connection and try again.',
-        ),
-      )
-    }
-  }
+      }),
+    'Student account created.',
+  )
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-      {serverError ? (
-        <FormAlert>
-          {serverError}
-          {existingAccount ? (
-            <>
-              {' '}
-              <Link to="/login" className="font-semibold underline underline-offset-2">
-                Go to log in
-              </Link>
-              .
-            </>
-          ) : null}
-        </FormAlert>
-      ) : null}
+      <RegistrationErrorAlert message={serverError} existingAccount={existingAccount} />
 
       <AuthField label="Full name" htmlFor="student-name" error={errors.fullName?.message}>
         <Input
@@ -222,7 +170,7 @@ export function StudentRegisterForm() {
         Want to teach instead?{' '}
         <Link
           to="/register/tutor"
-          className="inline-flex items-center gap-1 font-semibold text-brand-violet hover:underline"
+          className="inline-flex items-center gap-1 font-semibold text-brand-ocean hover:underline"
         >
           Tutor registration
           <ArrowRight className="size-3" aria-hidden="true" />

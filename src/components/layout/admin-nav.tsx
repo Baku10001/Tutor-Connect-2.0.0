@@ -46,7 +46,7 @@ export function AdminNav({ onNavigate }: { onNavigate?: () => void } = {}) {
               'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none',
               isActive
                 ? 'bg-brand-navy text-white shadow-soft'
-                : 'text-brand-ink/70 hover:bg-secondary hover:text-brand-violet',
+                : 'text-brand-ink/70 hover:bg-secondary hover:text-brand-ocean',
             )
           }
         >

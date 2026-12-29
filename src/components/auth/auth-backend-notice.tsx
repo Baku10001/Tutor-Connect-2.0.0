@@ -13,12 +13,12 @@ export function AuthBackendNotice() {
           <p className="text-xs font-semibold text-amber-950">
             Authentication backend is not configured for this build.
           </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-amber-900/80">
+          <p className="mt-1 text-xs leading-relaxed text-amber-900/80">
             Account forms stay disabled until the Supabase project URL and publishable key are
             added. No credentials are accepted or stored here.
           </p>
           {import.meta.env.DEV ? (
-            <p className="mt-1.5 font-mono text-[10px] leading-relaxed text-amber-900/70">
+            <p className="mt-1.5 font-mono text-xs leading-relaxed text-amber-900/70">
               Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to .env.local, then restart
               the dev server.
             </p>

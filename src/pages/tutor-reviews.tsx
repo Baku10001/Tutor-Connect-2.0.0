@@ -77,13 +77,13 @@ export function TutorReviewsPage() {
         />
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border/70 bg-white p-5 shadow-soft">
-            <p className="font-display text-4xl font-extrabold text-brand-ink">
+          <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border/70 bg-white p-5 shadow-soft">
+            <p className="font-display text-4xl font-bold text-brand-ink">
               {average.toFixed(1)}
             </p>
             <div>
               <RatingStars rating={average} reviewCount={visible.length} size="md" />
-              <p className="mt-1 text-[11px] text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Public average across {visible.length} visible review
                 {visible.length === 1 ? '' : 's'}
               </p>
@@ -94,7 +94,7 @@ export function TutorReviewsPage() {
             {reviews.map((review) => (
               <li
                 key={review.id}
-                className="rounded-[1.75rem] border border-border/80 bg-white p-4 shadow-soft sm:p-5"
+                className="rounded-xl border border-border/80 bg-white p-4 shadow-soft sm:p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
@@ -105,7 +105,7 @@ export function TutorReviewsPage() {
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-2">
                         <RatingStars rating={review.rating} size="sm" />
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {formatDate(review.created_at)}
                         </span>
                         {review.moderation_status !== 'visible' ? (
@@ -117,7 +117,7 @@ export function TutorReviewsPage() {
                   </div>
                   <Link
                     to={`/tutor/bookings`}
-                    className="text-[11px] font-semibold text-brand-violet hover:underline"
+                    className="text-xs font-semibold text-brand-ocean hover:underline"
                   >
                     Related booking
                   </Link>

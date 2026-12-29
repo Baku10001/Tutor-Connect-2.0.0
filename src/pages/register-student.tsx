@@ -16,7 +16,7 @@ export function StudentRegisterPage() {
       title={
         <>
           Start learning{' '}
-          <span className="block text-gradient">your way.</span>
+          <span className="block">your way.</span>
         </>
       }
       description="Create your student account to find tutors and book sessions."

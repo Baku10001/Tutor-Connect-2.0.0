@@ -98,19 +98,19 @@ export function TeachingModeCard({ workspace, mode, onSaved }: TeachingModeCardP
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="rounded-2xl border border-border/70 bg-brand-paper/50 p-4 sm:p-5"
+      className="rounded-xl border border-border/70 bg-brand-paper/50 p-4 sm:p-5"
       noValidate
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-brand-violet">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-brand-ocean">
             <MonitorSmartphone className="size-4" aria-hidden="true" />
           </span>
           <div>
-            <h3 className="font-display text-base font-extrabold text-brand-ink">
+            <h3 className="font-display text-base font-bold text-brand-ink">
               {teachingModeLabels[mode]}
             </h3>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Independent rate, duration, and availability.
             </p>
           </div>
@@ -124,7 +124,7 @@ export function TeachingModeCard({ workspace, mode, onSaved }: TeachingModeCardP
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-xs font-semibold text-brand-ink">
             <input
               type="checkbox"
-              className="size-4 accent-brand-violet"
+              className="size-4 accent-brand-ocean"
               aria-label={`Enable ${teachingModeLabels[mode]} classes`}
               {...register('is_enabled')}
             />
@@ -262,7 +262,7 @@ export function TeachingModeCard({ workspace, mode, onSaved }: TeachingModeCardP
                   >
                     <input
                       type="checkbox"
-                      className="size-4 accent-brand-violet"
+                      className="size-4 accent-brand-ocean"
                       {...register(option.key)}
                     />
                     {option.label}
@@ -321,7 +321,7 @@ export function TeachingModeCard({ workspace, mode, onSaved }: TeachingModeCardP
       </fieldset>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[10px] leading-relaxed text-muted-foreground">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           {enabled
             ? 'Only enabled services with a rate appear in the directory and booking flow.'
             : 'This service stays hidden until it is enabled and saved with a rate.'}

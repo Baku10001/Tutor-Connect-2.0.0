@@ -9,7 +9,6 @@ import {
   MapPinned,
   Scale,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
@@ -81,13 +80,13 @@ export function AboutPage() {
         title={
           <>
             A tutoring marketplace{' '}
-            <span className="block text-gradient">built on trust.</span>
+            <span className="block">built on trust.</span>
           </>
         }
         description="TutorConnect helps students find and work with tutors for online or in-person learning. The product is verification-first, privacy-conscious, and still in development."
         actions={
           <>
-            <Button asChild variant="gradient">
+            <Button asChild variant="default">
               <Link to="/how-it-works">
                 How it works
                 <ArrowUpRight aria-hidden="true" />
@@ -123,76 +122,54 @@ export function AboutPage() {
               </div>
             </Reveal>
 
-            <Reveal delay={0.08}>
-              <div className="relative isolate overflow-hidden rounded-[2rem] border border-border/80 bg-brand-navy p-7 text-white shadow-lift sm:p-9">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -z-10"
-                >
-                  <div className="absolute -top-24 -right-24 size-64 rounded-full bg-brand-violet/35 blur-3xl" />
-                  <div className="absolute -bottom-24 -left-20 size-64 rounded-full bg-brand-cyan/20 blur-3xl" />
-                  <div className="absolute inset-0 bg-grid-dark opacity-40" />
-                </div>
+            <div className="rounded-xl bg-brand-navy p-7 text-white sm:p-8">
+              <Badge variant="inverse">
+                <ShieldCheck aria-hidden="true" />
+                Product principles
+              </Badge>
 
-                <Badge variant="inverse">
-                  <Sparkles aria-hidden="true" />
-                  Product principles
-                </Badge>
-
-                <div className="mt-6 space-y-5">
-                  {principles.slice(0, 3).map(({ icon: Icon, title, description }) => (
-                    <div key={title} className="flex gap-3.5">
-                      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-brand-lavender">
-                        <Icon className="size-4" aria-hidden="true" />
-                      </span>
-                      <div>
-                        <p className="text-sm font-semibold text-white">{title}</p>
-                        <p className="mt-1 text-xs leading-relaxed text-white/55">{description}</p>
-                      </div>
+              <div className="mt-6 divide-y divide-white/15 border-y border-white/15">
+                {principles.slice(0, 3).map(({ icon: Icon, title, description }) => (
+                  <div key={title} className="flex gap-3.5 py-4">
+                    <Icon className="mt-0.5 size-4 shrink-0 text-brand-mist" aria-hidden="true" />
+                    <div>
+                      <p className="text-sm font-semibold text-white">{title}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-white/65">{description}</p>
                     </div>
-                  ))}
-                </div>
-
-                <div className="mt-7 rounded-xl border border-white/10 bg-white/5 p-4">
-                  <p className="text-[10px] font-bold tracking-[0.18em] text-white/60 uppercase">
-                    The standard
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-white/75">
-                    If we cannot show it truthfully, we do not show it at all.
-                  </p>
-                </div>
+                  </div>
+                ))}
               </div>
-            </Reveal>
+
+              <div className="mt-5 border-l-2 border-brand-mist pl-4">
+                <p className="text-sm font-semibold text-white">The standard</p>
+                <p className="mt-1 text-sm leading-relaxed text-white/75">
+                  If we cannot show it truthfully, we do not show it at all.
+                </p>
+              </div>
+            </div>
           </div>
         </Container>
       </section>
 
-      <section id="trust" className="scroll-mt-28 border-y border-border/60 bg-brand-lavender-soft/60 py-16 sm:py-20 lg:py-24">
+      <section id="trust" className="scroll-mt-28 border-y border-border/80 bg-brand-sky/60 py-16 sm:py-20 lg:py-24">
         <Container>
-          <Reveal>
-            <SectionHeading
-              eyebrow="Trust principles"
-              title="What we will not fake."
-              description="A marketplace earns trust by refusing shortcuts. These principles apply to every phase, including this foundation."
-              align="center"
-            />
-          </Reveal>
+          <SectionHeading
+            eyebrow="Trust principles"
+            title="What we will not fake."
+            description="A marketplace earns trust by refusing shortcuts. These principles apply to every phase, including this foundation."
+          />
 
-          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {principles.map(({ icon: Icon, title, description }, index) => (
-              <Reveal key={title} delay={index * 0.04} className="h-full">
-                <div className="flex h-full flex-col rounded-2xl border border-border/80 bg-white p-5 shadow-soft">
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-brand-violet">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="mt-4 font-display text-sm font-bold text-brand-ink">{title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                    {description}
-                  </p>
+          <ul className="mt-9 grid border-t border-border sm:grid-cols-2 lg:grid-cols-3">
+            {principles.map(({ icon: Icon, title, description }) => (
+              <li key={title} className="border-b border-border py-6 sm:pr-8">
+                <div className="flex items-center gap-2.5">
+                  <Icon className="size-4 text-brand-ocean" aria-hidden="true" />
+                  <h3 className="font-display text-base font-semibold text-brand-ink">{title}</h3>
                 </div>
-              </Reveal>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
+              </li>
             ))}
-          </div>
+          </ul>
         </Container>
       </section>
 
@@ -222,8 +199,8 @@ export function AboutPage() {
 
             <Reveal delay={0.08}>
               <div className="space-y-4">
-                <div className="rounded-2xl border border-brand-blue/20 bg-blue-50/75 p-5 text-sm leading-relaxed text-blue-950/80">
-                  <h3 className="font-display font-bold text-blue-950">Development deployment status</h3>
+                <div className="rounded-xl border border-brand-ocean/20 bg-brand-sky p-5 text-sm leading-relaxed text-brand-deep">
+                  <h3 className="font-display font-semibold text-brand-ink">Development deployment status</h3>
                   <p className="mt-1.5">
                     Core product flows are implemented in the application. Public promotion and
                     redeployment remain paused until the new database safeguards are applied and
@@ -232,11 +209,9 @@ export function AboutPage() {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-border/80 bg-white p-6 shadow-soft">
+                <div className="rounded-xl border border-border bg-white p-5">
                   <div className="flex items-center gap-3">
-                    <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-brand-violet">
-                      <Building2 className="size-5" aria-hidden="true" />
-                    </span>
+                    <Building2 className="size-5 shrink-0 text-brand-ocean" aria-hidden="true" />
                     <div>
                       <p className="font-display text-sm font-bold text-brand-ink">
                         Who runs TutorConnect?
@@ -253,17 +228,15 @@ export function AboutPage() {
                   </p>
                   <Link
                     to="/contact"
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-brand-violet hover:underline"
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-brand-ocean hover:underline"
                   >
                     Read the contact page
                     <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </Link>
                 </div>
 
-                <div className="flex flex-wrap gap-3 rounded-2xl border border-border/80 bg-white p-6 shadow-soft">
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-brand-violet">
-                    <MapPinned className="size-5" aria-hidden="true" />
-                  </span>
+                <div className="flex flex-wrap gap-3 rounded-xl border border-border bg-white p-5">
+                  <MapPinned className="mt-0.5 size-5 shrink-0 text-brand-ocean" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
                     <p className="font-display text-sm font-bold text-brand-ink">
                       Where is in-person learning available?
@@ -282,9 +255,9 @@ export function AboutPage() {
 
       <section className="pb-16 sm:pb-20">
         <Container>
-          <div className="flex flex-col gap-6 rounded-[2rem] border border-border/80 bg-white p-7 shadow-soft sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-6 rounded-xl border border-border bg-white p-7 sm:p-9 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <h2 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-brand-ink sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold tracking-[-0.03em] text-brand-ink sm:text-3xl">
                 Want to teach with us?
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
@@ -292,7 +265,7 @@ export function AboutPage() {
                 you can prepare before the form exists.
               </p>
             </div>
-            <Button asChild variant="gradient" size="lg" className="w-fit shrink-0">
+            <Button asChild variant="default" size="lg" className="w-fit shrink-0">
               <Link to="/become-a-tutor">
                 Become a tutor
                 <ArrowUpRight aria-hidden="true" />

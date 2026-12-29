@@ -203,27 +203,27 @@ export function TutorMaterialsPage() {
                 {(materialsQuery.data ?? []).map((material) => (
                   <li
                     key={material.id}
-                    className="rounded-2xl border border-border/80 bg-white p-4 shadow-soft"
+                    className="rounded-xl border border-border/80 bg-white p-4 shadow-soft"
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="flex min-w-0 items-start gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-violet">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-ocean">
                           <FileText className="size-4" aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
                           <p className="font-display text-sm font-bold text-brand-ink">
                             {material.title}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-muted-foreground">
-                            {materialTypeLabels[material.material_type]} ·{' '}
-                            {formatFileSize(material.size_bytes)} · {formatDate(material.created_at)}
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {materialTypeLabels[material.material_type]},{' '}
+                            {formatFileSize(material.size_bytes)}, {formatDate(material.created_at)}
                           </p>
                           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                            <Badge variant="secondary" className="text-[10px]">
+                            <Badge variant="secondary" className="text-xs">
                               {materialVisibilityLabels[material.visibility]}
                             </Badge>
                             {material.subjects?.name ? (
-                              <Badge variant="outline" className="text-[10px]">
+                              <Badge variant="outline" className="text-xs">
                                 {material.subjects.name}
                               </Badge>
                             ) : null}
@@ -288,11 +288,11 @@ export function TutorMaterialsPage() {
               event.preventDefault()
               uploadMutation.mutate()
             }}
-            className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft xl:sticky xl:top-24"
+            className="rounded-xl border border-border/80 bg-white p-5 shadow-soft xl:sticky xl:top-24"
             noValidate
           >
-            <h2 className="flex items-center gap-1.5 font-display text-lg font-extrabold text-brand-ink">
-              <Upload className="size-4 text-brand-violet" aria-hidden="true" />
+            <h2 className="flex items-center gap-1.5 font-display text-lg font-bold text-brand-ink">
+              <Upload className="size-4 text-brand-ocean" aria-hidden="true" />
               Upload material
             </h2>
             <div className="mt-4 space-y-3">
@@ -360,7 +360,7 @@ export function TutorMaterialsPage() {
                 htmlFor="material-file"
                 required
                 error={fileError ?? undefined}
-                hint="PDF, DOCX, PPTX, TXT, JPEG, or PNG · up to 25 MB"
+                hint="PDF, DOCX, PPTX, TXT, JPEG, or PNG, up to 25 MB"
               >
                 <Input
                   id="material-file"
@@ -372,7 +372,7 @@ export function TutorMaterialsPage() {
             </div>
             <Button
               type="submit"
-              variant="gradient"
+              variant="default"
               className="mt-4 w-full"
               disabled={uploadMutation.isPending}
             >
@@ -383,7 +383,7 @@ export function TutorMaterialsPage() {
               )}
               Upload material
             </Button>
-            <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               Visibility “Specific students” creates the record first; use Share to choose the
               students.
             </p>
@@ -422,13 +422,13 @@ export function TutorMaterialsPage() {
                       className={cn(
                         'flex cursor-pointer items-center gap-2 rounded-xl border p-3 text-xs font-medium transition-colors',
                         checked
-                          ? 'border-brand-violet bg-brand-lavender-soft/60 text-brand-ink'
+                          ? 'border-brand-ocean bg-brand-sky/60 text-brand-ink'
                           : 'border-border bg-white text-brand-ink/80',
                       )}
                     >
                       <input
                         type="checkbox"
-                        className="size-4 accent-brand-violet"
+                        className="size-4 accent-brand-ocean"
                         checked={checked}
                         onChange={() =>
                           setSelectedStudents((current) =>
@@ -440,7 +440,7 @@ export function TutorMaterialsPage() {
                       />
                       <span className="min-w-0">
                         <span className="block truncate font-semibold">{student.full_name}</span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {student.sessions} session{student.sessions === 1 ? '' : 's'}
                         </span>
                       </span>

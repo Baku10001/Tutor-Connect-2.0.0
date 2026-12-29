@@ -44,8 +44,8 @@ export function TutorCard({
   return (
     <article
       className={cn(
-        'group flex h-full flex-col rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:border-brand-lavender hover:shadow-lift',
-        compareSelected && 'border-brand-violet/60 ring-2 ring-brand-violet/15',
+        'group flex h-full flex-col rounded-xl border border-border bg-white p-5 shadow-soft transition-colors hover:border-brand-ocean/45',
+        compareSelected && 'border-brand-ocean/60 ring-2 ring-brand-ocean/15',
         className,
       )}
     >
@@ -54,10 +54,10 @@ export function TutorCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="truncate font-display text-lg font-extrabold tracking-tight text-brand-ink">
+              <h3 className="truncate font-display text-lg font-bold tracking-tight text-brand-ink">
                 <Link
                   to={`/tutors/${tutor.tutor_id}`}
-                  className="rounded-sm transition-colors hover:text-brand-violet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                  className="rounded-sm transition-colors hover:text-brand-ocean focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   {tutor.full_name}
                 </Link>
@@ -89,7 +89,7 @@ export function TutorCard({
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <RatingStars rating={tutor.average_rating} reviewCount={tutor.review_count} size="sm" />
             {tutor.city ? (
-              <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                 <MapPin className="size-3" aria-hidden="true" />
                 {tutor.city}
               </span>
@@ -101,7 +101,7 @@ export function TutorCard({
       <div className="mt-4 flex flex-wrap gap-1.5">
         {visibleSubjects.length > 0 ? (
           visibleSubjects.map((subject) => (
-            <Badge key={subject} variant="secondary" className="max-w-full truncate px-2.5 py-0.5 text-[11px]">
+            <Badge key={subject} variant="secondary" className="max-w-full truncate px-2.5 py-0.5 text-xs">
               <GraduationCap aria-hidden="true" />
               {subject}
             </Badge>
@@ -110,7 +110,7 @@ export function TutorCard({
           <span className="text-xs text-muted-foreground">Subjects not listed yet</span>
         )}
         {extraSubjects > 0 ? (
-          <Badge variant="outline" className="px-2.5 py-0.5 text-[11px]">
+          <Badge variant="outline" className="px-2.5 py-0.5 text-xs">
             +{extraSubjects}
           </Badge>
         ) : null}
@@ -120,38 +120,39 @@ export function TutorCard({
         {tutor.online_rate !== null ? (
           <div className="flex items-center justify-between gap-3 text-xs">
             <span className="inline-flex items-center gap-1.5 font-medium text-brand-ink">
-              <MonitorSmartphone className="size-3.5 text-brand-violet" aria-hidden="true" />
+              <MonitorSmartphone className="size-3.5 text-brand-ocean" aria-hidden="true" />
               {teachingModeLabels.online}
             </span>
-            <span className="font-display text-sm font-extrabold text-brand-ink">
+            <span className="font-display text-sm font-semibold text-brand-ink">
               {formatMoney(tutor.online_rate, tutor.currency)}
-              <span className="ml-0.5 font-sans text-[10px] font-medium text-muted-foreground">/hr</span>
+              <span className="ml-0.5 font-sans text-xs font-normal text-muted-foreground">/hr</span>
             </span>
           </div>
         ) : null}
         {tutor.in_person_rate !== null ? (
           <div className="flex items-center justify-between gap-3 text-xs">
             <span className="inline-flex items-center gap-1.5 font-medium text-brand-ink">
-              <MapPin className="size-3.5 text-brand-cyan" aria-hidden="true" />
+              <MapPin className="size-3.5 text-brand-aqua" aria-hidden="true" />
               {teachingModeLabels.in_person}
             </span>
-            <span className="font-display text-sm font-extrabold text-brand-ink">
+            <span className="font-display text-sm font-semibold text-brand-ink">
               {formatMoney(tutor.in_person_rate, tutor.currency)}
-              <span className="ml-0.5 font-sans text-[10px] font-medium text-muted-foreground">/hr</span>
+              <span className="ml-0.5 font-sans text-xs font-normal text-muted-foreground">/hr</span>
             </span>
           </div>
         ) : null}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-        <span className="inline-flex items-center gap-1">
-          <CalendarDays className="size-3" aria-hidden="true" />
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          <CalendarDays className="size-3.5" aria-hidden="true" />
           {availableDays.length > 0
-            ? availableDays.map((day) => dayLabels[day]?.slice(0, 3)).join(' · ')
+            ? availableDays.map((day) => dayLabels[day]?.slice(0, 3)).join(', ')
             : 'Availability on profile'}
         </span>
-        <span aria-hidden="true">·</span>
-        <span>{tutor.experience_years} yr{tutor.experience_years === 1 ? '' : 's'} experience</span>
+        <span>
+          {tutor.experience_years} yr{tutor.experience_years === 1 ? '' : 's'} experience
+        </span>
       </div>
 
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
@@ -173,7 +174,7 @@ export function TutorCard({
       </div>
 
       {!canFavourite && onToggleFavourite ? (
-        <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           Student accounts can save favourites.
         </p>
       ) : null}

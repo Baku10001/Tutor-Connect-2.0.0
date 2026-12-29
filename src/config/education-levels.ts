@@ -15,7 +15,3 @@ export const educationLevels = [
 ] as const
 
 export type EducationLevelSlug = (typeof educationLevels)[number]['value']
-
-export function educationLevelLabel(value: string | null | undefined) {
-  return educationLevels.find((level) => level.value === value)?.label ?? null
-}

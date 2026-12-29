@@ -93,17 +93,17 @@ export function StudentProgressPage() {
             return (
               <li
                 key={record.id}
-                className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-6"
+                className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-bold tracking-[0.16em] text-brand-violet uppercase">
+                    <p className="text-xs font-bold text-brand-ocean">
                       {formatDate(record.recorded_on)}
                     </p>
-                    <h2 className="mt-1 font-display text-lg font-extrabold text-brand-ink">
+                    <h2 className="mt-1 font-display text-lg font-bold text-brand-ink">
                       {record.subjects?.name ?? 'Lesson record'}
                     </h2>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       {record.tutor?.full_name ?? 'Your tutor'}
                     </p>
                   </div>
@@ -123,7 +123,7 @@ export function StudentProgressPage() {
                     .filter(([, value]) => Boolean(value))
                     .map(([label, value]) => (
                       <div key={label} className="rounded-xl bg-brand-paper/60 p-3">
-                        <p className="text-[10px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
+                        <p className="text-xs font-bold text-muted-foreground">
                           {label}
                         </p>
                         <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-brand-ink/80">

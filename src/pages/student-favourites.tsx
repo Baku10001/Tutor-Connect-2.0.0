@@ -64,7 +64,7 @@ export function StudentFavouritesPage() {
         <EmptyState
           icon={Heart}
           title="No saved tutors yet"
-          description="Tap the heart on a tutor card or profile to keep it here. Nothing is suggested automatically — this list only contains tutors you choose."
+          description="Tap the heart on a tutor card or profile to keep it here. Nothing is suggested automatically; this list only contains tutors you choose."
           action={
             <Button asChild variant="default">
               <Link to="/find-tutors">Browse verified tutors</Link>

@@ -64,7 +64,7 @@ export function AdminBookingsPage() {
       />
 
       <form
-        className="grid gap-3 rounded-2xl border border-border/70 bg-white p-4 shadow-soft sm:grid-cols-[10rem_minmax(0,1fr)_auto]"
+        className="grid gap-3 rounded-xl border border-border/70 bg-white p-4 shadow-soft sm:grid-cols-[10rem_minmax(0,1fr)_auto]"
         onSubmit={(event) => {
           event.preventDefault()
           setPage(1)
@@ -119,10 +119,10 @@ export function AdminBookingsPage() {
         />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-border/80 bg-white shadow-soft">
+          <div className="overflow-x-auto rounded-xl border border-border/80 bg-white shadow-soft">
             <table className="w-full min-w-[58rem] text-left text-xs">
               <caption className="sr-only">Platform bookings</caption>
-              <thead className="border-b border-border/70 bg-brand-paper/60 text-[10px] tracking-[0.12em] text-muted-foreground uppercase">
+              <thead className="border-b border-border/70 bg-brand-paper/60 text-xs text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-bold">Session</th>
                   <th scope="col" className="px-4 py-3 font-bold">Student</th>
@@ -137,16 +137,16 @@ export function AdminBookingsPage() {
                   <tr key={booking.id} className="border-b border-border/50 last:border-0">
                     <td className="px-4 py-3">
                       <p className="font-semibold text-brand-ink">{booking.subject_name}</p>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      <p className="mt-0.5 text-xs text-muted-foreground">
                         {formatDateTime(booking.starts_at)}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-[11px] text-brand-ink">{booking.student_name}</td>
-                    <td className="px-4 py-3 text-[11px] text-brand-ink">{booking.tutor_name}</td>
-                    <td className="px-4 py-3 text-[11px] text-muted-foreground">
+                    <td className="px-4 py-3 text-xs text-brand-ink">{booking.student_name}</td>
+                    <td className="px-4 py-3 text-xs text-brand-ink">{booking.tutor_name}</td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">
                       {teachingModeLabels[booking.teaching_mode]}
                     </td>
-                    <td className="px-4 py-3 text-[11px] font-semibold text-brand-ink">
+                    <td className="px-4 py-3 text-xs font-semibold text-brand-ink">
                       {formatMoney(booking.total_price, booking.currency)}
                     </td>
                     <td className="px-4 py-3">

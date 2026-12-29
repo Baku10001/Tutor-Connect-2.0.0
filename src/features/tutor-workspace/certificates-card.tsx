@@ -107,9 +107,9 @@ export function CertificatesCard({ workspace, onSaved }: CertificatesCardProps) 
   return (
     <section
       aria-labelledby="certificates-heading"
-      className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-7"
+      className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-7"
     >
-      <h2 id="certificates-heading" className="font-display text-xl font-extrabold text-brand-ink">
+      <h2 id="certificates-heading" className="font-display text-xl font-bold text-brand-ink">
         Certificates and evidence
       </h2>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -130,26 +130,26 @@ export function CertificatesCard({ workspace, onSaved }: CertificatesCardProps) 
               className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 p-3.5"
             >
               <div className="flex min-w-0 items-start gap-2.5">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-violet">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-ocean">
                   <FileText className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-1.5 font-display text-sm font-bold text-brand-ink">
                     {certificate.title}
                     {certificate.is_verified ? (
-                      <Badge variant="success" className="px-2 py-0 text-[10px]">
+                      <Badge variant="success" className="px-2 py-0 text-xs">
                         <BadgeCheck aria-hidden="true" />
                         Verified
                       </Badge>
                     ) : (
-                      <Badge variant="warning" className="px-2 py-0 text-[10px]">
+                      <Badge variant="warning" className="px-2 py-0 text-xs">
                         Awaiting review
                       </Badge>
                     )}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {certificate.issuer || 'Issuer not listed'}
-                    {certificate.issued_at ? ` · ${formatDate(certificate.issued_at)}` : ''} ·{' '}
+                    {certificate.issued_at ? `, ${formatDate(certificate.issued_at)}` : ''},{' '}
                     {formatFileSize(certificate.size_bytes)}
                   </p>
                 </div>
@@ -184,12 +184,12 @@ export function CertificatesCard({ workspace, onSaved }: CertificatesCardProps) 
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="mt-5 grid gap-3 rounded-2xl border border-border/70 bg-brand-paper/50 p-4 sm:grid-cols-3"
+        className="mt-5 grid gap-3 rounded-xl border border-border/70 bg-brand-paper/50 p-4 sm:grid-cols-3"
         noValidate
       >
         <div className="sm:col-span-3">
           <p className="flex items-center gap-1.5 font-display text-sm font-bold text-brand-ink">
-            <Upload className="size-4 text-brand-violet" aria-hidden="true" />
+            <Upload className="size-4 text-brand-ocean" aria-hidden="true" />
             Add a certificate
           </p>
         </div>
@@ -202,7 +202,7 @@ export function CertificatesCard({ workspace, onSaved }: CertificatesCardProps) 
         <FormField label="Issued on" htmlFor="certificate-date" error={errors.issued_at?.message} optional>
           <Input id="certificate-date" type="date" {...register('issued_at')} />
         </FormField>
-        <FormField label="Document" htmlFor="certificate-file" error={fileError ?? undefined} hint="PDF, JPEG, or PNG · up to 10 MB" required className="sm:col-span-2">
+        <FormField label="Document" htmlFor="certificate-file" error={fileError ?? undefined} hint="PDF, JPEG, or PNG, up to 10 MB" required className="sm:col-span-2">
           <Input
             id="certificate-file"
             type="file"

@@ -27,7 +27,7 @@ export function TutorAvailabilityPage() {
 
   if (!isSupabaseConfigured) {
     return (
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
         Availability is stored in the tutoring database. Link the Supabase project to manage real
         weekly slots and blocked periods.
       </div>
@@ -48,8 +48,8 @@ export function TutorAvailabilityPage() {
 
   if (query.data.modes.length === 0) {
     return (
-      <div className="rounded-[1.75rem] border border-border/80 bg-white p-6 text-center shadow-soft">
-        <h1 className="font-display text-xl font-extrabold text-brand-ink">
+      <div className="rounded-xl border border-border/80 bg-white p-6 text-center shadow-soft">
+        <h1 className="font-display text-xl font-bold text-brand-ink">
           Add a teaching service first
         </h1>
         <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">

@@ -132,22 +132,22 @@ function NotificationRow({
   return (
     <li
       className={cn(
-        'rounded-2xl border p-4 transition-colors',
-        unread ? 'border-brand-lavender/70 bg-brand-lavender-soft/40' : 'border-border/70 bg-white',
+        'rounded-xl border p-4 transition-colors',
+        unread ? 'border-brand-mist/70 bg-brand-sky/40' : 'border-border/70 bg-white',
       )}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className={cn('font-display text-sm text-brand-ink', unread ? 'font-extrabold' : 'font-bold')}>
+            <p className="font-display text-sm font-bold text-brand-ink">
               {notification.title}
             </p>
             {unread ? <Badge variant="cyan">New</Badge> : null}
           </div>
           {notification.body ? (
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{notification.body}</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{notification.body}</p>
           ) : null}
-          <p className="mt-1.5 text-[10px] text-muted-foreground">
+          <p className="mt-1.5 text-xs text-muted-foreground">
             {formatDateTime(notification.created_at)}
           </p>
         </div>

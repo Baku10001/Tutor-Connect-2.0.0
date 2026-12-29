@@ -125,10 +125,3 @@ export async function createAttachmentUrl(path: string) {
   return data.signedUrl
 }
 
-export async function fetchProfileNames(userIds: string[]) {
-  if (userIds.length === 0) return new Map<string, string>()
-  const supabase = getSupabaseClient()
-  const { data, error } = await supabase.from('profiles').select('id, full_name').in('id', userIds)
-  throwIfError(error, 'Could not load conversation names.')
-  return new Map(((data ?? []) as { id: string; full_name: string }[]).map((row) => [row.id, row.full_name]))
-}

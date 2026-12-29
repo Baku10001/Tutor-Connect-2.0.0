@@ -114,12 +114,12 @@ export function AdminReviewsPage() {
               return (
                 <li
                   key={review.id}
-                  className="rounded-[1.75rem] border border-border/80 bg-white p-4 shadow-soft sm:p-5"
+                  className="rounded-xl border border-border/80 bg-white p-4 shadow-soft sm:p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-display text-sm font-extrabold text-brand-ink">
+                        <p className="font-display text-sm font-bold text-brand-ink">
                           {review.student_name} reviewed {review.tutor_name}
                         </p>
                         <Badge
@@ -137,7 +137,7 @@ export function AdminReviewsPage() {
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-2">
                         <RatingStars rating={review.rating} size="sm" />
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {formatDateTime(review.created_at)}
                         </span>
                       </div>
@@ -148,7 +148,7 @@ export function AdminReviewsPage() {
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="h-7 px-2 text-[10px]"
+                          className="h-7 px-2 text-xs"
                           disabled={pending}
                           onClick={() =>
                             moderationMutation.mutate({
@@ -167,7 +167,7 @@ export function AdminReviewsPage() {
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="h-7 px-2 text-[10px]"
+                          className="h-7 px-2 text-xs"
                           disabled={pending}
                           onClick={() =>
                             moderationMutation.mutate({
@@ -185,7 +185,7 @@ export function AdminReviewsPage() {
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="h-7 px-2 text-[10px]"
+                          className="h-7 px-2 text-xs"
                           disabled={pending}
                           onClick={() =>
                             moderationMutation.mutate({
@@ -203,7 +203,7 @@ export function AdminReviewsPage() {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-[10px]"
+                        className="h-7 px-2 text-xs"
                         disabled={pending || review.moderation_status === 'hidden'}
                         onClick={() =>
                           moderationMutation.mutate({

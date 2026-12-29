@@ -1,29 +1,24 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, ShieldCheck } from 'lucide-react'
-import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
+import { Link } from 'react-router-dom'
 
 import { AuthField } from '@/components/auth/auth-field'
 import { FormAlert } from '@/components/auth/form-alert'
 import { PasswordInput } from '@/components/auth/password-input'
+import { RegistrationErrorAlert } from '@/components/auth/registration-error-alert'
 import { SubmitButton } from '@/components/auth/submit-button'
 import { Input, Textarea } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useRegistrationSubmit } from '@/hooks/use-registration-submit'
 import { signUpTutor } from '@/lib/supabase/auth'
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase/client'
-import { getAuthErrorMessage, isExistingAccountError } from '@/lib/supabase/errors'
-import { rememberPendingVerification } from '@/lib/auth/verification'
 import type { SubjectOption } from '@/types/auth'
 import { tutorRegisterSchema, type TutorRegisterValues } from '@/lib/validation/auth'
 
 export function TutorRegisterForm() {
   const backendReady = isSupabaseConfigured
-  const navigate = useNavigate()
-  const [serverError, setServerError] = useState<string | null>(null)
-  const [existingAccount, setExistingAccount] = useState(false)
   const {
     register,
     handleSubmit,
@@ -41,6 +36,19 @@ export function TutorRegisterForm() {
       confirmPassword: '',
     },
   })
+
+  const { serverError, existingAccount, onSubmit } = useRegistrationSubmit(
+    (values: TutorRegisterValues) =>
+      signUpTutor({
+        fullName: values.fullName,
+        email: values.email,
+        password: values.password,
+        phone: values.phone,
+        profileSummary: values.profileSummary,
+        subjectIds: values.subjects,
+      }),
+    'Tutor account created.',
+  )
 
   const subjectsQuery = useQuery({
     queryKey: ['subjects', 'active'],
@@ -65,68 +73,9 @@ export function TutorRegisterForm() {
     subjectsQuery.isError ||
     !subjectsQuery.data?.length
 
-  async function onSubmit(values: TutorRegisterValues) {
-    setServerError(null)
-    setExistingAccount(false)
-
-    try {
-      const { data, error } = await signUpTutor({
-        fullName: values.fullName,
-        email: values.email,
-        password: values.password,
-        phone: values.phone,
-        profileSummary: values.profileSummary,
-        subjectIds: values.subjects,
-      })
-
-      if (error) {
-        setExistingAccount(isExistingAccountError(error))
-        setServerError(getAuthErrorMessage(error))
-        return
-      }
-
-      if (data.session) {
-        toast.success('Tutor account created.')
-        navigate('/account', { replace: true })
-        return
-      }
-
-      const userId = data.user?.id
-      if (userId) {
-        rememberPendingVerification({ email: values.email, userId })
-      }
-
-      toast.success('Account created. Check your email to verify it.')
-      navigate('/verify-email', {
-        replace: true,
-        state: { email: values.email, userId },
-      })
-    } catch (error) {
-      setServerError(
-        getAuthErrorMessage(
-          error instanceof Error ? error : null,
-          'Could not reach the authentication service. Check your connection and try again.',
-        ),
-      )
-    }
-  }
-
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-      {serverError ? (
-        <FormAlert>
-          {serverError}
-          {existingAccount ? (
-            <>
-              {' '}
-              <Link to="/login" className="font-semibold underline underline-offset-2">
-                Go to log in
-              </Link>
-              .
-            </>
-          ) : null}
-        </FormAlert>
-      ) : null}
+      <RegistrationErrorAlert message={serverError} existingAccount={existingAccount} />
 
       <AuthField label="Full name" htmlFor="tutor-name" error={errors.fullName?.message}>
         <Input
@@ -192,7 +141,7 @@ export function TutorRegisterForm() {
         <p className="text-xs font-semibold text-brand-ink">Subjects</p>
 
         {!backendReady ? (
-          <p className="rounded-xl border border-border/70 bg-brand-paper p-3 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="rounded-xl border border-border/70 bg-brand-paper p-3 text-xs leading-relaxed text-muted-foreground">
             Subject options load when the authentication backend is connected.
           </p>
         ) : subjectsQuery.isPending ? (
@@ -214,7 +163,7 @@ export function TutorRegisterForm() {
             .
           </FormAlert>
         ) : subjectsQuery.data.length === 0 ? (
-          <p className="rounded-xl border border-border/70 bg-brand-paper p-3 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="rounded-xl border border-border/70 bg-brand-paper p-3 text-xs leading-relaxed text-muted-foreground">
             No subjects are available yet. The catalog needs to be seeded before tutor
             registration can continue.
           </p>
@@ -223,13 +172,13 @@ export function TutorRegisterForm() {
             {subjectsQuery.data.map((subject) => (
               <label
                 key={subject.id}
-                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border/80 bg-white p-3 text-xs font-medium text-brand-ink transition-colors hover:border-brand-lavender has-disabled:cursor-not-allowed has-disabled:opacity-50"
+                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border/80 bg-white p-3 text-xs font-medium text-brand-ink transition-colors hover:border-brand-mist has-disabled:cursor-not-allowed has-disabled:opacity-50"
               >
                 <input
                   type="checkbox"
                   value={subject.id}
                   disabled={!backendReady}
-                  className="size-4 rounded border-border accent-brand-violet"
+                  className="size-4 rounded border-border accent-brand-ocean"
                   {...register('subjects')}
                 />
                 {subject.name}
@@ -239,7 +188,7 @@ export function TutorRegisterForm() {
         )}
 
         {errors.subjects?.message ? (
-          <p role="alert" className="text-[11px] font-medium text-destructive">
+          <p role="alert" className="text-xs font-medium text-destructive">
             {errors.subjects.message}
           </p>
         ) : null}
@@ -291,7 +240,7 @@ export function TutorRegisterForm() {
         Want to learn instead?{' '}
         <Link
           to="/register/student"
-          className="inline-flex items-center gap-1 font-semibold text-brand-violet hover:underline"
+          className="inline-flex items-center gap-1 font-semibold text-brand-ocean hover:underline"
         >
           Student registration
           <ArrowRight className="size-3" aria-hidden="true" />

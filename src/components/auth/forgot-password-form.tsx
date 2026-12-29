@@ -50,12 +50,12 @@ export function ForgotPasswordForm() {
   if (sentEmail) {
     return (
       <div className="space-y-5">
-        <div className="flex flex-col items-center rounded-2xl border border-dashed border-green-200 bg-green-50/70 p-6 text-center">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-white text-green-700 shadow-sm">
+        <div className="flex flex-col items-center rounded-xl border border-dashed border-green-200 bg-green-50/70 p-6 text-center">
+          <span className="flex size-14 items-center justify-center rounded-xl bg-white text-green-700 shadow-sm">
             <MailCheck className="size-6" aria-hidden="true" />
           </span>
           <p className="mt-4 font-display text-sm font-bold text-brand-ink">Check your inbox</p>
-          <p className="mt-1.5 max-w-xs text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-muted-foreground">
             If an account exists for <strong className="font-semibold text-brand-ink">{sentEmail}</strong>,
             a time-limited recovery link is on its way. It may take a minute to arrive.
           </p>
@@ -64,7 +64,7 @@ export function ForgotPasswordForm() {
         <button
           type="button"
           onClick={() => setSentEmail(null)}
-          className="w-full text-xs font-semibold text-brand-violet hover:underline"
+          className="w-full text-xs font-semibold text-brand-ocean hover:underline"
         >
           Send another link
         </button>
@@ -72,7 +72,7 @@ export function ForgotPasswordForm() {
         <p className="text-center text-xs">
           <Link
             to="/login"
-            className="inline-flex items-center gap-1 font-semibold text-muted-foreground hover:text-brand-violet"
+            className="inline-flex items-center gap-1 font-semibold text-muted-foreground hover:text-brand-ocean"
           >
             <ArrowLeft className="size-3" aria-hidden="true" />
             Return to log in
@@ -112,7 +112,7 @@ export function ForgotPasswordForm() {
       <p className="text-center text-xs">
         <Link
           to="/login"
-          className="inline-flex items-center gap-1 font-semibold text-muted-foreground hover:text-brand-violet"
+          className="inline-flex items-center gap-1 font-semibold text-muted-foreground hover:text-brand-ocean"
         >
           <ArrowLeft className="size-3" aria-hidden="true" />
           Return to log in

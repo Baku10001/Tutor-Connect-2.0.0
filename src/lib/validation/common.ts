@@ -47,12 +47,32 @@ export const timezoneSchema = z.string().refine(
   { message: 'Choose a valid timezone.' },
 )
 
-export const ratingSchema = z.number().int().min(1).max(5)
-
 export const bookingNoteSchema = z
   .string()
   .trim()
   .max(1_000, 'Notes cannot exceed 1,000 characters.')
+
+export const profileNameSchema = z
+  .string()
+  .trim()
+  .min(2, 'Use at least 2 characters.')
+  .max(120)
+
+export const profilePhoneSchema = z
+  .string()
+  .trim()
+  .max(20)
+  .refine((value) => value === '' || /^[+0-9 ()-]{7,20}$/.test(value), {
+    message: 'Use 7–20 digits and standard phone symbols.',
+  })
+
+export const profileEmailSchema = z
+  .string()
+  .trim()
+  .max(254)
+  .refine((value) => value === '' || z.string().email().safeParse(value).success, {
+    message: 'Enter a valid email address.',
+  })
 
 export type Email = z.infer<typeof emailSchema>
 export type Password = z.infer<typeof passwordSchema>

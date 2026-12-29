@@ -46,8 +46,8 @@ export function AdminSecurityPage() {
         treat this page as a substitute for an independent security review.
       </StatusNote>
 
-      <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="flex items-center gap-1.5 font-display text-lg font-extrabold text-brand-ink">
+      <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="flex items-center gap-1.5 font-display text-lg font-bold text-brand-ink">
           <CheckCircle2 className="size-4 text-green-600" aria-hidden="true" />
           Implemented controls
         </h2>
@@ -65,9 +65,9 @@ export function AdminSecurityPage() {
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft">
-          <h2 className="flex items-center gap-1.5 font-display text-base font-extrabold text-brand-ink">
-            <ClipboardCheck className="size-4 text-brand-violet" aria-hidden="true" />
+        <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft">
+          <h2 className="flex items-center gap-1.5 font-display text-base font-bold text-brand-ink">
+            <ClipboardCheck className="size-4 text-brand-ocean" aria-hidden="true" />
             Verified locally
           </h2>
           <ul className="mt-3 space-y-2 text-xs leading-relaxed text-muted-foreground">
@@ -77,8 +77,8 @@ export function AdminSecurityPage() {
             <li>Client bundles are scanned for accidental secret values before release.</li>
           </ul>
         </section>
-        <section className="rounded-[1.75rem] border border-border/80 bg-white p-5 shadow-soft">
-          <h2 className="flex items-center gap-1.5 font-display text-base font-extrabold text-brand-ink">
+        <section className="rounded-xl border border-border/80 bg-white p-5 shadow-soft">
+          <h2 className="flex items-center gap-1.5 font-display text-base font-bold text-brand-ink">
             <Clock3 className="size-4 text-amber-600" aria-hidden="true" />
             Pending live verification
           </h2>
@@ -92,8 +92,8 @@ export function AdminSecurityPage() {
         </section>
       </div>
 
-      <section className="rounded-[1.75rem] border border-amber-200 bg-amber-50 p-5 text-amber-950">
-        <h2 className="flex items-center gap-1.5 font-display text-base font-extrabold">
+      <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-950">
+        <h2 className="flex items-center gap-1.5 font-display text-base font-bold">
           <ShieldAlert className="size-4" aria-hidden="true" />
           Before production
         </h2>

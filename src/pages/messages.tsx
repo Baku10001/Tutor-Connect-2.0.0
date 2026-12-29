@@ -273,7 +273,7 @@ export function MessagesPage() {
       <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <aside
           className={cn(
-            'rounded-[1.75rem] border border-border/80 bg-white p-3 shadow-soft',
+            'rounded-xl border border-border/80 bg-white p-3 shadow-soft',
             selectedId ? 'hidden lg:block' : 'block',
           )}
         >
@@ -302,7 +302,7 @@ export function MessagesPage() {
               <div className="p-5 text-center">
                 <MessageSquare className="mx-auto size-5 text-muted-foreground/50" aria-hidden="true" />
                 <p className="mt-2 font-display text-sm font-bold text-brand-ink">No conversations yet</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   {role === 'student'
                     ? 'Open a tutor profile and use “Message tutor” after an accepted booking.'
                     : 'Students start conversations from an accepted booking. Replies appear here.'}
@@ -325,7 +325,7 @@ export function MessagesPage() {
                       className={cn(
                         'flex w-full items-start gap-2.5 rounded-xl p-2.5 text-left transition-colors',
                         conversation.conversation_id === selectedId
-                          ? 'bg-brand-lavender-soft/70'
+                          ? 'bg-brand-sky/70'
                           : 'hover:bg-secondary',
                       )}
                     >
@@ -340,16 +340,16 @@ export function MessagesPage() {
                             {conversation.counterpart_name}
                           </span>
                           {conversation.unread_count > 0 ? (
-                            <Badge variant="cyan" className="px-1.5 py-0 text-[9px]">
+                            <Badge variant="cyan" className="px-1.5 py-0 text-xs">
                               {conversation.unread_count}
                             </Badge>
                           ) : null}
                         </span>
-                        <span className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground">
+                        <span className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
                           {conversation.last_message_preview || 'No messages yet'}
                         </span>
                         {conversation.last_message_at ? (
-                          <span className="mt-0.5 block text-[9px] text-muted-foreground/70">
+                          <span className="mt-0.5 block text-xs text-muted-foreground/70">
                             {formatDateTime(conversation.last_message_at)}
                           </span>
                         ) : null}
@@ -364,14 +364,14 @@ export function MessagesPage() {
 
         <section
           className={cn(
-            'flex min-h-[32rem] flex-col rounded-[1.75rem] border border-border/80 bg-white shadow-soft',
+            'flex min-h-[32rem] flex-col rounded-xl border border-border/80 bg-white shadow-soft',
             selectedId ? 'flex' : 'hidden lg:flex',
           )}
         >
           {!selectedId ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
               <MessageSquare className="size-8 text-muted-foreground/40" aria-hidden="true" />
-              <p className="mt-3 font-display text-lg font-extrabold text-brand-ink">
+              <p className="mt-3 font-display text-lg font-bold text-brand-ink">
                 Choose a conversation
               </p>
               <p className="mt-1 max-w-sm text-xs text-muted-foreground">
@@ -398,11 +398,11 @@ export function MessagesPage() {
                   size="md"
                 />
                 <div className="min-w-0">
-                  <p className="truncate font-display text-sm font-extrabold text-brand-ink">
+                  <p className="truncate font-display text-sm font-bold text-brand-ink">
                     {selected?.counterpart_name ?? 'Conversation'}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
-                    Private conversation · {role === 'tutor' ? 'student' : 'tutor'}
+                  <p className="text-xs text-muted-foreground">
+                    Private conversation, {role === 'tutor' ? 'student' : 'tutor'}
                   </p>
                 </div>
                 {selected?.booking_id ? (
@@ -442,7 +442,7 @@ export function MessagesPage() {
                       >
                         <div
                           className={cn(
-                            'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm sm:max-w-[75%]',
+                            'max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm shadow-sm sm:max-w-[75%]',
                             own
                               ? 'rounded-br-md bg-brand-navy text-white'
                               : 'rounded-bl-md border border-border/70 bg-white text-brand-ink',
@@ -459,7 +459,7 @@ export function MessagesPage() {
                                 'mt-1.5 flex items-center gap-2 rounded-xl border p-2 text-left text-xs transition-colors',
                                 own
                                   ? 'border-white/20 bg-white/10 hover:bg-white/15'
-                                  : 'border-border bg-brand-paper/70 hover:border-brand-lavender',
+                                  : 'border-border bg-brand-paper/70 hover:border-brand-mist',
                               )}
                             >
                               {message.message_type === 'image' ? (
@@ -471,7 +471,7 @@ export function MessagesPage() {
                                 <span className="block truncate font-semibold">
                                   {message.attachment_name ?? 'Attachment'}
                                 </span>
-                                <span className={cn('text-[9px]', own ? 'text-white/60' : 'text-muted-foreground')}>
+                                <span className={cn('text-xs', own ? 'text-white/60' : 'text-muted-foreground')}>
                                   {formatFileSize(message.attachment_size_bytes ?? 0)}
                                 </span>
                               </span>
@@ -479,17 +479,17 @@ export function MessagesPage() {
                           ) : null}
                           <p
                             className={cn(
-                              'mt-1 flex items-center gap-1.5 text-[9px]',
+                              'mt-1 flex items-center gap-1.5 text-xs',
                               own ? 'text-white/55' : 'text-muted-foreground/70',
                             )}
                           >
                             {formatDateTime(message.created_at)}
-                            {own ? (message.read_at ? ' · Read' : ' · Sent') : ''}
+                            {own ? (message.read_at ? ', Read' : ', Sent') : ''}
                             {!own ? (
                               <button
                                 type="button"
                                 onClick={() => setReportTarget(message)}
-                                className="inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[9px] underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+                                className="inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-xs underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
                                 aria-label="Report this message"
                               >
                                 <Flag className="size-2.5" aria-hidden="true" />
@@ -548,7 +548,7 @@ export function MessagesPage() {
                   />
                   <Button
                     type="submit"
-                    variant="gradient"
+                    variant="default"
                     size="icon"
                     disabled={!draft.trim() || sendMutation.isPending}
                     aria-label="Send message"
@@ -560,7 +560,7 @@ export function MessagesPage() {
                     )}
                   </Button>
                 </div>
-                <p className="mt-1.5 text-[9px] text-muted-foreground">
+                <p className="mt-1.5 text-xs text-muted-foreground">
                   Keep personal addresses, payment details, and identification out of chat. Attach a
                   file up to 10 MB.
                 </p>

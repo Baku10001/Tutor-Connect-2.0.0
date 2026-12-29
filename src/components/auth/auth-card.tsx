@@ -25,50 +25,41 @@ export function AuthCard({
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-[2rem] border border-border/80 bg-white p-6 shadow-lift sm:p-8',
+        'rounded-xl border border-border bg-white p-6 shadow-soft sm:p-8',
         className,
       )}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-20 size-56 rounded-full bg-brand-lavender/25 blur-3xl"
-      />
-
-      <div className="relative">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="font-display text-xl font-extrabold tracking-tight text-brand-ink">
-              {title}
-            </h2>
-            {description ? (
-              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{description}</p>
-            ) : null}
-          </div>
-          {badge ? (
-            <span className="shrink-0 rounded-full border border-brand-violet/20 bg-brand-lavender-soft px-2.5 py-1 text-[10px] font-bold tracking-wide text-brand-violet uppercase">
-              {badge}
-            </span>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="font-display text-xl font-bold tracking-tight text-brand-ink">{title}</h2>
+          {description ? (
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{description}</p>
           ) : null}
         </div>
-
-        {!isSupabaseConfigured ? (
-          <div className="mt-5">
-            <AuthBackendNotice />
-          </div>
+        {badge ? (
+          <span className="shrink-0 rounded-md border border-brand-mist bg-brand-sky px-2.5 py-1 text-xs font-semibold text-brand-deep">
+            {badge}
+          </span>
         ) : null}
+      </div>
 
-        <div className="mt-6">{children}</div>
-
-        {footer ? <div className="mt-6">{footer}</div> : null}
-
-        <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-border/70 bg-brand-paper p-3.5">
-          <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-brand-violet" aria-hidden="true" />
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
-            {isSupabaseConfigured
-              ? 'Passwords are handled by Supabase Auth over TLS. TutorConnect never stores your password.'
-              : 'Account access remains unavailable until the authentication backend is connected.'}
-          </p>
+      {!isSupabaseConfigured ? (
+        <div className="mt-5">
+          <AuthBackendNotice />
         </div>
+      ) : null}
+
+      <div className="mt-6">{children}</div>
+
+      {footer ? <div className="mt-6">{footer}</div> : null}
+
+      <div className="mt-6 flex items-start gap-2.5 border-t border-border/80 pt-4">
+        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-ocean" aria-hidden="true" />
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {isSupabaseConfigured
+            ? 'Passwords are handled by Supabase Auth over TLS. TutorConnect never stores your password.'
+            : 'Account access remains unavailable until the authentication backend is connected.'}
+        </p>
       </div>
     </div>
   )

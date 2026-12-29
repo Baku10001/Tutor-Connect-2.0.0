@@ -25,7 +25,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { howItWorksFaqs } from '@/content/faqs'
@@ -98,31 +97,25 @@ const verificationSteps = [
 
 function JourneyList({ steps }: { steps: JourneyStep[] }) {
   return (
-    <ol className="grid gap-4 lg:grid-cols-2">
+    <ol className="grid gap-x-10 gap-y-0 rounded-xl border border-border bg-white px-5 sm:px-6 lg:grid-cols-2">
       {steps.map((step, index) => {
         const Icon = step.icon
         return (
-          <li key={step.title}>
-            <Reveal delay={index * 0.05}>
-              <div className="flex h-full gap-4 rounded-2xl border border-border/80 bg-white p-5 shadow-soft sm:p-6">
-                <div className="flex flex-col items-center gap-2">
-                  <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-brand-violet">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <span className="font-display text-[10px] font-extrabold tracking-widest text-brand-lavender">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                </div>
-                <div>
-                  <h3 className="font-display text-base font-bold tracking-tight text-brand-ink">
-                    {step.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {step.description}
-                  </p>
-                </div>
+          <li key={step.title} className="border-b border-border py-5 last:border-b-0 lg:[&:nth-last-child(-n+2)]:border-b-0">
+            <div className="flex gap-4">
+              <span className="mt-0.5 font-display text-sm font-bold text-muted-foreground">
+                {index + 1}.
+              </span>
+              <div>
+                <h3 className="flex items-center gap-2 font-display text-base font-bold tracking-tight text-brand-ink">
+                  <Icon className="size-4 text-brand-ocean" aria-hidden="true" />
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  {step.description}
+                </p>
               </div>
-            </Reveal>
+            </div>
           </li>
         )
       })}
@@ -144,13 +137,13 @@ export function HowItWorksPage() {
         title={
           <>
             Clear steps.{' '}
-            <span className="block text-gradient">No mystery workflow.</span>
+            <span className="block">No mystery workflow.</span>
           </>
         }
         description="TutorConnect separates discovery, booking, and learning into explicit states. You always know what happens next, who needs to act, and what the platform records."
         actions={
           <>
-            <Button asChild variant="gradient">
+            <Button asChild variant="default">
               <Link to="/register">
                 Create an account
                 <ArrowUpRight aria-hidden="true" />
@@ -205,29 +198,22 @@ export function HowItWorksPage() {
             />
           </Reveal>
 
-          <div className="mt-9 grid gap-4 lg:grid-cols-5">
+          <ol className="mt-9 grid gap-0 overflow-hidden rounded-xl border border-border bg-white lg:grid-cols-5">
             {bookingLifecycle.map(({ icon: Icon, title, description }, index) => (
-              <Reveal key={title} delay={index * 0.05} className="h-full">
-                <div className="relative flex h-full flex-col rounded-2xl border border-border/80 bg-white p-5 shadow-soft">
-                  <div className="flex items-center justify-between">
-                    <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-brand-violet">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <span
-                      className="font-display text-xs font-bold tracking-widest text-brand-lavender"
-                      aria-hidden="true"
-                    >
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-display text-sm font-bold text-brand-ink">{title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                    {description}
-                  </p>
-                </div>
-              </Reveal>
+              <li key={title} className="flex flex-col border-b border-border p-5 last:border-b-0 lg:border-r lg:border-b-0 lg:last:border-r-0">
+                <span className="font-display text-sm font-bold text-muted-foreground">
+                  {index + 1}.
+                </span>
+                <h3 className="mt-2 flex items-center gap-1.5 font-display text-base font-bold text-brand-ink">
+                  <Icon className="size-4 text-brand-ocean" aria-hidden="true" />
+                  {title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  {description}
+                </p>
+              </li>
             ))}
-          </div>
+          </ol>
 
         </Container>
       </section>
@@ -244,16 +230,16 @@ export function HowItWorksPage() {
                 />
                 <div className="mt-7 flex items-start gap-3 rounded-xl border border-border/70 bg-brand-paper p-4">
                   <LockKeyhole
-                    className="mt-0.5 size-4 shrink-0 text-brand-violet"
+                    className="mt-0.5 size-4 shrink-0 text-brand-ocean"
                     aria-hidden="true"
                   />
                   <p className="text-xs leading-relaxed text-muted-foreground">
                     Certificates and verification documents live in private storage. Public profiles
-                    show that verification was completed — not the documents themselves.
+                    show that verification was completed, not the documents themselves.
                   </p>
                 </div>
                 <div className="mt-6">
-                  <Button asChild variant="gradient">
+                  <Button asChild variant="default">
                     <Link to="/become-a-tutor">
                       Start your application
                       <ArrowRight aria-hidden="true" />
@@ -263,35 +249,29 @@ export function HowItWorksPage() {
               </div>
             </Reveal>
 
-            <ol className="space-y-4">
-              {verificationSteps.map(({ step, icon: Icon, title, description }, index) => (
-                <Reveal key={step} delay={index * 0.06}>
-                  <li className="flex gap-4 rounded-2xl border border-border/80 bg-white p-5 shadow-soft sm:p-6">
-                    <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-navy text-brand-lavender">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <Badge variant="secondary" className="font-display">
-                          Step {step}
-                        </Badge>
-                        <h3 className="font-display text-base font-bold tracking-tight text-brand-ink">
-                          {title}
-                        </h3>
-                      </div>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                        {description}
-                      </p>
-                    </div>
-                  </li>
-                </Reveal>
+            <ol className="divide-y divide-border rounded-xl border border-border bg-white px-5 sm:px-6">
+              {verificationSteps.map(({ step, icon: Icon, title, description }) => (
+                <li key={step} className="flex gap-4 py-5">
+                  <span className="mt-0.5 font-display text-sm font-bold text-muted-foreground">
+                    {Number(step)}.
+                  </span>
+                  <div>
+                    <h3 className="flex items-center gap-2 font-display text-base font-bold tracking-tight text-brand-ink">
+                      <Icon className="size-4 text-brand-ocean" aria-hidden="true" />
+                      {title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      {description}
+                    </p>
+                  </div>
+                </li>
               ))}
             </ol>
           </div>
         </Container>
       </section>
 
-      <section className="border-t border-border/60 bg-brand-lavender-soft/60 py-16 sm:py-20 lg:py-24">
+      <section className="border-t border-border/60 bg-brand-sky/60 py-16 sm:py-20 lg:py-24">
         <Container>
           <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <Reveal>
@@ -302,7 +282,7 @@ export function HowItWorksPage() {
               />
             </Reveal>
             <Reveal delay={0.08}>
-              <Accordion type="single" collapsible className="rounded-2xl border border-border/80 bg-white px-5 shadow-soft sm:px-6">
+              <Accordion type="single" collapsible className="rounded-xl border border-border bg-white px-5 sm:px-6">
                 {howItWorksFaqs.map((faq) => (
                   <AccordionItem key={faq.question} value={faq.question}>
                     <AccordionTrigger>{faq.question}</AccordionTrigger>
