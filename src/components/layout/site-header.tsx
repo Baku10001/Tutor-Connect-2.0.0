@@ -101,7 +101,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/80 bg-brand-paper">
-      <Container>
+      <Container className="max-w-none px-3 sm:px-4">
         <div className="flex h-16 items-center justify-between gap-3">
           <Link
             to={signedIn ? accountHref : '/'}

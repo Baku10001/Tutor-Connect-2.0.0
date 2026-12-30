@@ -22,7 +22,7 @@ export function AuthLayout() {
       </a>
 
       <header className="border-b border-border/80 bg-white">
-        <Container className="flex h-16 items-center justify-between gap-4 sm:h-18">
+        <Container className="flex h-16 max-w-none items-center justify-between gap-4 px-3 sm:h-18 sm:px-4">
           <Link
             to="/"
             aria-label="TutorConnect home"
